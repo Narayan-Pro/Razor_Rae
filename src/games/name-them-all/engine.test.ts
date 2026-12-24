@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import approved from "./conditions.json";
-import { isOver, pickCondition, RULES, score, startRound, tryName, type Condition } from "./engine";
+import { isOver, RULES, score, startRound, tryName, type Condition } from "./engine";
 
 const condition: Condition = {
   id: "test",
@@ -37,12 +37,6 @@ describe("Name Them All", () => {
     expect(tryName(round, "kohli", RULES.roundMs).round.found).toHaveLength(0);
     for (const player of condition.players) round = tryName(round, player.name, 1).round;
     expect(isOver(round, 1)).toBe(true);
-  });
-
-  it("gives conditions the player has not seen, then the oldest one", () => {
-    const list = ["a", "b", "c"].map((id) => ({ ...condition, id }));
-    expect(pickCondition(list, ["a", "c"]).id).toBe("b");
-    expect(pickCondition(list, ["b", "a", "c"]).id).toBe("b");
   });
 });
 

@@ -1,5 +1,5 @@
 // The rules of Name Them All, kept apart from the screen code so they can be tested.
-import { matchName } from "../../shared/matchName";
+import { findNames } from "../../shared/matchName";
 
 export interface Player {
   name: string;
@@ -46,8 +46,8 @@ export function isOver(round: Round, now: number): boolean {
 }
 
 export function tryName(round: Round, typed: string, now: number): { round: Round; verdict: Verdict } {
-  const verdicts = round.condition.players.map((player) => ({ player, verdict: matchName(typed, player.name) }));
-  const fits = verdicts.filter((entry) => entry.verdict === "right").map((entry) => entry.player);
+  const { fits: names, unclear } = findNames(typed, round.condition.players.map((player) => player.name));
+  const fits = round.condition.players.filter((player) => names.includes(player.name));
   const left = fits.filter((player) => !round.found.includes(player));
 
   if (left.length > 1) return { round, verdict: "unclear" };
@@ -56,17 +56,6 @@ export function tryName(round: Round, typed: string, now: number): { round: Roun
     return { round: { ...round, found: [...round.found, left[0]!] }, verdict: "right" };
   }
   if (fits.length > 0) return { round, verdict: "already" };
-  if (verdicts.some((entry) => entry.verdict === "unclear")) return { round, verdict: "unclear" };
+  if (unclear) return { round, verdict: "unclear" };
   return { round: { ...round, misses: [...round.misses, typed] }, verdict: "wrong" };
-}
-
-/** Picks a condition this player has not had lately. "seen" is oldest first. */
-export function pickCondition(
-  conditions: readonly Condition[],
-  seen: readonly string[],
-  random: () => number = Math.random,
-): Condition {
-  const fresh = conditions.filter((condition) => !seen.includes(condition.id));
-  if (fresh.length > 0) return fresh[Math.floor(random() * fresh.length)]!;
-  return [...conditions].sort((a, b) => seen.lastIndexOf(a.id) - seen.lastIndexOf(b.id))[0]!;
 }

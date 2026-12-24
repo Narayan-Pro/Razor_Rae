@@ -42,6 +42,16 @@ const ALSO: Record<string, string[]> = {
   "Kumar Sangakkara": ["Sanga"],
   "Shakib Al Hasan": ["Shakib Hasan"],
   "Yuvraj Singh": ["Yuvi"],
+  "Asghar Afghan": ["Asghar Stanikzai"],
+  "Garry Sobers": ["Gary Sobers", "Garfield Sobers", "Sir Garry Sobers"],
+  "Litton Das": ["Liton Das", "Liton"],
+  Mahmudullah: ["Mahmudullah Riyad", "Riyad"],
+  "Mehidy Hasan Miraz": ["Mehidy Hasan", "Mehedi Hasan Miraz", "Miraz"],
+  "Mohammad Yousuf": ["Yousuf Youhana"],
+  "Mujeeb Ur Rahman": ["Mujeeb Rahman"],
+  "Richard Hadlee": ["Sir Richard Hadlee"],
+  "Sai Sudharsan": ["B Sai Sudharsan"],
+  "Shaheen Afridi": ["Shaheen Shah Afridi"],
   Australia: ["AUS", "Aussies"],
   England: ["ENG"],
   India: ["IND", "Bharat"],
@@ -173,4 +183,12 @@ export function matchAny(typed: string, answers: readonly string[]): Verdict {
   const verdicts = answers.map((answer) => matchName(typed, answer));
   if (verdicts.includes("right")) return "right";
   return verdicts.includes("unclear") ? "unclear" : "wrong";
+}
+
+/** The names on a list that fit what was typed. A name typed exactly beats its near misses, such as Shaheen and Shahid Afridi. */
+export function findNames(typed: string, names: readonly string[]): { fits: string[]; unclear: boolean } {
+  const exact = names.filter((name) => [name, ...(ALSO[name] ?? [])].some((form) => plain(form) === plain(typed)));
+  if (exact.length > 0) return { fits: exact, unclear: false };
+  const verdicts = names.map((name) => matchName(typed, name));
+  return { fits: names.filter((_, i) => verdicts[i] === "right"), unclear: verdicts.includes("unclear") };
 }

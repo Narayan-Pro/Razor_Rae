@@ -1,0 +1,1942 @@
+[
+  {
+    "id": "ipl-runs",
+    "text": "Most IPL runs",
+    "places": [
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Shikhar Dhawan"
+      ],
+      [
+        "David Warner"
+      ],
+      [
+        "KL Rahul"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets",
+    "text": "Most IPL wickets",
+    "places": [
+      [
+        "Yuzvendra Chahal"
+      ],
+      [
+        "Bhuvneshwar Kumar"
+      ],
+      [
+        "Sunil Narine"
+      ],
+      [
+        "Piyush Chawla"
+      ],
+      [
+        "R Ashwin",
+        "Jasprit Bumrah"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-chennai-super-kings",
+    "text": "Most IPL runs for Chennai Super Kings",
+    "places": [
+      [
+        "MS Dhoni"
+      ],
+      [
+        "Suresh Raina"
+      ],
+      [
+        "Ruturaj Gaikwad"
+      ],
+      [
+        "Faf du Plessis"
+      ],
+      [
+        "Ravindra Jadeja"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-chennai-super-kings",
+    "text": "Most IPL wickets for Chennai Super Kings",
+    "places": [
+      [
+        "Ravindra Jadeja"
+      ],
+      [
+        "Dwayne Bravo"
+      ],
+      [
+        "R Ashwin"
+      ],
+      [
+        "Albie Morkel"
+      ],
+      [
+        "Deepak Chahar"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-delhi-capitals",
+    "text": "Most IPL runs for Delhi Capitals",
+    "note": "Matches as Delhi Daredevils count too.",
+    "places": [
+      [
+        "Rishabh Pant"
+      ],
+      [
+        "David Warner"
+      ],
+      [
+        "Shreyas Iyer"
+      ],
+      [
+        "Virender Sehwag"
+      ],
+      [
+        "Shikhar Dhawan"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-delhi-capitals",
+    "text": "Most IPL wickets for Delhi Capitals",
+    "note": "Matches as Delhi Daredevils count too.",
+    "places": [
+      [
+        "Amit Mishra"
+      ],
+      [
+        "Axar Patel"
+      ],
+      [
+        "Kagiso Rabada"
+      ],
+      [
+        "Kuldeep Yadav"
+      ],
+      [
+        "Anrich Nortje"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-gujarat-titans",
+    "text": "Most IPL runs for Gujarat Titans",
+    "places": [
+      [
+        "Shubman Gill"
+      ],
+      [
+        "Sai Sudharsan"
+      ],
+      [
+        "Jos Buttler"
+      ],
+      [
+        "David Miller"
+      ],
+      [
+        "Hardik Pandya"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-gujarat-titans",
+    "text": "Most IPL wickets for Gujarat Titans",
+    "places": [
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Mohammed Shami"
+      ],
+      [
+        "Prasidh Krishna"
+      ],
+      [
+        "Mohit Sharma"
+      ],
+      [
+        "Mohammed Siraj"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-kolkata-knight-riders",
+    "text": "Most IPL runs for Kolkata Knight Riders",
+    "places": [
+      [
+        "Gautam Gambhir"
+      ],
+      [
+        "Andre Russell"
+      ],
+      [
+        "Robin Uthappa"
+      ],
+      [
+        "Nitish Rana"
+      ],
+      [
+        "Yusuf Pathan"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-kolkata-knight-riders",
+    "text": "Most IPL wickets for Kolkata Knight Riders",
+    "places": [
+      [
+        "Sunil Narine"
+      ],
+      [
+        "Andre Russell"
+      ],
+      [
+        "Varun Chakaravarthy"
+      ],
+      [
+        "Piyush Chawla"
+      ],
+      [
+        "Umesh Yadav"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-lucknow-super-giants",
+    "text": "Most IPL runs for Lucknow Super Giants",
+    "places": [
+      [
+        "Nicholas Pooran"
+      ],
+      [
+        "KL Rahul"
+      ],
+      [
+        "Mitchell Marsh"
+      ],
+      [
+        "Ayush Badoni"
+      ],
+      [
+        "Marcus Stoinis"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-lucknow-super-giants",
+    "text": "Most IPL wickets for Lucknow Super Giants",
+    "places": [
+      [
+        "Ravi Bishnoi"
+      ],
+      [
+        "Avesh Khan"
+      ],
+      [
+        "Mohsin Khan"
+      ],
+      [
+        "Krunal Pandya"
+      ],
+      [
+        "Naveen-ul-Haq"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-mumbai-indians",
+    "text": "Most IPL runs for Mumbai Indians",
+    "places": [
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Suryakumar Yadav"
+      ],
+      [
+        "Kieron Pollard"
+      ],
+      [
+        "Ambati Rayudu"
+      ],
+      [
+        "Sachin Tendulkar"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-mumbai-indians",
+    "text": "Most IPL wickets for Mumbai Indians",
+    "places": [
+      [
+        "Jasprit Bumrah"
+      ],
+      [
+        "Lasith Malinga"
+      ],
+      [
+        "Harbhajan Singh"
+      ],
+      [
+        "Hardik Pandya"
+      ],
+      [
+        "Mitchell McClenaghan"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-punjab-kings",
+    "text": "Most IPL runs for Punjab Kings",
+    "note": "Matches as Kings XI Punjab count too.",
+    "places": [
+      [
+        "KL Rahul"
+      ],
+      [
+        "Shaun Marsh"
+      ],
+      [
+        "Prabhsimran Singh"
+      ],
+      [
+        "David Miller"
+      ],
+      [
+        "Mayank Agarwal"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-punjab-kings",
+    "text": "Most IPL wickets for Punjab Kings",
+    "note": "Matches as Kings XI Punjab count too.",
+    "places": [
+      [
+        "Arshdeep Singh"
+      ],
+      [
+        "Piyush Chawla"
+      ],
+      [
+        "Sandeep Sharma"
+      ],
+      [
+        "Axar Patel"
+      ],
+      [
+        "Mohammed Shami"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-rajasthan-royals",
+    "text": "Most IPL runs for Rajasthan Royals",
+    "places": [
+      [
+        "Sanju Samson"
+      ],
+      [
+        "Jos Buttler"
+      ],
+      [
+        "Ajinkya Rahane"
+      ],
+      [
+        "Yashasvi Jaiswal"
+      ],
+      [
+        "Shane Watson"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-rajasthan-royals",
+    "text": "Most IPL wickets for Rajasthan Royals",
+    "places": [
+      [
+        "Jofra Archer"
+      ],
+      [
+        "Yuzvendra Chahal"
+      ],
+      [
+        "Siddharth Trivedi"
+      ],
+      [
+        "Shane Watson"
+      ],
+      [
+        "Shane Warne"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-royal-challengers-bengaluru",
+    "text": "Most IPL runs for Royal Challengers Bengaluru",
+    "places": [
+      [
+        "Virat Kohli"
+      ],
+      [
+        "AB de Villiers"
+      ],
+      [
+        "Chris Gayle"
+      ],
+      [
+        "Faf du Plessis"
+      ],
+      [
+        "Rajat Patidar"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-royal-challengers-bengaluru",
+    "text": "Most IPL wickets for Royal Challengers Bengaluru",
+    "places": [
+      [
+        "Yuzvendra Chahal"
+      ],
+      [
+        "Harshal Patel"
+      ],
+      [
+        "Mohammed Siraj"
+      ],
+      [
+        "Vinay Kumar"
+      ],
+      [
+        "Josh Hazlewood"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-runs-sunrisers-hyderabad",
+    "text": "Most IPL runs for Sunrisers Hyderabad",
+    "places": [
+      [
+        "David Warner"
+      ],
+      [
+        "Shikhar Dhawan"
+      ],
+      [
+        "Abhishek Sharma"
+      ],
+      [
+        "Kane Williamson"
+      ],
+      [
+        "Heinrich Klaasen"
+      ]
+    ]
+  },
+  {
+    "id": "ipl-wickets-sunrisers-hyderabad",
+    "text": "Most IPL wickets for Sunrisers Hyderabad",
+    "places": [
+      [
+        "Bhuvneshwar Kumar"
+      ],
+      [
+        "Rashid Khan"
+      ],
+      [
+        "T Natarajan"
+      ],
+      [
+        "Siddarth Kaul"
+      ],
+      [
+        "Pat Cummins"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs",
+    "text": "Most runs in men’s Tests",
+    "places": [
+      [
+        "Sachin Tendulkar"
+      ],
+      [
+        "Joe Root"
+      ],
+      [
+        "Ricky Ponting"
+      ],
+      [
+        "Jacques Kallis"
+      ],
+      [
+        "Rahul Dravid"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets",
+    "text": "Most wickets in men’s Tests",
+    "places": [
+      [
+        "Muttiah Muralitharan"
+      ],
+      [
+        "Shane Warne"
+      ],
+      [
+        "James Anderson"
+      ],
+      [
+        "Anil Kumble"
+      ],
+      [
+        "Stuart Broad"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs",
+    "text": "Most runs in men’s ODIs",
+    "places": [
+      [
+        "Sachin Tendulkar"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Kumar Sangakkara"
+      ],
+      [
+        "Ricky Ponting"
+      ],
+      [
+        "Sanath Jayasuriya"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets",
+    "text": "Most wickets in men’s ODIs",
+    "places": [
+      [
+        "Muttiah Muralitharan"
+      ],
+      [
+        "Wasim Akram"
+      ],
+      [
+        "Waqar Younis"
+      ],
+      [
+        "Chaminda Vaas"
+      ],
+      [
+        "Shahid Afridi"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs",
+    "text": "Most runs in men’s T20Is",
+    "places": [
+      [
+        "Babar Azam"
+      ],
+      [
+        "Jos Buttler"
+      ],
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Paul Stirling"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets",
+    "text": "Most wickets in men’s T20Is",
+    "places": [
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Adil Rashid"
+      ],
+      [
+        "Ish Sodhi"
+      ],
+      [
+        "Ehsan Khan"
+      ],
+      [
+        "Mustafizur Rahman"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-india",
+    "text": "Most runs for India in men’s Tests",
+    "places": [
+      [
+        "Sachin Tendulkar"
+      ],
+      [
+        "Rahul Dravid"
+      ],
+      [
+        "Sunil Gavaskar"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "VVS Laxman"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-india",
+    "text": "Most wickets for India in men’s Tests",
+    "places": [
+      [
+        "Anil Kumble"
+      ],
+      [
+        "R Ashwin"
+      ],
+      [
+        "Kapil Dev"
+      ],
+      [
+        "Harbhajan Singh"
+      ],
+      [
+        "Ravindra Jadeja"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-india",
+    "text": "Most runs for India in men’s ODIs",
+    "places": [
+      [
+        "Sachin Tendulkar"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Sourav Ganguly"
+      ],
+      [
+        "Rahul Dravid"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-india",
+    "text": "Most wickets for India in men’s ODIs",
+    "places": [
+      [
+        "Anil Kumble"
+      ],
+      [
+        "Javagal Srinath"
+      ],
+      [
+        "Ajit Agarkar"
+      ],
+      [
+        "Zaheer Khan"
+      ],
+      [
+        "Harbhajan Singh"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-india",
+    "text": "Most runs for India in men’s T20Is",
+    "places": [
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Suryakumar Yadav"
+      ],
+      [
+        "Hardik Pandya"
+      ],
+      [
+        "Abhishek Sharma"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-india",
+    "text": "Most wickets for India in men’s T20Is",
+    "places": [
+      [
+        "Arshdeep Singh"
+      ],
+      [
+        "Jasprit Bumrah"
+      ],
+      [
+        "Hardik Pandya"
+      ],
+      [
+        "Axar Patel"
+      ],
+      [
+        "Kuldeep Yadav"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-australia",
+    "text": "Most runs for Australia in men’s Tests",
+    "places": [
+      [
+        "Ricky Ponting"
+      ],
+      [
+        "Steve Smith"
+      ],
+      [
+        "Allan Border"
+      ],
+      [
+        "Steve Waugh"
+      ],
+      [
+        "David Warner"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-australia",
+    "text": "Most wickets for Australia in men’s Tests",
+    "places": [
+      [
+        "Shane Warne"
+      ],
+      [
+        "Nathan Lyon"
+      ],
+      [
+        "Glenn McGrath"
+      ],
+      [
+        "Mitchell Starc"
+      ],
+      [
+        "Dennis Lillee"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-australia",
+    "text": "Most runs for Australia in men’s ODIs",
+    "places": [
+      [
+        "Ricky Ponting"
+      ],
+      [
+        "Adam Gilchrist"
+      ],
+      [
+        "Mark Waugh"
+      ],
+      [
+        "Michael Clarke"
+      ],
+      [
+        "Steve Waugh"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-australia",
+    "text": "Most wickets for Australia in men’s ODIs",
+    "places": [
+      [
+        "Glenn McGrath"
+      ],
+      [
+        "Brett Lee"
+      ],
+      [
+        "Shane Warne"
+      ],
+      [
+        "Mitchell Starc"
+      ],
+      [
+        "Mitchell Johnson"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-australia",
+    "text": "Most runs for Australia in men’s T20Is",
+    "places": [
+      [
+        "David Warner"
+      ],
+      [
+        "Aaron Finch"
+      ],
+      [
+        "Glenn Maxwell"
+      ],
+      [
+        "Mitchell Marsh"
+      ],
+      [
+        "Shane Watson"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-australia",
+    "text": "Most wickets for Australia in men’s T20Is",
+    "places": [
+      [
+        "Adam Zampa"
+      ],
+      [
+        "Josh Hazlewood"
+      ],
+      [
+        "Mitchell Starc"
+      ],
+      [
+        "Pat Cummins"
+      ],
+      [
+        "Nathan Ellis"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-england",
+    "text": "Most runs for England in men’s Tests",
+    "places": [
+      [
+        "Joe Root"
+      ],
+      [
+        "Alastair Cook"
+      ],
+      [
+        "Graham Gooch"
+      ],
+      [
+        "Alec Stewart"
+      ],
+      [
+        "David Gower"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-england",
+    "text": "Most wickets for England in men’s Tests",
+    "places": [
+      [
+        "James Anderson"
+      ],
+      [
+        "Stuart Broad"
+      ],
+      [
+        "Ian Botham"
+      ],
+      [
+        "Bob Willis"
+      ],
+      [
+        "Fred Trueman"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-england",
+    "text": "Most runs for England in men’s ODIs",
+    "places": [
+      [
+        "Joe Root"
+      ],
+      [
+        "Eoin Morgan"
+      ],
+      [
+        "Jos Buttler"
+      ],
+      [
+        "Ian Bell"
+      ],
+      [
+        "Paul Collingwood"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-england",
+    "text": "Most wickets for England in men’s ODIs",
+    "places": [
+      [
+        "James Anderson"
+      ],
+      [
+        "Adil Rashid"
+      ],
+      [
+        "Darren Gough"
+      ],
+      [
+        "Stuart Broad"
+      ],
+      [
+        "Chris Woakes"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-england",
+    "text": "Most runs for England in men’s T20Is",
+    "places": [
+      [
+        "Jos Buttler"
+      ],
+      [
+        "Eoin Morgan"
+      ],
+      [
+        "Alex Hales"
+      ],
+      [
+        "Phil Salt"
+      ],
+      [
+        "Dawid Malan"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-england",
+    "text": "Most wickets for England in men’s T20Is",
+    "places": [
+      [
+        "Adil Rashid"
+      ],
+      [
+        "Chris Jordan"
+      ],
+      [
+        "Sam Curran"
+      ],
+      [
+        "Jofra Archer"
+      ],
+      [
+        "Stuart Broad"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-pakistan",
+    "text": "Most runs for Pakistan in men’s Tests",
+    "places": [
+      [
+        "Younis Khan"
+      ],
+      [
+        "Javed Miandad"
+      ],
+      [
+        "Inzamam-ul-Haq"
+      ],
+      [
+        "Mohammad Yousuf"
+      ],
+      [
+        "Azhar Ali"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-pakistan",
+    "text": "Most wickets for Pakistan in men’s Tests",
+    "places": [
+      [
+        "Wasim Akram"
+      ],
+      [
+        "Waqar Younis"
+      ],
+      [
+        "Imran Khan"
+      ],
+      [
+        "Danish Kaneria"
+      ],
+      [
+        "Yasir Shah"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-pakistan",
+    "text": "Most runs for Pakistan in men’s ODIs",
+    "places": [
+      [
+        "Inzamam-ul-Haq"
+      ],
+      [
+        "Mohammad Yousuf"
+      ],
+      [
+        "Saeed Anwar"
+      ],
+      [
+        "Shahid Afridi"
+      ],
+      [
+        "Shoaib Malik"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-pakistan",
+    "text": "Most wickets for Pakistan in men’s ODIs",
+    "places": [
+      [
+        "Wasim Akram"
+      ],
+      [
+        "Waqar Younis"
+      ],
+      [
+        "Shahid Afridi"
+      ],
+      [
+        "Saqlain Mushtaq"
+      ],
+      [
+        "Abdul Razzaq"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-pakistan",
+    "text": "Most runs for Pakistan in men’s T20Is",
+    "places": [
+      [
+        "Babar Azam"
+      ],
+      [
+        "Mohammad Rizwan"
+      ],
+      [
+        "Fakhar Zaman"
+      ],
+      [
+        "Mohammad Hafeez"
+      ],
+      [
+        "Shoaib Malik"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-pakistan",
+    "text": "Most wickets for Pakistan in men’s T20Is",
+    "places": [
+      [
+        "Shaheen Afridi"
+      ],
+      [
+        "Haris Rauf"
+      ],
+      [
+        "Shadab Khan"
+      ],
+      [
+        "Mohammad Nawaz"
+      ],
+      [
+        "Shahid Afridi"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-south-africa",
+    "text": "Most runs for South Africa in men’s Tests",
+    "places": [
+      [
+        "Jacques Kallis"
+      ],
+      [
+        "Hashim Amla"
+      ],
+      [
+        "Graeme Smith"
+      ],
+      [
+        "AB de Villiers"
+      ],
+      [
+        "Gary Kirsten"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-south-africa",
+    "text": "Most wickets for South Africa in men’s Tests",
+    "places": [
+      [
+        "Dale Steyn"
+      ],
+      [
+        "Shaun Pollock"
+      ],
+      [
+        "Makhaya Ntini"
+      ],
+      [
+        "Kagiso Rabada"
+      ],
+      [
+        "Allan Donald"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-south-africa",
+    "text": "Most runs for South Africa in men’s ODIs",
+    "places": [
+      [
+        "Jacques Kallis"
+      ],
+      [
+        "AB de Villiers"
+      ],
+      [
+        "Hashim Amla"
+      ],
+      [
+        "Herschelle Gibbs"
+      ],
+      [
+        "Quinton de Kock"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-south-africa",
+    "text": "Most wickets for South Africa in men’s ODIs",
+    "places": [
+      [
+        "Shaun Pollock"
+      ],
+      [
+        "Allan Donald"
+      ],
+      [
+        "Jacques Kallis"
+      ],
+      [
+        "Makhaya Ntini"
+      ],
+      [
+        "Dale Steyn"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-south-africa",
+    "text": "Most runs for South Africa in men’s T20Is",
+    "places": [
+      [
+        "Quinton de Kock"
+      ],
+      [
+        "David Miller"
+      ],
+      [
+        "Reeza Hendricks"
+      ],
+      [
+        "Aiden Markram"
+      ],
+      [
+        "JP Duminy"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-south-africa",
+    "text": "Most wickets for South Africa in men’s T20Is",
+    "places": [
+      [
+        "Lungi Ngidi"
+      ],
+      [
+        "Tabraiz Shamsi"
+      ],
+      [
+        "Kagiso Rabada"
+      ],
+      [
+        "Dale Steyn"
+      ],
+      [
+        "Imran Tahir"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-new-zealand",
+    "text": "Most runs for New Zealand in men’s Tests",
+    "places": [
+      [
+        "Kane Williamson"
+      ],
+      [
+        "Ross Taylor"
+      ],
+      [
+        "Stephen Fleming"
+      ],
+      [
+        "Tom Latham"
+      ],
+      [
+        "Brendon McCullum"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-new-zealand",
+    "text": "Most wickets for New Zealand in men’s Tests",
+    "places": [
+      [
+        "Richard Hadlee"
+      ],
+      [
+        "Tim Southee"
+      ],
+      [
+        "Daniel Vettori"
+      ],
+      [
+        "Trent Boult"
+      ],
+      [
+        "Neil Wagner"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-new-zealand",
+    "text": "Most runs for New Zealand in men’s ODIs",
+    "places": [
+      [
+        "Ross Taylor"
+      ],
+      [
+        "Stephen Fleming"
+      ],
+      [
+        "Martin Guptill"
+      ],
+      [
+        "Kane Williamson"
+      ],
+      [
+        "Nathan Astle"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-new-zealand",
+    "text": "Most wickets for New Zealand in men’s ODIs",
+    "places": [
+      [
+        "Daniel Vettori"
+      ],
+      [
+        "Kyle Mills"
+      ],
+      [
+        "Tim Southee"
+      ],
+      [
+        "Trent Boult"
+      ],
+      [
+        "Chris Harris"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-new-zealand",
+    "text": "Most runs for New Zealand in men’s T20Is",
+    "places": [
+      [
+        "Martin Guptill"
+      ],
+      [
+        "Glenn Phillips"
+      ],
+      [
+        "Kane Williamson"
+      ],
+      [
+        "Tim Seifert"
+      ],
+      [
+        "Brendon McCullum"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-new-zealand",
+    "text": "Most wickets for New Zealand in men’s T20Is",
+    "places": [
+      [
+        "Ish Sodhi"
+      ],
+      [
+        "Tim Southee"
+      ],
+      [
+        "Mitchell Santner"
+      ],
+      [
+        "Trent Boult"
+      ],
+      [
+        "Lockie Ferguson"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-sri-lanka",
+    "text": "Most runs for Sri Lanka in men’s Tests",
+    "places": [
+      [
+        "Kumar Sangakkara"
+      ],
+      [
+        "Mahela Jayawardene"
+      ],
+      [
+        "Angelo Mathews"
+      ],
+      [
+        "Dimuth Karunaratne"
+      ],
+      [
+        "Sanath Jayasuriya"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-sri-lanka",
+    "text": "Most wickets for Sri Lanka in men’s Tests",
+    "places": [
+      [
+        "Muttiah Muralitharan"
+      ],
+      [
+        "Rangana Herath"
+      ],
+      [
+        "Chaminda Vaas"
+      ],
+      [
+        "Suranga Lakmal"
+      ],
+      [
+        "Dilruwan Perera"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-sri-lanka",
+    "text": "Most runs for Sri Lanka in men’s ODIs",
+    "places": [
+      [
+        "Kumar Sangakkara"
+      ],
+      [
+        "Sanath Jayasuriya"
+      ],
+      [
+        "Mahela Jayawardene"
+      ],
+      [
+        "Tillakaratne Dilshan"
+      ],
+      [
+        "Aravinda de Silva"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-sri-lanka",
+    "text": "Most wickets for Sri Lanka in men’s ODIs",
+    "places": [
+      [
+        "Muttiah Muralitharan"
+      ],
+      [
+        "Chaminda Vaas"
+      ],
+      [
+        "Lasith Malinga"
+      ],
+      [
+        "Sanath Jayasuriya"
+      ],
+      [
+        "Nuwan Kulasekara"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-sri-lanka",
+    "text": "Most runs for Sri Lanka in men’s T20Is",
+    "places": [
+      [
+        "Kusal Mendis"
+      ],
+      [
+        "Pathum Nissanka"
+      ],
+      [
+        "Kusal Perera"
+      ],
+      [
+        "Dasun Shanaka"
+      ],
+      [
+        "Tillakaratne Dilshan"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-sri-lanka",
+    "text": "Most wickets for Sri Lanka in men’s T20Is",
+    "places": [
+      [
+        "Wanindu Hasaranga"
+      ],
+      [
+        "Lasith Malinga"
+      ],
+      [
+        "Dushmantha Chameera"
+      ],
+      [
+        "Maheesh Theekshana"
+      ],
+      [
+        "Nuwan Kulasekara",
+        "Ajantha Mendis"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-west-indies",
+    "text": "Most runs for West Indies in men’s Tests",
+    "places": [
+      [
+        "Brian Lara"
+      ],
+      [
+        "Shivnarine Chanderpaul"
+      ],
+      [
+        "Viv Richards"
+      ],
+      [
+        "Garry Sobers"
+      ],
+      [
+        "Gordon Greenidge"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-west-indies",
+    "text": "Most wickets for West Indies in men’s Tests",
+    "places": [
+      [
+        "Courtney Walsh"
+      ],
+      [
+        "Curtly Ambrose"
+      ],
+      [
+        "Malcolm Marshall"
+      ],
+      [
+        "Lance Gibbs"
+      ],
+      [
+        "Kemar Roach"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-west-indies",
+    "text": "Most runs for West Indies in men’s ODIs",
+    "places": [
+      [
+        "Chris Gayle"
+      ],
+      [
+        "Brian Lara"
+      ],
+      [
+        "Shivnarine Chanderpaul"
+      ],
+      [
+        "Desmond Haynes"
+      ],
+      [
+        "Viv Richards"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-west-indies",
+    "text": "Most wickets for West Indies in men’s ODIs",
+    "places": [
+      [
+        "Courtney Walsh"
+      ],
+      [
+        "Curtly Ambrose"
+      ],
+      [
+        "Dwayne Bravo"
+      ],
+      [
+        "Carl Hooper"
+      ],
+      [
+        "Chris Gayle"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-west-indies",
+    "text": "Most runs for West Indies in men’s T20Is",
+    "places": [
+      [
+        "Rovman Powell"
+      ],
+      [
+        "Nicholas Pooran"
+      ],
+      [
+        "Brandon King"
+      ],
+      [
+        "Shai Hope"
+      ],
+      [
+        "Chris Gayle"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-west-indies",
+    "text": "Most wickets for West Indies in men’s T20Is",
+    "places": [
+      [
+        "Jason Holder"
+      ],
+      [
+        "Akeal Hosein"
+      ],
+      [
+        "Romario Shepherd"
+      ],
+      [
+        "Dwayne Bravo"
+      ],
+      [
+        "Alzarri Joseph"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-bangladesh",
+    "text": "Most runs for Bangladesh in men’s Tests",
+    "places": [
+      [
+        "Mushfiqur Rahim"
+      ],
+      [
+        "Mominul Haque"
+      ],
+      [
+        "Tamim Iqbal"
+      ],
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Litton Das"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-bangladesh",
+    "text": "Most wickets for Bangladesh in men’s Tests",
+    "places": [
+      [
+        "Taijul Islam"
+      ],
+      [
+        "Mehidy Hasan Miraz"
+      ],
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Mohammad Rafique"
+      ],
+      [
+        "Mashrafe Mortaza"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-bangladesh",
+    "text": "Most runs for Bangladesh in men’s ODIs",
+    "places": [
+      [
+        "Tamim Iqbal"
+      ],
+      [
+        "Mushfiqur Rahim"
+      ],
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Mahmudullah"
+      ],
+      [
+        "Mohammad Ashraful"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-bangladesh",
+    "text": "Most wickets for Bangladesh in men’s ODIs",
+    "places": [
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Mashrafe Mortaza"
+      ],
+      [
+        "Abdur Razzak"
+      ],
+      [
+        "Mustafizur Rahman"
+      ],
+      [
+        "Taskin Ahmed"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-bangladesh",
+    "text": "Most runs for Bangladesh in men’s T20Is",
+    "places": [
+      [
+        "Litton Das"
+      ],
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Mahmudullah"
+      ],
+      [
+        "Tamim Iqbal"
+      ],
+      [
+        "Mushfiqur Rahim"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-bangladesh",
+    "text": "Most wickets for Bangladesh in men’s T20Is",
+    "places": [
+      [
+        "Mustafizur Rahman"
+      ],
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Taskin Ahmed"
+      ],
+      [
+        "Mahedi Hasan"
+      ],
+      [
+        "Rishad Hossain"
+      ]
+    ]
+  },
+  {
+    "id": "test-runs-afghanistan",
+    "text": "Most runs for Afghanistan in men’s Tests",
+    "places": [
+      [
+        "Rahmat Shah"
+      ],
+      [
+        "Hashmatullah Shahidi"
+      ],
+      [
+        "Ibrahim Zadran"
+      ],
+      [
+        "Asghar Afghan"
+      ],
+      [
+        "Afsar Zazai"
+      ]
+    ]
+  },
+  {
+    "id": "test-wickets-afghanistan",
+    "text": "Most wickets for Afghanistan in men’s Tests",
+    "places": [
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Yamin Ahmadzai"
+      ],
+      [
+        "Amir Hamza"
+      ],
+      [
+        "Zahir Khan"
+      ],
+      [
+        "Zia-ur-Rehman"
+      ]
+    ]
+  },
+  {
+    "id": "odi-runs-afghanistan",
+    "text": "Most runs for Afghanistan in men’s ODIs",
+    "places": [
+      [
+        "Rahmat Shah"
+      ],
+      [
+        "Mohammad Nabi"
+      ],
+      [
+        "Hashmatullah Shahidi"
+      ],
+      [
+        "Mohammad Shahzad"
+      ],
+      [
+        "Asghar Afghan"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wickets-afghanistan",
+    "text": "Most wickets for Afghanistan in men’s ODIs",
+    "places": [
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Mohammad Nabi"
+      ],
+      [
+        "Dawlat Zadran"
+      ],
+      [
+        "Mujeeb Ur Rahman"
+      ],
+      [
+        "Gulbadin Naib"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-runs-afghanistan",
+    "text": "Most runs for Afghanistan in men’s T20Is",
+    "places": [
+      [
+        "Mohammad Nabi"
+      ],
+      [
+        "Rahmanullah Gurbaz"
+      ],
+      [
+        "Mohammad Shahzad"
+      ],
+      [
+        "Najibullah Zadran"
+      ],
+      [
+        "Ibrahim Zadran"
+      ]
+    ]
+  },
+  {
+    "id": "t20i-wickets-afghanistan",
+    "text": "Most wickets for Afghanistan in men’s T20Is",
+    "places": [
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Mohammad Nabi"
+      ],
+      [
+        "Mujeeb Ur Rahman"
+      ],
+      [
+        "Naveen-ul-Haq"
+      ],
+      [
+        "Fazalhaq Farooqi"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wc-runs",
+    "text": "Most runs in men’s ODI World Cups",
+    "places": [
+      [
+        "Sachin Tendulkar"
+      ],
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Ricky Ponting"
+      ],
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Kumar Sangakkara"
+      ]
+    ]
+  },
+  {
+    "id": "odi-wc-wickets",
+    "text": "Most wickets in men’s ODI World Cups",
+    "places": [
+      [
+        "Glenn McGrath"
+      ],
+      [
+        "Muttiah Muralitharan"
+      ],
+      [
+        "Mitchell Starc"
+      ],
+      [
+        "Lasith Malinga"
+      ],
+      [
+        "Mohammed Shami",
+        "Wasim Akram"
+      ]
+    ]
+  },
+  {
+    "id": "t20-wc-runs",
+    "text": "Most runs in men’s T20 World Cups",
+    "places": [
+      [
+        "Virat Kohli"
+      ],
+      [
+        "Rohit Sharma"
+      ],
+      [
+        "Jos Buttler"
+      ],
+      [
+        "Mahela Jayawardene"
+      ],
+      [
+        "David Warner"
+      ]
+    ]
+  },
+  {
+    "id": "t20-wc-wickets",
+    "text": "Most wickets in men’s T20 World Cups",
+    "places": [
+      [
+        "Shakib Al Hasan"
+      ],
+      [
+        "Adam Zampa"
+      ],
+      [
+        "Adil Rashid"
+      ],
+      [
+        "Rashid Khan"
+      ],
+      [
+        "Wanindu Hasaranga",
+        "Jasprit Bumrah"
+      ]
+    ]
+  }
+]

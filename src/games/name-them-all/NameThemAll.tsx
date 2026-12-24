@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { AnswerBox } from "../../shared/AnswerBox";
 import { useClock } from "../../shared/clock";
+import { pickFresh } from "../../shared/pick";
 import { bowled, hitSix, Stadium } from "../../shared/Stadium";
 import { play, startMusic, stopMusic } from "../../shared/sound";
 import { load, save } from "../../shared/storage";
-import { isOver, pickCondition, RULES, score, startRound, tryName, type Condition, type Round } from "./engine";
+import { isOver, RULES, score, startRound, tryName, type Condition, type Round } from "./engine";
 
 export function NameThemAll({ conditions }: { conditions: Condition[] }) {
   const [round, setRound] = useState<Round>();
@@ -13,7 +14,7 @@ export function NameThemAll({ conditions }: { conditions: Condition[] }) {
   function begin() {
     startMusic();
     const seen = load<string[]>("names-seen", []);
-    const condition = pickCondition(conditions, seen);
+    const condition = pickFresh(conditions, seen);
     save("names-seen", [...seen.filter((id) => id !== condition.id), condition.id]);
     setFinished(false);
     setRound(startRound(condition, Date.now()));

@@ -26,6 +26,7 @@ const games: Game[] = [
   {
     name: "Top 5",
     pitch: "Fill the five places before you lose three lives.",
+    href: "./top-5/",
     picture: <Trophy />,
   },
   {
