@@ -13,6 +13,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Aaron_Finch.jpg"
  },
+ "Abdul Razzaq": {
+  "file": "abdul-razzaq",
+  "by": "Charaka Ranasinghe",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Razzaq.jpg"
+ },
  "Adam Gilchrist": {
   "file": "adam-gilchrist",
   "by": "Luton Anderson",
@@ -33,6 +40,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Adil_Rashid_sharp.jpg"
+ },
+ "Aiden Markram": {
+  "file": "aiden-markram",
+  "by": "Marcel Sigg",
+  "licence": "CC0",
+  "licenceLink": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Aiden_Markram_(cropped).jpg"
  },
  "Alastair Cook": {
   "file": "alastair-cook",
@@ -117,6 +131,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Axar.Patel.jpg"
+ },
+ "Azhar Ali": {
+  "file": "azhar-ali",
+  "by": "Dave Morton",
+  "licence": "Public domain",
+  "licenceLink": "",
+  "page": "https://commons.wikimedia.org/wiki/File:2_47_Azhar_Ali.jpg"
  },
  "Babar Azam": {
   "file": "babar-azam",
@@ -208,6 +229,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dale_Steyn_YM.jpg"
+ },
+ "Daniel Vettori": {
+  "file": "daniel-vettori",
+  "by": "New Zealand Government, Office of the Governor-General",
+  "licence": "CC BY 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Daniel_Vettori_ONZM_(cropped).jpg"
  },
  "Danish Kaneria": {
   "file": "danish-kaneria",
@@ -398,12 +426,26 @@
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ibrahim_Zadran.jpg"
  },
+ "Imran Khan": {
+  "file": "imran-khan",
+  "by": "Pakistan Tehreek-e-Insaf",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Imran_Khan_(2023).jpg"
+ },
  "Imran Tahir": {
   "file": "imran-tahir",
   "by": "Harrias",
   "licence": "CC BY-SA 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Imran_Tahir.jpg"
+ },
+ "Inzamam-ul-Haq": {
+  "file": "inzamam-ul-haq",
+  "by": "paddynapper",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Inzamam-ul-Haq.jpg"
  },
  "Ish Sodhi": {
   "file": "ish-sodhi",
@@ -453,6 +495,13 @@
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Javagal_Srinath_(Feb,_2023).jpg"
+ },
+ "Javed Miandad": {
+  "file": "javed-miandad",
+  "by": "Pakarmy4923",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Miandad_PTCL.jpg"
  },
  "Jofra Archer": {
   "file": "jofra-archer",
@@ -524,6 +573,20 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Lasith_Malinga_tossing_a_cricket_ball_at_practice.jpg"
  },
+ "Lockie Ferguson": {
+  "file": "lockie-ferguson",
+  "by": "CRICKETNEXT",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lockie_Ferguson.jpg"
+ },
+ "Lungi Ngidi": {
+  "file": "lungi-ngidi",
+  "by": "Starc99",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lungi_Ngidi.jpg"
+ },
  "MS Dhoni": {
   "file": "ms-dhoni",
   "by": "RIGI",
@@ -537,6 +600,20 @@
   "licence": "CC BY 2.0",
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mahela_Jayawardene.jpg"
+ },
+ "Mahmudullah": {
+  "file": "mahmudullah",
+  "by": "Nurunnaby Chowdhury (Hasive)",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mahmudullah_Riyad_on_practice_session_(16)_(cropped).jpg"
+ },
+ "Makhaya Ntini": {
+  "file": "makhaya-ntini",
+  "by": "YellowMonkey/Blnguyen",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Makhaya_Ntini_4.jpg"
  },
  "Marcus Stoinis": {
   "file": "marcus-stoinis",
@@ -608,12 +685,33 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg"
  },
+ "Mohammad Ashraful": {
+  "file": "mohammad-ashraful",
+  "by": "Nurunnaby Chowdhury (Hasive)",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A7%8B%E0%A6%B9%E0%A6%BE%E0%A6%AE%E0%A7%8D%E0%A6%AE%E0%A6%A6_%E0%A6%86%E0%A6%B6%E0%A6%B0%E0%A6%BE%E0%A6%AB%E0%A7%81%E0%A6%B2.jpg"
+ },
+ "Mohammad Hafeez": {
+  "file": "mohammad-hafeez",
+  "by": "Harrias",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mohammad_hafeez.jpg"
+ },
  "Mohammad Rizwan": {
   "file": "mohammad-rizwan",
   "by": "ICNA",
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:M_Rizwan.jpg"
+ },
+ "Mohammad Yousuf": {
+  "file": "mohammad-yousuf",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:MOHAMMAD_YOUSEF_(4247030588).jpg"
  },
  "Mohammed Shami": {
   "file": "mohammed-shami",
@@ -635,6 +733,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mominul_Haque_(2)_(cropped).jpg"
+ },
+ "Mujeeb Ur Rahman": {
+  "file": "mujeeb-ur-rahman",
+  "by": "Afghanistan Cricket Board",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mujeeb_Ur_Rahman_celebrating.jpg"
  },
  "Mushfiqur Rahim": {
   "file": "mushfiqur-rahim",
@@ -670,6 +775,13 @@
   "licence": "Public domain",
   "licenceLink": "",
   "page": "https://commons.wikimedia.org/wiki/File:2_37_Neil_Wagner.jpg"
+ },
+ "Nuwan Kulasekara": {
+  "file": "nuwan-kulasekara",
+  "by": "paddynapper",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nuwan_Kulasekara.jpg"
  },
  "Pat Cummins": {
   "file": "pat-cummins",
@@ -720,6 +832,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ashwin_(6801258319)_(cropped).jpg"
  },
+ "Rahmat Shah": {
+  "file": "rahmat-shah",
+  "by": "Afghanistan Cricket Board",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rahmat_Shah.jpg"
+ },
  "Rahul Dravid": {
   "file": "rahul-dravid",
   "by": "Prime Minister's Office",
@@ -740,6 +859,13 @@
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ravindra_Jadeja_in_2018.jpg"
+ },
+ "Reeza Hendricks": {
+  "file": "reeza-hendricks",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:REEZA_HENDRICKS_(15519916117).jpg"
  },
  "Ricky Ponting": {
   "file": "ricky-ponting",
@@ -783,6 +909,20 @@
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Ruturaj_Gaikwad.jpeg"
  },
+ "Sachin Tendulkar": {
+  "file": "sachin-tendulkar",
+  "by": "Riana",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sachin_Tendulkar_1.jpg"
+ },
+ "Saeed Anwar": {
+  "file": "saeed-anwar",
+  "by": "HK 360",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Saeed_Anwar_(Jan,_2023).jpg"
+ },
  "Sam Curran": {
   "file": "sam-curran",
   "by": "Number 10",
@@ -804,6 +944,13 @@
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Sanju_Samson_in_PMO_New_Delhi.jpg"
  },
+ "Saqlain Mushtaq": {
+  "file": "saqlain-mushtaq",
+  "by": "BBC News اردو",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Saqlain_Mushtaq.jpg"
+ },
  "Shadab Khan": {
   "file": "shadab-khan",
   "by": "Pakistan Cricket",
@@ -824,6 +971,13 @@
   "licence": "CC BY 2.0",
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shahid_Afridi_in_2017.jpg"
+ },
+ "Shai Hope": {
+  "file": "shai-hope",
+  "by": "CRICKETNEXT",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shai_Hope.jpg"
  },
  "Shakib Al Hasan": {
   "file": "shakib-al-hasan",
@@ -853,12 +1007,26 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shaun_Marsh.jpg"
  },
+ "Shoaib Malik": {
+  "file": "shoaib-malik",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shoaib_Malik_(2010)_1.jpg"
+ },
  "Shreyas Iyer": {
   "file": "shreyas-iyer",
   "by": "bollywoodhungama.com",
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shreyas_Iyer_snapped_at_the_airport_(Cropped).jpg"
+ },
+ "Shubman Gill": {
+  "file": "shubman-gill",
+  "by": "CRICKETNEXT",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shubman_Gill.jpg"
  },
  "Sourav Ganguly": {
   "file": "sourav-ganguly",
@@ -937,6 +1105,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Tamim_Iqbal_Khan.jpg"
  },
+ "Taskin Ahmed": {
+  "file": "taskin-ahmed",
+  "by": "Tripod Films",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Taskin_Ahmed_at_Chef%27s_Table.png"
+ },
  "Tillakaratne Dilshan": {
   "file": "tillakaratne-dilshan",
   "by": "paddynapper",
@@ -950,6 +1125,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Tim_Southee.jpg"
+ },
+ "Trent Boult": {
+  "file": "trent-boult",
+  "by": "www.davidmolloyphotography.com from Sydney, Australia",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Trent_Boult_cropped.png"
  },
  "Umesh Yadav": {
   "file": "umesh-yadav",
@@ -986,6 +1168,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Virender_Sehwag_in_2008.jpg"
  },
+ "Viv Richards": {
+  "file": "viv-richards",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Viv_Richards.jpg"
+ },
  "Waqar Younis": {
   "file": "waqar-younis",
   "by": "Harrias",
@@ -1013,6 +1202,13 @@
   "licence": "GODL-India",
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg"
+ },
+ "Yasir Shah": {
+  "file": "yasir-shah",
+  "by": "BBC Urdu",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yasir_Shah.png"
  },
  "Younis Khan": {
   "file": "younis-khan",
