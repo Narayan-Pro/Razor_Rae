@@ -1,17 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { matchName } from "../../shared/matchName";
+import { matchAny } from "../../shared/matchName";
 import { play, startMusic, stopMusic } from "../../shared/sound";
 import { load, save } from "../../shared/storage";
 import {
-  answer, buildDeck, count, currentQuestion, isOver, RULES, skip, startRound,
+  answerRight, answerWrong, buildDeck, closeRound, count, countMisses, currentQuestion, isOver, RULES, skip,
+  startRound,
   type Outcome, type Question, type Round,
 } from "./engine";
 import "./quiz.css";
 
 /** A fast typist answers about 10 questions a round, so fewer than this is not a fair game. */
 const FEWEST_QUESTIONS = 10;
-/** How long the result of an answer stays on screen. Wrong answers stay longer, to show the right one. */
-const PAUSE_MS = { right: 350, wrong: 1100 };
+/** How long "Correct" stays on screen before the next question. */
+const PAUSE_MS = 350;
 
 const seconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
@@ -49,11 +50,11 @@ function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
       <h1>One-Minute Quiz</h1>
       <p className="lead">
         Type as many answers as you can before the clock runs out. A surname is usually enough, and small
-        spelling mistakes are fine.
+        spelling mistakes are fine. All the answers are shown when the minute is over.
       </p>
       <dl className="rules">
         <div><dt className="rule-right">+{RULES.rightPoints}</dt><dd>for a right answer</dd></div>
-        <div><dt className="rule-wrong">−{RULES.wrongPoints}</dt><dd>for a wrong answer</dd></div>
+        <div><dt className="rule-wrong">−{RULES.wrongPoints}</dt><dd>for a wrong answer, then try again</dd></div>
         <div><dt className="rule-skip">−{RULES.skipCostMs / 1000}s</dt><dd>off the clock if you skip</dd></div>
       </dl>
       {ready ? (
@@ -70,10 +71,10 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   const [now, setNow] = useState(Date.now);
   const [typed, setTyped] = useState("");
   const [hint, setHint] = useState("");
-  // While an answer's result is showing, this holds the round that comes next.
+  const [wrong, setWrong] = useState("");
+  // While "Correct" is showing, this holds the round that comes next.
   const [shown, setShown] = useState<Round>();
   const question = currentQuestion(round)!;
-  const outcome = shown?.turns.at(-1)?.outcome;
   const left = seconds(round.endsAt - now);
   const ended = useRef(false);
   const box = useRef<HTMLInputElement>(null);
@@ -88,6 +89,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     setShown(undefined);
     setTyped("");
     setHint("");
+    setWrong("");
     setRound(next);
   }
 
@@ -100,15 +102,24 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   function submit(event: FormEvent) {
     event.preventDefault();
     if (shown || !typed.trim()) return;
-    const verdict = matchName(typed, question.answer, question.accept);
+    const verdict = matchAny(typed, question.answers);
     if (verdict === "unclear") {
-      setHint(`More than one player is called ${typed.trim()}. Add the other name.`);
+      setWrong("");
+      setHint(`More than one answer fits ${typed.trim()}. Type the full name.`);
       return;
     }
-    const next = answer(round, typed.trim(), verdict === "right", Date.now());
+    const time = Date.now();
+    const next = verdict === "right" ? answerRight(round, time) : answerWrong(round, typed.trim(), time);
     if (next === round) return;
     play(verdict);
-    setShown(next);
+    if (verdict === "right") {
+      setShown(next);
+      return;
+    }
+    setRound(next);
+    setTyped("");
+    setHint("");
+    setWrong(typed.trim());
   }
 
   function pass() {
@@ -126,7 +137,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   }, []);
 
   useEffect(() => {
-    if (now >= round.endsAt) end(shown ?? round);
+    if (now >= round.endsAt) end(shown ?? closeRound(round));
   });
 
   useEffect(() => {
@@ -138,7 +149,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     const id = window.setTimeout(() => {
       if (isOver(shown, Date.now())) end(shown);
       else moveOn(shown);
-    }, outcome === "right" ? PAUSE_MS.right : PAUSE_MS.wrong);
+    }, PAUSE_MS);
     return () => window.clearTimeout(id);
   }, [shown]);
 
@@ -153,7 +164,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
       <form className="answer" onSubmit={submit}>
         <input
           ref={box}
-          className={outcome ? `answer-box answer-${outcome}` : "answer-box"}
+          className={shown ? "answer-box answer-right" : wrong ? "answer-box answer-wrong" : "answer-box"}
           aria-label="Your answer"
           placeholder="Type your answer"
           value={typed}
@@ -161,6 +172,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
             if (shown) return;
             setTyped(event.target.value);
             setHint("");
+            setWrong("");
           }}
           autoComplete="off"
           autoCorrect="off"
@@ -174,7 +186,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
       </form>
       <div className="under-answer">
         <p role="status">
-          {outcome === "wrong" ? <>It was <strong>{question.answer}</strong></> : outcome === "right" ? <strong>{question.answer}</strong> : hint}
+          {shown ? <strong>Correct</strong> : wrong ? <>Not <strong>{wrong}</strong>. Try again.</> : hint}
         </p>
         <button className="skip" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
           Skip <span>−{RULES.skipCostMs / 1000}s</span>
@@ -200,7 +212,7 @@ function OverStrip({ left }: { left: number }) {
   );
 }
 
-const MARK: Record<Outcome, string> = { right: "✓", wrong: "✗", skipped: "–" };
+const MARK: Record<Outcome, string> = { right: "✓", skipped: "–", unanswered: "✗" };
 
 function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   const [oldBest] = useState(() => load("quiz-best", 0));
@@ -208,7 +220,6 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   useEffect(() => {
     if (isBest) save("quiz-best", round.score);
   }, []);
-  const missed = round.turns.filter((turn) => turn.outcome !== "right");
 
   return (
     <section className="result">
@@ -216,26 +227,22 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
       <p className="final-score"><span className="big-number">{round.score}</span><span className="unit">points</span></p>
       {!isBest && oldBest > 0 && <p className="best">Your best is {oldBest}</p>}
       <p className="tally">
-        {count(round, "right")} right, {count(round, "wrong")} wrong, {count(round, "skipped")} skipped
+        {count(round, "right")} right, {countMisses(round)} wrong, {count(round, "skipped")} skipped
       </p>
       <button className="big-button" onClick={onPlay}>Play again</button>
-      {missed.length > 0 && (
-        <>
-          <h2>The ones you missed</h2>
-          <ul className="missed">
-            {missed.map((turn) => (
-              <li key={turn.question.id}>
-                <span className={`mark mark-${turn.outcome}`} aria-label={turn.outcome}>{MARK[turn.outcome]}</span>
-                <span>
-                  {turn.question.text}
-                  <strong>{turn.question.answer}</strong>
-                  {turn.typed && <span className="you-typed">You typed “{turn.typed}”</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <h2>All the answers</h2>
+      <ul className="answers">
+        {round.turns.map((turn) => (
+          <li key={turn.question.id}>
+            <span className={`mark mark-${turn.outcome}`} role="img" aria-label={turn.outcome}>{MARK[turn.outcome]}</span>
+            <span>
+              {turn.question.text}
+              <strong>{turn.question.answers.join(" or ")}</strong>
+              {turn.misses.length > 0 && <span className="you-typed">You tried {turn.misses.join(", ")}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

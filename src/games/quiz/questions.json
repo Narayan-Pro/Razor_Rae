@@ -1,1 +1,871 @@
-[]
+[
+  {
+    "id": "winner-season-1",
+    "text": "Which team won the 1st IPL season?",
+    "answers": [
+      "Rajasthan Royals"
+    ]
+  },
+  {
+    "id": "winner-season-2",
+    "text": "Which team won the 2nd IPL season?",
+    "answers": [
+      "Deccan Chargers"
+    ]
+  },
+  {
+    "id": "winner-season-3",
+    "text": "Which team won the 3rd IPL season?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-season-4",
+    "text": "Which team won the 4th IPL season?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-season-5",
+    "text": "Which team won the 5th IPL season?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-season-6",
+    "text": "Which team won the 6th IPL season?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-season-7",
+    "text": "Which team won the 7th IPL season?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-season-8",
+    "text": "Which team won the 8th IPL season?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-season-9",
+    "text": "Which team won the 9th IPL season?",
+    "answers": [
+      "Sunrisers Hyderabad"
+    ]
+  },
+  {
+    "id": "winner-season-10",
+    "text": "Which team won the 10th IPL season?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-season-11",
+    "text": "Which team won the 11th IPL season?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-season-12",
+    "text": "Which team won the 12th IPL season?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-season-13",
+    "text": "Which team won the 13th IPL season?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-season-14",
+    "text": "Which team won the 14th IPL season?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-season-15",
+    "text": "Which team won the 15th IPL season?",
+    "answers": [
+      "Gujarat Titans"
+    ]
+  },
+  {
+    "id": "winner-season-16",
+    "text": "Which team won the 16th IPL season?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-season-17",
+    "text": "Which team won the 17th IPL season?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-season-18",
+    "text": "Which team won the 18th IPL season?",
+    "answers": [
+      "Royal Challengers Bengaluru"
+    ]
+  },
+  {
+    "id": "winner-season-19",
+    "text": "Which team won the 19th IPL season?",
+    "answers": [
+      "Royal Challengers Bengaluru"
+    ]
+  },
+  {
+    "id": "winner-2008",
+    "text": "Which team won IPL 2008?",
+    "answers": [
+      "Rajasthan Royals"
+    ]
+  },
+  {
+    "id": "winner-2009",
+    "text": "Which team won IPL 2009?",
+    "answers": [
+      "Deccan Chargers"
+    ]
+  },
+  {
+    "id": "winner-2010",
+    "text": "Which team won IPL 2010?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-2011",
+    "text": "Which team won IPL 2011?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-2012",
+    "text": "Which team won IPL 2012?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-2013",
+    "text": "Which team won IPL 2013?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-2014",
+    "text": "Which team won IPL 2014?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-2015",
+    "text": "Which team won IPL 2015?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-2016",
+    "text": "Which team won IPL 2016?",
+    "answers": [
+      "Sunrisers Hyderabad"
+    ]
+  },
+  {
+    "id": "winner-2017",
+    "text": "Which team won IPL 2017?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-2018",
+    "text": "Which team won IPL 2018?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-2019",
+    "text": "Which team won IPL 2019?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-2020",
+    "text": "Which team won IPL 2020?",
+    "answers": [
+      "Mumbai Indians"
+    ]
+  },
+  {
+    "id": "winner-2021",
+    "text": "Which team won IPL 2021?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-2022",
+    "text": "Which team won IPL 2022?",
+    "answers": [
+      "Gujarat Titans"
+    ]
+  },
+  {
+    "id": "winner-2023",
+    "text": "Which team won IPL 2023?",
+    "answers": [
+      "Chennai Super Kings"
+    ]
+  },
+  {
+    "id": "winner-2024",
+    "text": "Which team won IPL 2024?",
+    "answers": [
+      "Kolkata Knight Riders"
+    ]
+  },
+  {
+    "id": "winner-2025",
+    "text": "Which team won IPL 2025?",
+    "answers": [
+      "Royal Challengers Bengaluru"
+    ]
+  },
+  {
+    "id": "winner-2026",
+    "text": "Which team won IPL 2026?",
+    "answers": [
+      "Royal Challengers Bengaluru"
+    ]
+  },
+  {
+    "id": "final-award-2008",
+    "text": "Who was Man of the Match in the IPL 2008 final, Rajasthan Royals v Chennai Super Kings?",
+    "answers": [
+      "Yusuf Pathan"
+    ]
+  },
+  {
+    "id": "final-award-2009",
+    "text": "Who was Man of the Match in the IPL 2009 final, Deccan Chargers v Royal Challengers Bangalore?",
+    "answers": [
+      "Anil Kumble"
+    ]
+  },
+  {
+    "id": "final-award-2010",
+    "text": "Who was Man of the Match in the IPL 2010 final, Chennai Super Kings v Mumbai Indians?",
+    "answers": [
+      "Suresh Raina"
+    ]
+  },
+  {
+    "id": "final-award-2011",
+    "text": "Who was Man of the Match in the IPL 2011 final, Chennai Super Kings v Royal Challengers Bangalore?",
+    "answers": [
+      "Murali Vijay"
+    ]
+  },
+  {
+    "id": "final-award-2012",
+    "text": "Who was Man of the Match in the IPL 2012 final, Kolkata Knight Riders v Chennai Super Kings?",
+    "answers": [
+      "Manvinder Bisla"
+    ]
+  },
+  {
+    "id": "final-award-2013",
+    "text": "Who was Man of the Match in the IPL 2013 final, Mumbai Indians v Chennai Super Kings?",
+    "answers": [
+      "Kieron Pollard"
+    ]
+  },
+  {
+    "id": "final-award-2014",
+    "text": "Who was Man of the Match in the IPL 2014 final, Kolkata Knight Riders v Kings XI Punjab?",
+    "answers": [
+      "Manish Pandey"
+    ]
+  },
+  {
+    "id": "final-award-2015",
+    "text": "Who was Man of the Match in the IPL 2015 final, Mumbai Indians v Chennai Super Kings?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "final-award-2016",
+    "text": "Who was Man of the Match in the IPL 2016 final, Sunrisers Hyderabad v Royal Challengers Bangalore?",
+    "answers": [
+      "Ben Cutting"
+    ]
+  },
+  {
+    "id": "final-award-2017",
+    "text": "Who was Man of the Match in the IPL 2017 final, Mumbai Indians v Rising Pune Supergiant?",
+    "answers": [
+      "Krunal Pandya"
+    ]
+  },
+  {
+    "id": "final-award-2018",
+    "text": "Who was Man of the Match in the IPL 2018 final, Chennai Super Kings v Sunrisers Hyderabad?",
+    "answers": [
+      "Shane Watson"
+    ]
+  },
+  {
+    "id": "final-award-2019",
+    "text": "Who was Man of the Match in the IPL 2019 final, Mumbai Indians v Chennai Super Kings?",
+    "answers": [
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "id": "final-award-2020",
+    "text": "Who was Man of the Match in the IPL 2020 final, Mumbai Indians v Delhi Capitals?",
+    "answers": [
+      "Trent Boult"
+    ]
+  },
+  {
+    "id": "final-award-2021",
+    "text": "Who was Man of the Match in the IPL 2021 final, Chennai Super Kings v Kolkata Knight Riders?",
+    "answers": [
+      "Faf du Plessis"
+    ]
+  },
+  {
+    "id": "final-award-2022",
+    "text": "Who was Man of the Match in the IPL 2022 final, Gujarat Titans v Rajasthan Royals?",
+    "answers": [
+      "Hardik Pandya"
+    ]
+  },
+  {
+    "id": "final-award-2023",
+    "text": "Who was Man of the Match in the IPL 2023 final, Chennai Super Kings v Gujarat Titans?",
+    "answers": [
+      "Devon Conway"
+    ]
+  },
+  {
+    "id": "final-award-2024",
+    "text": "Who was Man of the Match in the IPL 2024 final, Kolkata Knight Riders v Sunrisers Hyderabad?",
+    "answers": [
+      "Mitchell Starc"
+    ]
+  },
+  {
+    "id": "final-award-2025",
+    "text": "Who was Man of the Match in the IPL 2025 final, Royal Challengers Bengaluru v Punjab Kings?",
+    "answers": [
+      "Krunal Pandya"
+    ]
+  },
+  {
+    "id": "final-award-2026",
+    "text": "Who was Man of the Match in the IPL 2026 final, Royal Challengers Bengaluru v Gujarat Titans?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "orange-cap-2008",
+    "text": "Who won the Orange Cap in IPL 2008 (1st season)?",
+    "answers": [
+      "Shaun Marsh"
+    ]
+  },
+  {
+    "id": "orange-cap-2009",
+    "text": "Who won the Orange Cap in IPL 2009 (2nd season)?",
+    "answers": [
+      "Matthew Hayden"
+    ]
+  },
+  {
+    "id": "orange-cap-2010",
+    "text": "Who won the Orange Cap in IPL 2010 (3rd season)?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "orange-cap-2011",
+    "text": "Who won the Orange Cap in IPL 2011 (4th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "orange-cap-2012",
+    "text": "Who won the Orange Cap in IPL 2012 (5th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "orange-cap-2013",
+    "text": "Who won the Orange Cap in IPL 2013 (6th season)?",
+    "answers": [
+      "Michael Hussey"
+    ]
+  },
+  {
+    "id": "orange-cap-2014",
+    "text": "Who won the Orange Cap in IPL 2014 (7th season)?",
+    "answers": [
+      "Robin Uthappa"
+    ]
+  },
+  {
+    "id": "orange-cap-2015",
+    "text": "Who won the Orange Cap in IPL 2015 (8th season)?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "orange-cap-2016",
+    "text": "Who won the Orange Cap in IPL 2016 (9th season)?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "orange-cap-2017",
+    "text": "Who won the Orange Cap in IPL 2017 (10th season)?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "orange-cap-2018",
+    "text": "Who won the Orange Cap in IPL 2018 (11th season)?",
+    "answers": [
+      "Kane Williamson"
+    ]
+  },
+  {
+    "id": "orange-cap-2019",
+    "text": "Who won the Orange Cap in IPL 2019 (12th season)?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "orange-cap-2020",
+    "text": "Who won the Orange Cap in IPL 2020 (13th season)?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "orange-cap-2021",
+    "text": "Who won the Orange Cap in IPL 2021 (14th season)?",
+    "answers": [
+      "Ruturaj Gaikwad"
+    ]
+  },
+  {
+    "id": "orange-cap-2022",
+    "text": "Who won the Orange Cap in IPL 2022 (15th season)?",
+    "answers": [
+      "Jos Buttler"
+    ]
+  },
+  {
+    "id": "orange-cap-2023",
+    "text": "Who won the Orange Cap in IPL 2023 (16th season)?",
+    "answers": [
+      "Shubman Gill"
+    ]
+  },
+  {
+    "id": "orange-cap-2024",
+    "text": "Who won the Orange Cap in IPL 2024 (17th season)?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "orange-cap-2025",
+    "text": "Who won the Orange Cap in IPL 2025 (18th season)?",
+    "answers": [
+      "Sai Sudharsan"
+    ]
+  },
+  {
+    "id": "orange-cap-2026",
+    "text": "Who won the Orange Cap in IPL 2026 (19th season)?",
+    "answers": [
+      "Vaibhav Sooryavanshi"
+    ]
+  },
+  {
+    "id": "purple-cap-2008",
+    "text": "Who won the Purple Cap in IPL 2008 (1st season)?",
+    "answers": [
+      "Sohail Tanvir"
+    ]
+  },
+  {
+    "id": "purple-cap-2009",
+    "text": "Who won the Purple Cap in IPL 2009 (2nd season)?",
+    "answers": [
+      "RP Singh"
+    ]
+  },
+  {
+    "id": "purple-cap-2010",
+    "text": "Who won the Purple Cap in IPL 2010 (3rd season)?",
+    "answers": [
+      "Pragyan Ojha"
+    ]
+  },
+  {
+    "id": "purple-cap-2011",
+    "text": "Who won the Purple Cap in IPL 2011 (4th season)?",
+    "answers": [
+      "Lasith Malinga"
+    ]
+  },
+  {
+    "id": "purple-cap-2012",
+    "text": "Who won the Purple Cap in IPL 2012 (5th season)?",
+    "answers": [
+      "Morne Morkel"
+    ]
+  },
+  {
+    "id": "purple-cap-2013",
+    "text": "Who won the Purple Cap in IPL 2013 (6th season)?",
+    "answers": [
+      "Dwayne Bravo"
+    ]
+  },
+  {
+    "id": "purple-cap-2014",
+    "text": "Who won the Purple Cap in IPL 2014 (7th season)?",
+    "answers": [
+      "Mohit Sharma"
+    ]
+  },
+  {
+    "id": "purple-cap-2015",
+    "text": "Who won the Purple Cap in IPL 2015 (8th season)?",
+    "answers": [
+      "Dwayne Bravo"
+    ]
+  },
+  {
+    "id": "purple-cap-2016",
+    "text": "Who won the Purple Cap in IPL 2016 (9th season)?",
+    "answers": [
+      "Bhuvneshwar Kumar"
+    ]
+  },
+  {
+    "id": "purple-cap-2017",
+    "text": "Who won the Purple Cap in IPL 2017 (10th season)?",
+    "answers": [
+      "Bhuvneshwar Kumar"
+    ]
+  },
+  {
+    "id": "purple-cap-2018",
+    "text": "Who won the Purple Cap in IPL 2018 (11th season)?",
+    "answers": [
+      "Andrew Tye"
+    ]
+  },
+  {
+    "id": "purple-cap-2019",
+    "text": "Who won the Purple Cap in IPL 2019 (12th season)?",
+    "answers": [
+      "Imran Tahir"
+    ]
+  },
+  {
+    "id": "purple-cap-2020",
+    "text": "Who won the Purple Cap in IPL 2020 (13th season)?",
+    "answers": [
+      "Kagiso Rabada"
+    ]
+  },
+  {
+    "id": "purple-cap-2021",
+    "text": "Who won the Purple Cap in IPL 2021 (14th season)?",
+    "answers": [
+      "Harshal Patel"
+    ]
+  },
+  {
+    "id": "purple-cap-2022",
+    "text": "Who won the Purple Cap in IPL 2022 (15th season)?",
+    "answers": [
+      "Yuzvendra Chahal"
+    ]
+  },
+  {
+    "id": "purple-cap-2023",
+    "text": "Who won the Purple Cap in IPL 2023 (16th season)?",
+    "answers": [
+      "Mohammed Shami"
+    ]
+  },
+  {
+    "id": "purple-cap-2024",
+    "text": "Who won the Purple Cap in IPL 2024 (17th season)?",
+    "answers": [
+      "Harshal Patel"
+    ]
+  },
+  {
+    "id": "purple-cap-2025",
+    "text": "Who won the Purple Cap in IPL 2025 (18th season)?",
+    "answers": [
+      "Prasidh Krishna"
+    ]
+  },
+  {
+    "id": "purple-cap-2026",
+    "text": "Who won the Purple Cap in IPL 2026 (19th season)?",
+    "answers": [
+      "Kagiso Rabada"
+    ]
+  },
+  {
+    "id": "season-sixes-2008",
+    "text": "Who hit the most sixes in IPL 2008 (1st season)?",
+    "answers": [
+      "Sanath Jayasuriya"
+    ]
+  },
+  {
+    "id": "season-sixes-2009",
+    "text": "Who hit the most sixes in IPL 2009 (2nd season)?",
+    "answers": [
+      "Adam Gilchrist"
+    ]
+  },
+  {
+    "id": "season-sixes-2010",
+    "text": "Who hit the most sixes in IPL 2010 (3rd season)?",
+    "answers": [
+      "Robin Uthappa"
+    ]
+  },
+  {
+    "id": "season-sixes-2011",
+    "text": "Who hit the most sixes in IPL 2011 (4th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "season-sixes-2012",
+    "text": "Who hit the most sixes in IPL 2012 (5th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "season-sixes-2013",
+    "text": "Who hit the most sixes in IPL 2013 (6th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "season-sixes-2014",
+    "text": "Who hit the most sixes in IPL 2014 (7th season)?",
+    "answers": [
+      "Glenn Maxwell"
+    ]
+  },
+  {
+    "id": "season-sixes-2015",
+    "text": "Who hit the most sixes in IPL 2015 (8th season)?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "season-sixes-2016",
+    "text": "Who hit the most sixes in IPL 2016 (9th season)?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "season-sixes-2017",
+    "text": "Who hit the most sixes in IPL 2017 (10th season)?",
+    "answers": [
+      "David Warner",
+      "Glenn Maxwell"
+    ]
+  },
+  {
+    "id": "season-sixes-2018",
+    "text": "Who hit the most sixes in IPL 2018 (11th season)?",
+    "answers": [
+      "Rishabh Pant"
+    ]
+  },
+  {
+    "id": "season-sixes-2019",
+    "text": "Who hit the most sixes in IPL 2019 (12th season)?",
+    "answers": [
+      "Andre Russell"
+    ]
+  },
+  {
+    "id": "season-sixes-2020",
+    "text": "Who hit the most sixes in IPL 2020 (13th season)?",
+    "answers": [
+      "Ishan Kishan"
+    ]
+  },
+  {
+    "id": "season-sixes-2021",
+    "text": "Who hit the most sixes in IPL 2021 (14th season)?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "season-sixes-2022",
+    "text": "Who hit the most sixes in IPL 2022 (15th season)?",
+    "answers": [
+      "Jos Buttler"
+    ]
+  },
+  {
+    "id": "season-sixes-2023",
+    "text": "Who hit the most sixes in IPL 2023 (16th season)?",
+    "answers": [
+      "Faf du Plessis"
+    ]
+  },
+  {
+    "id": "season-sixes-2024",
+    "text": "Who hit the most sixes in IPL 2024 (17th season)?",
+    "answers": [
+      "Abhishek Sharma"
+    ]
+  },
+  {
+    "id": "season-sixes-2025",
+    "text": "Who hit the most sixes in IPL 2025 (18th season)?",
+    "answers": [
+      "Nicholas Pooran"
+    ]
+  },
+  {
+    "id": "season-sixes-2026",
+    "text": "Who hit the most sixes in IPL 2026 (19th season)?",
+    "answers": [
+      "Vaibhav Sooryavanshi"
+    ]
+  },
+  {
+    "id": "team-sixes-chennai-super-kings",
+    "text": "Who has hit the most IPL sixes for Chennai Super Kings?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "team-sixes-delhi-capitals",
+    "text": "Who has hit the most IPL sixes for Delhi Capitals?",
+    "answers": [
+      "Rishabh Pant"
+    ]
+  },
+  {
+    "id": "team-sixes-gujarat-titans",
+    "text": "Who has hit the most IPL sixes for Gujarat Titans?",
+    "answers": [
+      "Shubman Gill"
+    ]
+  },
+  {
+    "id": "team-sixes-kolkata-knight-riders",
+    "text": "Who has hit the most IPL sixes for Kolkata Knight Riders?",
+    "answers": [
+      "Andre Russell"
+    ]
+  },
+  {
+    "id": "team-sixes-lucknow-super-giants",
+    "text": "Who has hit the most IPL sixes for Lucknow Super Giants?",
+    "answers": [
+      "Nicholas Pooran"
+    ]
+  },
+  {
+    "id": "team-sixes-mumbai-indians",
+    "text": "Who has hit the most IPL sixes for Mumbai Indians?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "team-sixes-punjab-kings",
+    "text": "Who has hit the most IPL sixes for Punjab Kings?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "team-sixes-rajasthan-royals",
+    "text": "Who has hit the most IPL sixes for Rajasthan Royals?",
+    "answers": [
+      "Sanju Samson"
+    ]
+  },
+  {
+    "id": "team-sixes-royal-challengers-bengaluru",
+    "text": "Who has hit the most IPL sixes for Royal Challengers Bengaluru?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "team-sixes-sunrisers-hyderabad",
+    "text": "Who has hit the most IPL sixes for Sunrisers Hyderabad?",
+    "answers": [
+      "David Warner"
+    ]
+  }
+]

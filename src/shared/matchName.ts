@@ -8,31 +8,34 @@ export type Verdict = "right" | "wrong" | "unclear";
 /** Other ways to write an answer. Add a line here when players type a form that is not accepted. */
 const ALSO: Record<string, string[]> = {
   "AB de Villiers": ["ABD", "AB"],
+  "Andrew Tye": ["AJ Tye"],
   "Bhuvneshwar Kumar": ["Bhuvi"],
   "Dinesh Karthik": ["DK"],
-  "KL Rahul": ["KL"],
+  "KL Rahul": ["KL", "Lokesh Rahul"],
+  "Michael Hussey": ["Mike Hussey"],
   "MS Dhoni": ["MSD", "Mahi", "Mahendra Singh Dhoni"],
   "R Ashwin": ["Ravichandran Ashwin", "Ravi Ashwin"],
+  "RP Singh": ["Rudra Pratap Singh"],
   "Suryakumar Yadav": ["SKY", "Surya"],
   "Vaibhav Sooryavanshi": ["Vaibhav Suryavanshi", "Suryavanshi"],
   "Varun Chakaravarthy": ["Varun Chakravarthy", "Chakravarthy", "CV Varun"],
-  "Chennai Super Kings": ["CSK", "Chennai"],
-  "Deccan Chargers": ["DC", "Deccan", "Hyderabad"],
-  "Delhi Capitals": ["DC", "Delhi", "Delhi Daredevils", "DD"],
-  "Delhi Daredevils": ["DD", "Delhi", "Delhi Capitals", "DC"],
-  "Gujarat Lions": ["GL"],
-  "Gujarat Titans": ["GT", "Gujarat"],
+  "Chennai Super Kings": ["Super Kings", "CSK", "Chennai"],
+  "Deccan Chargers": ["Chargers", "DC", "Deccan", "Hyderabad"],
+  "Delhi Capitals": ["Capitals", "DC", "Delhi", "Delhi Daredevils", "DD"],
+  "Delhi Daredevils": ["Daredevils", "DD", "Delhi", "Delhi Capitals", "DC"],
+  "Gujarat Lions": ["Lions", "GL"],
+  "Gujarat Titans": ["Titans", "GT", "Gujarat"],
   "Kings XI Punjab": ["KXIP", "Punjab", "Punjab Kings", "PBKS"],
   "Kochi Tuskers Kerala": ["KTK", "Kochi", "Kochi Tuskers"],
-  "Kolkata Knight Riders": ["KKR", "Kolkata"],
-  "Lucknow Super Giants": ["LSG", "Lucknow"],
+  "Kolkata Knight Riders": ["Knight Riders", "Riders", "KKR", "Kolkata"],
+  "Lucknow Super Giants": ["Super Giants", "Giants", "LSG", "Lucknow"],
   "Mumbai Indians": ["MI", "Mumbai"],
   "Pune Warriors": ["PWI", "Pune", "Pune Warriors India"],
   "Punjab Kings": ["PBKS", "Punjab", "Kings XI Punjab", "KXIP"],
-  "Rajasthan Royals": ["RR", "Rajasthan"],
+  "Rajasthan Royals": ["Royals", "RR", "Rajasthan"],
   "Rising Pune Supergiant": ["RPS", "Pune", "Rising Pune Supergiants"],
-  "Royal Challengers Bengaluru": ["RCB", "Bangalore", "Bengaluru", "Royal Challengers Bangalore"],
-  "Sunrisers Hyderabad": ["SRH", "Hyderabad"],
+  "Royal Challengers Bengaluru": ["Royal Challengers", "Challengers", "RCB", "Bangalore", "Bengaluru", "Royal Challengers Bangalore"],
+  "Sunrisers Hyderabad": ["Sunrisers", "SRH", "Hyderabad"],
 };
 
 const TEAM_WORDS = /\b(kings|capitals|daredevils|lions|titans|tuskers|riders|giants|indians|warriors|royals|supergiant|challengers|sunrisers|chargers)\b/;
@@ -45,7 +48,6 @@ const SHARED = new Set(
 );
 
 const KNOWN = new Set(surnames);
-
 export function plain(text: string): string {
   return text
     .normalize("NFD")
@@ -72,15 +74,41 @@ export function distance(a: string, b: string): number {
   return rows[a.length]![b.length]!;
 }
 
+/** Writes sounds one way, so "Kris" and "Chris", or "Suryawanshi" and "Sooryavanshi", look the same. */
+export function bySound(text: string): string {
+  return text
+    .replace(/ph/g, "f")
+    .replace(/chr/g, "kr")
+    .replace(/ck|c(?!h)|q/g, "k")
+    .replace(/oo|ou/g, "u")
+    .replace(/ee|y/g, "i")
+    .replace(/w/g, "v")
+    .replace(/z/g, "s")
+    .replace(/(?<![sc])h(?!$)(?<=[bdgkt]h)|h$/g, "")
+    .replace(/(.)\1+/g, "$1");
+}
+
+function closeWord(typed: string, target: string, isSurname = true): boolean {
+  if (typed === target) return true;
+  if (/\d/.test(target)) return false;
+  const soundA = bySound(typed);
+  const soundB = bySound(target);
+  const length = Math.min(typed.length, target.length);
+  if (length >= 4 && soundA === soundB) return true;
+  // A real surname is an answer, not a typo: Warne is not a misspelt Warner.
+  // The first sound must match, so Mohit is not a misspelt Rohit.
+  if ((isSurname && KNOWN.has(typed)) || soundA[0] !== soundB[0]) return false;
+  const allowed = length >= 7 ? 2 : length >= 4 ? 1 : 0;
+  return Math.min(distance(typed, target), distance(soundA, soundB)) <= allowed;
+}
+
 function sameOrTypo(typed: string, target: string): boolean {
-  const a = typed.replaceAll(" ", "");
-  const b = target.replaceAll(" ", "");
-  if (a === b) return true;
-  // A real surname is an answer, not a typo: Rana is not a misspelt Raina.
-  // The first letter must match, so Mohit is not a misspelt Rohit.
-  if (/\d/.test(b) || KNOWN.has(typed) || a[0] !== b[0]) return false;
-  const allowed = b.length >= 9 ? 2 : b.length >= 5 ? 1 : 0;
-  return distance(a, b) <= allowed;
+  const a = typed.split(" ");
+  const b = target.split(" ");
+  // Word by word, so that Rahul Sharma is not a misspelt Rohit Sharma.
+  if (a.length === b.length) return a.every((word, i) => closeWord(word, b[i]!, i === a.length - 1));
+  // Otherwise a space may be missing or extra, as in "ab devilliers".
+  return closeWord(a.join(""), b.join(""));
 }
 
 /** The part of a name after the first word, so "de Villiers" stays whole. */
@@ -89,10 +117,10 @@ function splitName(name: string): { first: string; last: string } {
   return { first, last: rest.join(" ") };
 }
 
-export function matchName(typedText: string, answer: string, accept: readonly string[] = []): Verdict {
+export function matchName(typedText: string, answer: string): Verdict {
   const typed = plain(typedText);
   const full = plain(answer);
-  const whole = [full, ...(ALSO[answer] ?? []).map(plain), ...accept.map(plain)];
+  const whole = [full, ...(ALSO[answer] ?? []).map(plain)];
 
   if (whole.some((name) => typed.replaceAll(" ", "") === name.replaceAll(" ", ""))) return "right";
   // Say "unclear" whatever the answer is, so the message gives nothing away.
@@ -107,4 +135,11 @@ export function matchName(typedText: string, answer: string, accept: readonly st
   const parts = splitName(typed);
   if (last && parts.first === first[0] && sameOrTypo(parts.last, last)) return "right";
   return "wrong";
+}
+
+/** Checks a typed name against every right answer. */
+export function matchAny(typed: string, answers: readonly string[]): Verdict {
+  const verdicts = answers.map((answer) => matchName(typed, answer));
+  if (verdicts.includes("right")) return "right";
+  return verdicts.includes("unclear") ? "unclear" : "wrong";
 }

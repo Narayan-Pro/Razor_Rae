@@ -3,9 +3,8 @@
 export interface Question {
   id: string;
   text: string;
-  answer: string;
-  /** Other ways to write this answer, beyond what matchName already accepts. */
-  accept?: string[];
+  /** Usually one. More than one when players are level, and then any of them is right. */
+  answers: string[];
 }
 
 /** Change these numbers to change the game's balance. */
@@ -16,24 +15,27 @@ export const RULES = {
   skipCostMs: 2_000,
 };
 
-export type Outcome = "right" | "wrong" | "skipped";
+export type Outcome = "right" | "skipped" | "unanswered";
 
 export interface Turn {
   question: Question;
   outcome: Outcome;
-  typed?: string;
+  /** Wrong answers typed for this question. */
+  misses: string[];
 }
 
 export interface Round {
   deck: Question[];
   turns: Turn[];
+  /** Wrong answers typed so far for the current question. */
+  misses: string[];
   score: number;
   /** Clock time at which the round ends, in milliseconds. */
   endsAt: number;
 }
 
 export function startRound(deck: Question[], now: number): Round {
-  return { deck, turns: [], score: 0, endsAt: now + RULES.roundMs };
+  return { deck, turns: [], misses: [], score: 0, endsAt: now + RULES.roundMs };
 }
 
 export function currentQuestion(round: Round): Question | undefined {
@@ -44,31 +46,44 @@ export function isOver(round: Round, now: number): boolean {
   return now >= round.endsAt || currentQuestion(round) === undefined;
 }
 
-export function answer(round: Round, typed: string, right: boolean, now: number): Round {
+function finishTurn(round: Round, question: Question, outcome: Outcome): Round {
+  return { ...round, misses: [], turns: [...round.turns, { question, outcome, misses: round.misses }] };
+}
+
+export function answerRight(round: Round, now: number): Round {
   const question = currentQuestion(round);
   if (!question || isOver(round, now)) return round;
-  const score = right
-    ? round.score + RULES.rightPoints
-    : Math.max(0, round.score - RULES.wrongPoints);
+  return finishTurn({ ...round, score: round.score + RULES.rightPoints }, question, "right");
+}
+
+/** A wrong answer costs points, and the player stays on the same question. */
+export function answerWrong(round: Round, typed: string, now: number): Round {
+  if (isOver(round, now)) return round;
   return {
     ...round,
-    score,
-    turns: [...round.turns, { question, typed, outcome: right ? "right" : "wrong" }],
+    score: Math.max(0, round.score - RULES.wrongPoints),
+    misses: [...round.misses, typed],
   };
 }
 
 export function skip(round: Round, now: number): Round {
   const question = currentQuestion(round);
   if (!question || isOver(round, now)) return round;
-  return {
-    ...round,
-    endsAt: round.endsAt - RULES.skipCostMs,
-    turns: [...round.turns, { question, outcome: "skipped" }],
-  };
+  return finishTurn({ ...round, endsAt: round.endsAt - RULES.skipCostMs }, question, "skipped");
+}
+
+/** Adds the question that was on screen when time ran out, so its answer is shown too. */
+export function closeRound(round: Round): Round {
+  const question = currentQuestion(round);
+  return question ? finishTurn(round, question, "unanswered") : round;
 }
 
 export function count(round: Round, outcome: Outcome): number {
   return round.turns.filter((turn) => turn.outcome === outcome).length;
+}
+
+export function countMisses(round: Round): number {
+  return round.turns.reduce((sum, turn) => sum + turn.misses.length, 0);
 }
 
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {

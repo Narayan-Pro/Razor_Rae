@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchName } from "./matchName";
+import { matchAny, matchName } from "./matchName";
 
 const cases: [typed: string, answer: string, verdict: string][] = [
   // Full names, surnames, first names and initials
@@ -20,7 +20,32 @@ const cases: [typed: string, answer: string, verdict: string][] = [
   ["bumra", "Jasprit Bumrah", "right"],
   ["malinge", "Lasith Malinga", "right"],
   ["yuzvendra chahel", "Yuzvendra Chahal", "right"],
+  ["kris gale", "Chris Gayle", "right"],
+  ["suryawanshi", "Vaibhav Sooryavanshi", "right"],
+  ["ruturaj gaykwad", "Ruturaj Gaikwad", "right"],
+  ["gaikwaad", "Ruturaj Gaikwad", "right"],
+  ["butler", "Jos Buttler", "right"],
+  ["wiliamson", "Kane Williamson", "right"],
+  ["rajastan", "Rajasthan Royals", "right"],
+  ["culcutta", "Kolkata Knight Riders", "right"],
+  ["knight rider", "Kolkata Knight Riders", "right"],
+  ["prasid krishna", "Prasidh Krishna", "right"],
+  ["bhuvneswar", "Bhuvneshwar Kumar", "right"],
+  ["starc", "Mitchell Starc", "right"],
+  ["stark", "Mitchell Starc", "right"],
   // Different people, even when the names are close
+  ["mohammad shami", "Mohammed Shami", "right"],
+  ["mike hussey", "Michael Hussey", "right"],
+  ["aj tye", "Andrew Tye", "right"],
+  ["rahul sharma", "Rohit Sharma", "wrong"],
+  ["david warne", "David Warner", "wrong"],
+  ["david miller", "David Warner", "wrong"],
+  ["dwayne smith", "Dwayne Bravo", "wrong"],
+  ["warne", "David Warner", "wrong"],
+  ["sunrisers", "Deccan Chargers", "wrong"],
+  ["gujarat lions", "Gujarat Titans", "wrong"],
+  ["shane marsh", "Shane Watson", "wrong"],
+  ["kevin pietersen", "Kieron Pollard", "wrong"],
   ["mandeep singh", "Sandeep Sharma", "wrong"],
   ["mohit sharma", "Rohit Sharma", "wrong"],
   ["krunal pandya", "Hardik Pandya", "wrong"],
@@ -43,7 +68,8 @@ describe("matchName", () => {
     expect(matchName(typed, answer)).toBe(verdict);
   });
 
-  it("uses the extra forms given with a question", () => {
-    expect(matchName("universe boss", "Chris Gayle", ["Universe Boss"])).toBe("right");
+  it("accepts any of several right answers", () => {
+    expect(matchAny("maxwell", ["David Warner", "Glenn Maxwell"])).toBe("right");
+    expect(matchAny("gayle", ["David Warner", "Glenn Maxwell"])).toBe("wrong");
   });
 });
