@@ -446,5 +446,1245 @@
         "stat": "25 in 2026"
       }
     ]
+  },
+  {
+    "id": "ipl-trophies-3",
+    "text": "Players with 3 or more IPL trophies",
+    "note": "They must have played a match in each winning season.",
+    "players": [
+      {
+        "name": "Rohit Sharma",
+        "stat": "6: 2009, 2013, 2015, 2017, 2019, 2020"
+      },
+      {
+        "name": "Ambati Rayudu",
+        "stat": "6: 2013, 2015, 2017, 2018, 2021, 2023"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "5: 2010, 2011, 2018, 2021, 2023"
+      },
+      {
+        "name": "Kieron Pollard",
+        "stat": "5: 2013, 2015, 2017, 2019, 2020"
+      },
+      {
+        "name": "Jasprit Bumrah",
+        "stat": "5: 2013, 2015, 2017, 2019, 2020"
+      },
+      {
+        "name": "Hardik Pandya",
+        "stat": "5: 2015, 2017, 2019, 2020, 2022"
+      },
+      {
+        "name": "Krunal Pandya",
+        "stat": "5: 2017, 2019, 2020, 2025, 2026"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "stat": "4: 2008, 2018, 2021, 2023"
+      },
+      {
+        "name": "Suresh Raina",
+        "stat": "4: 2010, 2011, 2018, 2021"
+      },
+      {
+        "name": "Harbhajan Singh",
+        "stat": "4: 2013, 2015, 2017, 2018"
+      },
+      {
+        "name": "Lasith Malinga",
+        "stat": "4: 2013, 2015, 2017, 2019"
+      },
+      {
+        "name": "Yusuf Pathan",
+        "stat": "3: 2008, 2012, 2014"
+      },
+      {
+        "name": "Pragyan Ojha",
+        "stat": "3: 2009, 2013, 2015"
+      },
+      {
+        "name": "Parthiv Patel",
+        "stat": "3: 2010, 2015, 2017"
+      },
+      {
+        "name": "Murali Vijay",
+        "stat": "3: 2010, 2011, 2018"
+      },
+      {
+        "name": "Dwayne Bravo",
+        "stat": "3: 2011, 2018, 2021"
+      },
+      {
+        "name": "Sunil Narine",
+        "stat": "3: 2012, 2014, 2024"
+      },
+      {
+        "name": "Aditya Tare",
+        "stat": "3: 2013, 2015, 2016"
+      },
+      {
+        "name": "Suryakumar Yadav",
+        "stat": "3: 2014, 2019, 2020"
+      },
+      {
+        "name": "Vinay Kumar",
+        "stat": "3: 2014, 2015, 2017"
+      },
+      {
+        "name": "Mitchell McClenaghan",
+        "stat": "3: 2015, 2017, 2019"
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "stat": "3: 2016, 2025, 2026"
+      },
+      {
+        "name": "Karn Sharma",
+        "stat": "3: 2016, 2017, 2018"
+      },
+      {
+        "name": "Lungi Ngidi",
+        "stat": "3: 2018, 2021, 2025"
+      },
+      {
+        "name": "Deepak Chahar",
+        "stat": "3: 2018, 2021, 2023"
+      },
+      {
+        "name": "Rasikh Salam",
+        "stat": "3: 2019, 2025, 2026"
+      },
+      {
+        "name": "Josh Hazlewood",
+        "stat": "3: 2021, 2025, 2026"
+      },
+      {
+        "name": "Suyash Sharma",
+        "stat": "3: 2024, 2025, 2026"
+      },
+      {
+        "name": "Phil Salt",
+        "stat": "3: 2024, 2025, 2026"
+      }
+    ]
+  },
+  {
+    "id": "ipl-and-t20-world-cup",
+    "text": "Players who have won both the IPL and the T20 World Cup",
+    "note": "They must have played a match in each winning campaign.",
+    "players": [
+      {
+        "name": "Younis Khan",
+        "stat": "IPL 2008; T20 World Cup 2009"
+      },
+      {
+        "name": "Sohail Tanvir",
+        "stat": "IPL 2008; T20 World Cup 2009"
+      },
+      {
+        "name": "Yusuf Pathan",
+        "stat": "IPL 2008, 2012, 2014; T20 World Cup 2007"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "stat": "IPL 2008, 2018, 2021, 2023; T20 World Cup 2024"
+      },
+      {
+        "name": "Kamran Akmal",
+        "stat": "IPL 2008; T20 World Cup 2009"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "IPL 2009, 2013, 2015, 2017, 2019, 2020; T20 World Cup 2007, 2024"
+      },
+      {
+        "name": "Fidel Edwards",
+        "stat": "IPL 2009; T20 World Cup 2012"
+      },
+      {
+        "name": "Dwayne Smith",
+        "stat": "IPL 2009, 2013; T20 World Cup 2012"
+      },
+      {
+        "name": "RP Singh",
+        "stat": "IPL 2009; T20 World Cup 2007"
+      },
+      {
+        "name": "Joginder Sharma",
+        "stat": "IPL 2010, 2011; T20 World Cup 2007"
+      },
+      {
+        "name": "Thisara Perera",
+        "stat": "IPL 2010; T20 World Cup 2014"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "IPL 2010, 2011, 2018, 2021, 2023; T20 World Cup 2007"
+      },
+      {
+        "name": "Dwayne Bravo",
+        "stat": "IPL 2011, 2018, 2021; T20 World Cup 2012, 2016"
+      },
+      {
+        "name": "Nuwan Kulasekara",
+        "stat": "IPL 2011; T20 World Cup 2014"
+      },
+      {
+        "name": "Gautam Gambhir",
+        "stat": "IPL 2012, 2014; T20 World Cup 2007"
+      },
+      {
+        "name": "Sunil Narine",
+        "stat": "IPL 2012, 2014, 2024; T20 World Cup 2012"
+      },
+      {
+        "name": "Harbhajan Singh",
+        "stat": "IPL 2013, 2015, 2017, 2018; T20 World Cup 2007"
+      },
+      {
+        "name": "Dinesh Karthik",
+        "stat": "IPL 2013; T20 World Cup 2007"
+      },
+      {
+        "name": "Lasith Malinga",
+        "stat": "IPL 2013, 2015, 2017, 2019; T20 World Cup 2014"
+      },
+      {
+        "name": "Glenn Maxwell",
+        "stat": "IPL 2013; T20 World Cup 2021"
+      },
+      {
+        "name": "Kieron Pollard",
+        "stat": "IPL 2013, 2015, 2017, 2019, 2020; T20 World Cup 2012"
+      },
+      {
+        "name": "Jasprit Bumrah",
+        "stat": "IPL 2013, 2015, 2017, 2019, 2020; T20 World Cup 2024, 2026"
+      },
+      {
+        "name": "Andre Russell",
+        "stat": "IPL 2014, 2024; T20 World Cup 2012, 2016"
+      },
+      {
+        "name": "Suryakumar Yadav",
+        "stat": "IPL 2014, 2019, 2020; T20 World Cup 2024, 2026"
+      },
+      {
+        "name": "Robin Uthappa",
+        "stat": "IPL 2014, 2021; T20 World Cup 2007"
+      },
+      {
+        "name": "Pat Cummins",
+        "stat": "IPL 2014; T20 World Cup 2021"
+      },
+      {
+        "name": "Lendl Simmons",
+        "stat": "IPL 2015, 2017; T20 World Cup 2016"
+      },
+      {
+        "name": "Aaron Finch",
+        "stat": "IPL 2015; T20 World Cup 2021"
+      },
+      {
+        "name": "Hardik Pandya",
+        "stat": "IPL 2015, 2017, 2019, 2020, 2022; T20 World Cup 2024, 2026"
+      },
+      {
+        "name": "David Warner",
+        "stat": "IPL 2016; T20 World Cup 2021"
+      },
+      {
+        "name": "Eoin Morgan",
+        "stat": "IPL 2016; T20 World Cup 2010"
+      },
+      {
+        "name": "Yuvraj Singh",
+        "stat": "IPL 2016, 2019; T20 World Cup 2007"
+      },
+      {
+        "name": "Jos Buttler",
+        "stat": "IPL 2017; T20 World Cup 2022"
+      },
+      {
+        "name": "Mark Wood",
+        "stat": "IPL 2018; T20 World Cup 2022"
+      },
+      {
+        "name": "Ishan Kishan",
+        "stat": "IPL 2019, 2020; T20 World Cup 2026"
+      },
+      {
+        "name": "Sam Curran",
+        "stat": "IPL 2021; T20 World Cup 2022"
+      },
+      {
+        "name": "Moeen Ali",
+        "stat": "IPL 2021, 2023; T20 World Cup 2022"
+      },
+      {
+        "name": "Josh Hazlewood",
+        "stat": "IPL 2021, 2025, 2026; T20 World Cup 2021"
+      },
+      {
+        "name": "Matthew Wade",
+        "stat": "IPL 2022; T20 World Cup 2021"
+      },
+      {
+        "name": "Shivam Dube",
+        "stat": "IPL 2023; T20 World Cup 2024, 2026"
+      },
+      {
+        "name": "Ben Stokes",
+        "stat": "IPL 2023; T20 World Cup 2022"
+      },
+      {
+        "name": "Rinku Singh",
+        "stat": "IPL 2024; T20 World Cup 2026"
+      },
+      {
+        "name": "Mitchell Starc",
+        "stat": "IPL 2024; T20 World Cup 2021"
+      },
+      {
+        "name": "Varun Chakaravarthy",
+        "stat": "IPL 2024; T20 World Cup 2026"
+      },
+      {
+        "name": "Phil Salt",
+        "stat": "IPL 2024, 2025, 2026; T20 World Cup 2022"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "IPL 2025, 2026; T20 World Cup 2024"
+      },
+      {
+        "name": "Liam Livingstone",
+        "stat": "IPL 2025; T20 World Cup 2022"
+      }
+    ]
+  },
+  {
+    "id": "ipl-and-odi-world-cup",
+    "text": "Players who have won both the IPL and the ODI World Cup",
+    "note": "They must have played a match in each winning campaign.",
+    "players": [
+      {
+        "name": "Darren Lehmann",
+        "stat": "IPL 2008; ODI World Cup 1999, 2003"
+      },
+      {
+        "name": "Yusuf Pathan",
+        "stat": "IPL 2008, 2012, 2014; ODI World Cup 2011"
+      },
+      {
+        "name": "Shane Warne",
+        "stat": "IPL 2008; ODI World Cup 1999"
+      },
+      {
+        "name": "Munaf Patel",
+        "stat": "IPL 2008, 2013; ODI World Cup 2011"
+      },
+      {
+        "name": "Shane Watson",
+        "stat": "IPL 2008, 2018; ODI World Cup 2007, 2015"
+      },
+      {
+        "name": "Adam Gilchrist",
+        "stat": "IPL 2009; ODI World Cup 1999, 2003, 2007"
+      },
+      {
+        "name": "Chaminda Vaas",
+        "stat": "IPL 2009; ODI World Cup 1996"
+      },
+      {
+        "name": "Andrew Symonds",
+        "stat": "IPL 2009; ODI World Cup 2003, 2007"
+      },
+      {
+        "name": "Suresh Raina",
+        "stat": "IPL 2010, 2011, 2018, 2021; ODI World Cup 2011"
+      },
+      {
+        "name": "George Bailey",
+        "stat": "IPL 2010; ODI World Cup 2015"
+      },
+      {
+        "name": "Matthew Hayden",
+        "stat": "IPL 2010; ODI World Cup 2003, 2007"
+      },
+      {
+        "name": "R Ashwin",
+        "stat": "IPL 2010, 2011; ODI World Cup 2011"
+      },
+      {
+        "name": "Michael Hussey",
+        "stat": "IPL 2010, 2011; ODI World Cup 2007"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "IPL 2010, 2011, 2018, 2021, 2023; ODI World Cup 2011"
+      },
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "IPL 2010; ODI World Cup 1996"
+      },
+      {
+        "name": "Gautam Gambhir",
+        "stat": "IPL 2012, 2014; ODI World Cup 2011"
+      },
+      {
+        "name": "Brett Lee",
+        "stat": "IPL 2012; ODI World Cup 2003"
+      },
+      {
+        "name": "Harbhajan Singh",
+        "stat": "IPL 2013, 2015, 2017, 2018; ODI World Cup 2011"
+      },
+      {
+        "name": "Ricky Ponting",
+        "stat": "IPL 2013; ODI World Cup 1999, 2003, 2007"
+      },
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "IPL 2013; ODI World Cup 2011"
+      },
+      {
+        "name": "Glenn Maxwell",
+        "stat": "IPL 2013; ODI World Cup 2015, 2023"
+      },
+      {
+        "name": "Mitchell Johnson",
+        "stat": "IPL 2013, 2017; ODI World Cup 2015"
+      },
+      {
+        "name": "Piyush Chawla",
+        "stat": "IPL 2014; ODI World Cup 2011"
+      },
+      {
+        "name": "Pat Cummins",
+        "stat": "IPL 2014; ODI World Cup 2015, 2023"
+      },
+      {
+        "name": "Aaron Finch",
+        "stat": "IPL 2015; ODI World Cup 2015"
+      },
+      {
+        "name": "David Warner",
+        "stat": "IPL 2016; ODI World Cup 2015, 2023"
+      },
+      {
+        "name": "Eoin Morgan",
+        "stat": "IPL 2016; ODI World Cup 2019"
+      },
+      {
+        "name": "Ashish Nehra",
+        "stat": "IPL 2016; ODI World Cup 2011"
+      },
+      {
+        "name": "Yuvraj Singh",
+        "stat": "IPL 2016, 2019; ODI World Cup 2011"
+      },
+      {
+        "name": "Jos Buttler",
+        "stat": "IPL 2017; ODI World Cup 2019"
+      },
+      {
+        "name": "Mark Wood",
+        "stat": "IPL 2018; ODI World Cup 2019"
+      },
+      {
+        "name": "Moeen Ali",
+        "stat": "IPL 2021, 2023; ODI World Cup 2019"
+      },
+      {
+        "name": "Josh Hazlewood",
+        "stat": "IPL 2021, 2025, 2026; ODI World Cup 2015, 2023"
+      },
+      {
+        "name": "Ben Stokes",
+        "stat": "IPL 2023; ODI World Cup 2019"
+      },
+      {
+        "name": "Mitchell Starc",
+        "stat": "IPL 2024; ODI World Cup 2015, 2023"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "IPL 2025, 2026; ODI World Cup 2011"
+      }
+    ]
+  },
+  {
+    "id": "ipl-bbl-world-cup",
+    "text": "Players who have won the IPL, the Big Bash and a World Cup",
+    "note": "An ODI or a T20 World Cup counts.",
+    "players": [
+      {
+        "name": "Shane Watson",
+        "stat": "IPL 2008, 2018; Big Bash 2012/13, 2015/16; ODI World Cup 2007, 2015"
+      },
+      {
+        "name": "Thisara Perera",
+        "stat": "IPL 2010; Big Bash 2012/13; T20 World Cup 2014"
+      },
+      {
+        "name": "Michael Hussey",
+        "stat": "IPL 2010, 2011; Big Bash 2015/16; ODI World Cup 2007"
+      },
+      {
+        "name": "Dwayne Bravo",
+        "stat": "IPL 2011, 2018, 2021; Big Bash 2011/12; T20 World Cup 2012, 2016"
+      },
+      {
+        "name": "Brett Lee",
+        "stat": "IPL 2012; Big Bash 2011/12; ODI World Cup 2003"
+      },
+      {
+        "name": "Mitchell Johnson",
+        "stat": "IPL 2013, 2017; Big Bash 2016/17; ODI World Cup 2015"
+      },
+      {
+        "name": "Andre Russell",
+        "stat": "IPL 2014, 2024; Big Bash 2015/16; T20 World Cup 2012, 2016"
+      },
+      {
+        "name": "Pat Cummins",
+        "stat": "IPL 2014; Big Bash 2013/14; ODI World Cup 2015, 2023; T20 World Cup 2021"
+      },
+      {
+        "name": "Aaron Finch",
+        "stat": "IPL 2015; Big Bash 2018/19; ODI World Cup 2015; T20 World Cup 2021"
+      },
+      {
+        "name": "Josh Hazlewood",
+        "stat": "IPL 2021, 2025, 2026; Big Bash 2011/12, 2019/20; ODI World Cup 2015, 2023; T20 World Cup 2021"
+      },
+      {
+        "name": "Matthew Wade",
+        "stat": "IPL 2022; Big Bash 2024/25; T20 World Cup 2021"
+      },
+      {
+        "name": "Mitchell Starc",
+        "stat": "IPL 2024; Big Bash 2011/12; ODI World Cup 2015, 2023; T20 World Cup 2021"
+      }
+    ]
+  },
+  {
+    "id": "tests-100",
+    "text": "Players with 100 or more Test matches",
+    "players": [
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "200 Tests"
+      },
+      {
+        "name": "James Anderson",
+        "stat": "188 Tests"
+      },
+      {
+        "name": "Joe Root",
+        "stat": "169 Tests"
+      },
+      {
+        "name": "Steve Waugh",
+        "stat": "168 Tests"
+      },
+      {
+        "name": "Ricky Ponting",
+        "stat": "168 Tests"
+      },
+      {
+        "name": "Stuart Broad",
+        "stat": "167 Tests"
+      },
+      {
+        "name": "Jacques Kallis",
+        "stat": "166 Tests"
+      },
+      {
+        "name": "Rahul Dravid",
+        "stat": "164 Tests"
+      },
+      {
+        "name": "Shivnarine Chanderpaul",
+        "stat": "164 Tests"
+      },
+      {
+        "name": "Alastair Cook",
+        "stat": "161 Tests"
+      },
+      {
+        "name": "Allan Border",
+        "stat": "156 Tests"
+      },
+      {
+        "name": "Mahela Jayawardene",
+        "stat": "149 Tests"
+      },
+      {
+        "name": "Mark Boucher",
+        "stat": "147 Tests"
+      },
+      {
+        "name": "Shane Warne",
+        "stat": "145 Tests"
+      },
+      {
+        "name": "Nathan Lyon",
+        "stat": "143 Tests"
+      },
+      {
+        "name": "VVS Laxman",
+        "stat": "134 Tests"
+      },
+      {
+        "name": "Kumar Sangakkara",
+        "stat": "134 Tests"
+      },
+      {
+        "name": "Alec Stewart",
+        "stat": "133 Tests"
+      },
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "133 Tests"
+      },
+      {
+        "name": "Courtney Walsh",
+        "stat": "132 Tests"
+      },
+      {
+        "name": "Anil Kumble",
+        "stat": "132 Tests"
+      },
+      {
+        "name": "Kapil Dev",
+        "stat": "131 Tests"
+      },
+      {
+        "name": "Brian Lara",
+        "stat": "131 Tests"
+      },
+      {
+        "name": "Mark Waugh",
+        "stat": "128 Tests"
+      },
+      {
+        "name": "Sunil Gavaskar",
+        "stat": "125 Tests"
+      },
+      {
+        "name": "Steve Smith",
+        "stat": "125 Tests"
+      },
+      {
+        "name": "Javed Miandad",
+        "stat": "124 Tests"
+      },
+      {
+        "name": "Glenn McGrath",
+        "stat": "124 Tests"
+      },
+      {
+        "name": "Hashim Amla",
+        "stat": "124 Tests"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "123 Tests"
+      },
+      {
+        "name": "Ben Stokes",
+        "stat": "122 Tests"
+      },
+      {
+        "name": "Viv Richards",
+        "stat": "121 Tests"
+      },
+      {
+        "name": "Inzamam-ul-Haq",
+        "stat": "120 Tests"
+      },
+      {
+        "name": "Ian Healy",
+        "stat": "119 Tests"
+      },
+      {
+        "name": "Angelo Mathews",
+        "stat": "119 Tests"
+      },
+      {
+        "name": "Graham Gooch",
+        "stat": "118 Tests"
+      },
+      {
+        "name": "Ian Bell",
+        "stat": "118 Tests"
+      },
+      {
+        "name": "Younis Khan",
+        "stat": "118 Tests"
+      },
+      {
+        "name": "David Gower",
+        "stat": "117 Tests"
+      },
+      {
+        "name": "Graeme Smith",
+        "stat": "117 Tests"
+      },
+      {
+        "name": "Dilip Vengsarkar",
+        "stat": "116 Tests"
+      },
+      {
+        "name": "Desmond Haynes",
+        "stat": "116 Tests"
+      },
+      {
+        "name": "Michael Atherton",
+        "stat": "115 Tests"
+      },
+      {
+        "name": "Michael Clarke",
+        "stat": "115 Tests"
+      },
+      {
+        "name": "Colin Cowdrey",
+        "stat": "114 Tests"
+      },
+      {
+        "name": "AB de Villiers",
+        "stat": "114 Tests"
+      },
+      {
+        "name": "Sourav Ganguly",
+        "stat": "113 Tests"
+      },
+      {
+        "name": "Daniel Vettori",
+        "stat": "113 Tests"
+      },
+      {
+        "name": "Ross Taylor",
+        "stat": "112 Tests"
+      },
+      {
+        "name": "David Warner",
+        "stat": "112 Tests"
+      },
+      {
+        "name": "Stephen Fleming",
+        "stat": "111 Tests"
+      },
+      {
+        "name": "Chaminda Vaas",
+        "stat": "111 Tests"
+      },
+      {
+        "name": "Clive Lloyd",
+        "stat": "110 Tests"
+      },
+      {
+        "name": "Sanath Jayasuriya",
+        "stat": "110 Tests"
+      },
+      {
+        "name": "Kane Williamson",
+        "stat": "110 Tests"
+      },
+      {
+        "name": "Geoffrey Boycott",
+        "stat": "108 Tests"
+      },
+      {
+        "name": "Gordon Greenidge",
+        "stat": "108 Tests"
+      },
+      {
+        "name": "Shaun Pollock",
+        "stat": "108 Tests"
+      },
+      {
+        "name": "David Boon",
+        "stat": "107 Tests"
+      },
+      {
+        "name": "Tim Southee",
+        "stat": "107 Tests"
+      },
+      {
+        "name": "Mitchell Starc",
+        "stat": "107 Tests"
+      },
+      {
+        "name": "R Ashwin",
+        "stat": "106 Tests"
+      },
+      {
+        "name": "Justin Langer",
+        "stat": "105 Tests"
+      },
+      {
+        "name": "Ishant Sharma",
+        "stat": "105 Tests"
+      },
+      {
+        "name": "Mushfiqur Rahim",
+        "stat": "105 Tests"
+      },
+      {
+        "name": "Mark Taylor",
+        "stat": "104 Tests"
+      },
+      {
+        "name": "Wasim Akram",
+        "stat": "104 Tests"
+      },
+      {
+        "name": "Virender Sehwag",
+        "stat": "104 Tests"
+      },
+      {
+        "name": "Kevin Pietersen",
+        "stat": "104 Tests"
+      },
+      {
+        "name": "Saleem Malik",
+        "stat": "103 Tests"
+      },
+      {
+        "name": "Matthew Hayden",
+        "stat": "103 Tests"
+      },
+      {
+        "name": "Harbhajan Singh",
+        "stat": "103 Tests"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "103 Tests"
+      },
+      {
+        "name": "Cheteshwar Pujara",
+        "stat": "103 Tests"
+      },
+      {
+        "name": "Ian Botham",
+        "stat": "102 Tests"
+      },
+      {
+        "name": "Carl Hooper",
+        "stat": "102 Tests"
+      },
+      {
+        "name": "Gary Kirsten",
+        "stat": "101 Tests"
+      },
+      {
+        "name": "Makhaya Ntini",
+        "stat": "101 Tests"
+      },
+      {
+        "name": "Brendon McCullum",
+        "stat": "101 Tests"
+      },
+      {
+        "name": "Graham Thorpe",
+        "stat": "100 Tests"
+      },
+      {
+        "name": "Andrew Strauss",
+        "stat": "100 Tests"
+      },
+      {
+        "name": "Jonny Bairstow",
+        "stat": "100 Tests"
+      },
+      {
+        "name": "Dimuth Karunaratne",
+        "stat": "100 Tests"
+      },
+      {
+        "name": "Kraigg Brathwaite",
+        "stat": "100 Tests"
+      }
+    ]
+  },
+  {
+    "id": "odis-400",
+    "text": "Players with 400 or more ODI matches",
+    "players": [
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "463 ODIs"
+      },
+      {
+        "name": "Mahela Jayawardene",
+        "stat": "448 ODIs"
+      },
+      {
+        "name": "Sanath Jayasuriya",
+        "stat": "445 ODIs"
+      },
+      {
+        "name": "Kumar Sangakkara",
+        "stat": "404 ODIs"
+      }
+    ]
+  },
+  {
+    "id": "odis-300",
+    "text": "Players with 300 or more ODI matches",
+    "players": [
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "463 ODIs"
+      },
+      {
+        "name": "Mahela Jayawardene",
+        "stat": "448 ODIs"
+      },
+      {
+        "name": "Sanath Jayasuriya",
+        "stat": "445 ODIs"
+      },
+      {
+        "name": "Kumar Sangakkara",
+        "stat": "404 ODIs"
+      },
+      {
+        "name": "Shahid Afridi",
+        "stat": "398 ODIs"
+      },
+      {
+        "name": "Inzamam-ul-Haq",
+        "stat": "378 ODIs"
+      },
+      {
+        "name": "Ricky Ponting",
+        "stat": "375 ODIs"
+      },
+      {
+        "name": "Wasim Akram",
+        "stat": "356 ODIs"
+      },
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "350 ODIs"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "350 ODIs"
+      },
+      {
+        "name": "Rahul Dravid",
+        "stat": "344 ODIs"
+      },
+      {
+        "name": "Mohammad Azharuddin",
+        "stat": "334 ODIs"
+      },
+      {
+        "name": "Tillakaratne Dilshan",
+        "stat": "330 ODIs"
+      },
+      {
+        "name": "Jacques Kallis",
+        "stat": "328 ODIs"
+      },
+      {
+        "name": "Steve Waugh",
+        "stat": "325 ODIs"
+      },
+      {
+        "name": "Chaminda Vaas",
+        "stat": "322 ODIs"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "316 ODIs"
+      },
+      {
+        "name": "Sourav Ganguly",
+        "stat": "311 ODIs"
+      },
+      {
+        "name": "Aravinda de Silva",
+        "stat": "308 ODIs"
+      },
+      {
+        "name": "Yuvraj Singh",
+        "stat": "304 ODIs"
+      },
+      {
+        "name": "Shaun Pollock",
+        "stat": "303 ODIs"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "301 ODIs"
+      }
+    ]
+  },
+  {
+    "id": "odi-wickets-400",
+    "text": "Bowlers with 400 or more ODI wickets",
+    "players": [
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "534 wickets"
+      },
+      {
+        "name": "Wasim Akram",
+        "stat": "502 wickets"
+      },
+      {
+        "name": "Waqar Younis",
+        "stat": "416 wickets"
+      },
+      {
+        "name": "Chaminda Vaas",
+        "stat": "400 wickets"
+      }
+    ]
+  },
+  {
+    "id": "odi-wickets-300",
+    "text": "Bowlers with 300 or more ODI wickets",
+    "players": [
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "534 wickets"
+      },
+      {
+        "name": "Wasim Akram",
+        "stat": "502 wickets"
+      },
+      {
+        "name": "Waqar Younis",
+        "stat": "416 wickets"
+      },
+      {
+        "name": "Chaminda Vaas",
+        "stat": "400 wickets"
+      },
+      {
+        "name": "Shahid Afridi",
+        "stat": "395 wickets"
+      },
+      {
+        "name": "Shaun Pollock",
+        "stat": "393 wickets"
+      },
+      {
+        "name": "Glenn McGrath",
+        "stat": "381 wickets"
+      },
+      {
+        "name": "Brett Lee",
+        "stat": "380 wickets"
+      },
+      {
+        "name": "Lasith Malinga",
+        "stat": "338 wickets"
+      },
+      {
+        "name": "Anil Kumble",
+        "stat": "337 wickets"
+      },
+      {
+        "name": "Sanath Jayasuriya",
+        "stat": "323 wickets"
+      },
+      {
+        "name": "Shakib Al Hasan",
+        "stat": "317 wickets"
+      },
+      {
+        "name": "Javagal Srinath",
+        "stat": "315 wickets"
+      },
+      {
+        "name": "Daniel Vettori",
+        "stat": "305 wickets"
+      }
+    ]
+  },
+  {
+    "id": "odi-runs-10000",
+    "text": "Players with 10,000 or more ODI runs",
+    "players": [
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "18,426 runs"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "14,941 runs"
+      },
+      {
+        "name": "Kumar Sangakkara",
+        "stat": "14,234 runs"
+      },
+      {
+        "name": "Ricky Ponting",
+        "stat": "13,704 runs"
+      },
+      {
+        "name": "Sanath Jayasuriya",
+        "stat": "13,430 runs"
+      },
+      {
+        "name": "Mahela Jayawardene",
+        "stat": "12,650 runs"
+      },
+      {
+        "name": "Inzamam-ul-Haq",
+        "stat": "11,739 runs"
+      },
+      {
+        "name": "Jacques Kallis",
+        "stat": "11,579 runs"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "11,000+ runs"
+      },
+      {
+        "name": "Sourav Ganguly",
+        "stat": "11,363 runs"
+      },
+      {
+        "name": "Rahul Dravid",
+        "stat": "10,889 runs"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "10,773 runs"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "10,480 runs"
+      },
+      {
+        "name": "Brian Lara",
+        "stat": "10,405 runs"
+      },
+      {
+        "name": "Tillakaratne Dilshan",
+        "stat": "10,290 runs"
+      }
+    ]
+  },
+  {
+    "id": "test-runs-10000",
+    "text": "Players with 10,000 or more Test runs",
+    "players": [
+      {
+        "name": "Sachin Tendulkar",
+        "stat": "15,921 runs"
+      },
+      {
+        "name": "Joe Root",
+        "stat": "14,278 runs"
+      },
+      {
+        "name": "Ricky Ponting",
+        "stat": "13,378 runs"
+      },
+      {
+        "name": "Jacques Kallis",
+        "stat": "13,289 runs"
+      },
+      {
+        "name": "Rahul Dravid",
+        "stat": "13,288 runs"
+      },
+      {
+        "name": "Alastair Cook",
+        "stat": "12,472 runs"
+      },
+      {
+        "name": "Kumar Sangakkara",
+        "stat": "12,400 runs"
+      },
+      {
+        "name": "Brian Lara",
+        "stat": "11,953 runs"
+      },
+      {
+        "name": "Shivnarine Chanderpaul",
+        "stat": "11,867 runs"
+      },
+      {
+        "name": "Mahela Jayawardene",
+        "stat": "11,814 runs"
+      },
+      {
+        "name": "Allan Border",
+        "stat": "11,174 runs"
+      },
+      {
+        "name": "Steve Waugh",
+        "stat": "10,927 runs"
+      },
+      {
+        "name": "Steve Smith",
+        "stat": "10,763 runs"
+      },
+      {
+        "name": "Sunil Gavaskar",
+        "stat": "10,122 runs"
+      },
+      {
+        "name": "Younis Khan",
+        "stat": "10,099 runs"
+      }
+    ]
+  },
+  {
+    "id": "test-wickets-500",
+    "text": "Bowlers with 500 or more Test wickets",
+    "players": [
+      {
+        "name": "Muttiah Muralitharan",
+        "stat": "800 wickets"
+      },
+      {
+        "name": "Shane Warne",
+        "stat": "708 wickets"
+      },
+      {
+        "name": "James Anderson",
+        "stat": "704 wickets"
+      },
+      {
+        "name": "Anil Kumble",
+        "stat": "619 wickets"
+      },
+      {
+        "name": "Stuart Broad",
+        "stat": "604 wickets"
+      },
+      {
+        "name": "Nathan Lyon",
+        "stat": "573 wickets"
+      },
+      {
+        "name": "Glenn McGrath",
+        "stat": "563 wickets"
+      },
+      {
+        "name": "R Ashwin",
+        "stat": "537 wickets"
+      },
+      {
+        "name": "Courtney Walsh",
+        "stat": "519 wickets"
+      }
+    ]
   }
 ]

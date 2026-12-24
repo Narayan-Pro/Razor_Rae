@@ -101,6 +101,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
             <div><span className="big-number">{round.found.length}</span><span className="unit">of {total} named</span></div>
           </div>
           <h1 className="question condition">{round.condition.text}</h1>
+          {round.condition.note && <p className="condition-note">{round.condition.note}</p>}
           <ul className="named" aria-label="Players you have named">
             {round.found.toReversed().map((player) => <li key={player.name}>{player.name}</li>)}
           </ul>
@@ -142,6 +143,7 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
       </p>
       <button className="big-button" onClick={onPlay}>Play another list</button>
       <h2>{condition.text}</h2>
+      {condition.note && <p className="condition-note">{condition.note}</p>}
       <ul className="answers">
         {condition.players.map((player) => {
           const named = found.includes(player);

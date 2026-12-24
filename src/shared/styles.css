@@ -282,6 +282,11 @@ main {
   height: 13.5rem;
 }
 
+/* The box for an open game is light blue, so its blue parts go darker. */
+:root:not([data-theme="light"]) .game[href] .picture {
+  --second: #35639c;
+}
+
 .picture .main { fill: var(--main); }
 .picture .second { fill: var(--second); }
 .picture .dark { fill: var(--dark); }

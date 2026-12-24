@@ -10,6 +10,8 @@ export interface Player {
 export interface Condition {
   id: string;
   text: string;
+  /** A short rule, shown under the condition, for when the text alone could be read two ways. */
+  note?: string;
   players: Player[];
 }
 

@@ -359,6 +359,16 @@ main:has(> .stadium) {
   padding-bottom: 0.25rem;
 }
 
+.condition-note {
+  color: var(--soft);
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.screen .condition-note {
+  padding: 0 1.25rem 0.25rem;
+}
+
 .named {
   display: flex;
   flex-wrap: wrap;
@@ -387,6 +397,10 @@ main:has(> .stadium) {
 }
 
 @media (max-width: 40rem) {
+  .screen .condition-note {
+    padding-inline: 1rem;
+  }
+
   /* One row, newest first, so the answer box stays above the keyboard. */
   .named {
     flex-wrap: nowrap;
