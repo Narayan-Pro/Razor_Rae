@@ -22,6 +22,9 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `src/games/quiz/questions.json`: approved questions only
 - `src/games/name-them-all/`: the second game, laid out the same way. Its approved lists go in `conditions.json`.
 - `src/games/top-5/`: the third game. Its headings go in `headings.json`.
+- `src/games/top-5/match/`: the 3D ground, glass screens and ball for Top 5, made with three.js. Player photos are in
+  `players/`, two files each (the player, and what was behind them), and `photos.json` says who took each one and under
+  which licence. Use only free-licence photos. Devices that cannot draw 3D get the simple board in `Simple.tsx`.
 - `src/shared/Stadium.tsx`: the stadium the games are played in, with the bat, ball and stumps
 - `src/shared/sound.ts`: the music and sound effects. The tune is in `src/shared/music/`. Change `MUSIC_VOLUME` to make it louder.
 - `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
