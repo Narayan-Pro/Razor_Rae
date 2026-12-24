@@ -1455,5 +1455,1024 @@
     "answers": [
       "Rahmanullah Gurbaz"
     ]
+  },
+  {
+    "id": "odi-wc-final-motm-1975",
+    "text": "Who was Man of the Match in the men’s 1975 ODI World Cup final, West Indies v Australia?",
+    "answers": [
+      "Clive Lloyd"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1975",
+    "text": "Which team lost the men’s 1975 ODI World Cup final?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1979",
+    "text": "Who was Man of the Match in the men’s 1979 ODI World Cup final, West Indies v England?",
+    "answers": [
+      "Viv Richards"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1979",
+    "text": "Which team lost the men’s 1979 ODI World Cup final?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1983",
+    "text": "Who was Man of the Match in the men’s 1983 ODI World Cup final, India v West Indies?",
+    "answers": [
+      "Mohinder Amarnath"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1983",
+    "text": "Which team lost the men’s 1983 ODI World Cup final?",
+    "answers": [
+      "West Indies"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1987",
+    "text": "Who was Man of the Match in the men’s 1987 ODI World Cup final, Australia v England?",
+    "answers": [
+      "David Boon"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1987",
+    "text": "Which team lost the men’s 1987 ODI World Cup final?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1992",
+    "text": "Who was Man of the Match in the men’s 1992 ODI World Cup final, Pakistan v England?",
+    "answers": [
+      "Wasim Akram"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1992",
+    "text": "Which team lost the men’s 1992 ODI World Cup final?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1996",
+    "text": "Who was Man of the Match in the men’s 1996 ODI World Cup final, Sri Lanka v Australia?",
+    "answers": [
+      "Aravinda de Silva"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1996",
+    "text": "Which team lost the men’s 1996 ODI World Cup final?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-1999",
+    "text": "Who was Man of the Match in the men’s 1999 ODI World Cup final, Australia v Pakistan?",
+    "answers": [
+      "Shane Warne"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-1999",
+    "text": "Which team lost the men’s 1999 ODI World Cup final?",
+    "answers": [
+      "Pakistan"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2003",
+    "text": "Who was Man of the Match in the men’s 2003 ODI World Cup final, Australia v India?",
+    "answers": [
+      "Ricky Ponting"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2003",
+    "text": "Which team lost the men’s 2003 ODI World Cup final?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2007",
+    "text": "Who was Man of the Match in the men’s 2007 ODI World Cup final, Australia v Sri Lanka?",
+    "answers": [
+      "Adam Gilchrist"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2007",
+    "text": "Which team lost the men’s 2007 ODI World Cup final?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2011",
+    "text": "Who was Man of the Match in the men’s 2011 ODI World Cup final, India v Sri Lanka?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2011",
+    "text": "Which team lost the men’s 2011 ODI World Cup final?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2015",
+    "text": "Who was Man of the Match in the men’s 2015 ODI World Cup final, Australia v New Zealand?",
+    "answers": [
+      "James Faulkner"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2015",
+    "text": "Which team lost the men’s 2015 ODI World Cup final?",
+    "answers": [
+      "New Zealand"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2019",
+    "text": "Who was Man of the Match in the men’s 2019 ODI World Cup final, England v New Zealand?",
+    "answers": [
+      "Ben Stokes"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2019",
+    "text": "Which team lost the men’s 2019 ODI World Cup final?",
+    "answers": [
+      "New Zealand"
+    ]
+  },
+  {
+    "id": "odi-wc-final-motm-2023",
+    "text": "Who was Man of the Match in the men’s 2023 ODI World Cup final, Australia v India?",
+    "answers": [
+      "Travis Head"
+    ]
+  },
+  {
+    "id": "odi-wc-final-lost-2023",
+    "text": "Which team lost the men’s 2023 ODI World Cup final?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2007",
+    "text": "Who was Man of the Match in the men’s 2007 T20 World Cup final, India v Pakistan?",
+    "answers": [
+      "Irfan Pathan"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2007",
+    "text": "Which team lost the men’s 2007 T20 World Cup final?",
+    "answers": [
+      "Pakistan"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2009",
+    "text": "Who was Man of the Match in the men’s 2009 T20 World Cup final, Pakistan v Sri Lanka?",
+    "answers": [
+      "Shahid Afridi"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2009",
+    "text": "Which team lost the men’s 2009 T20 World Cup final?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2010",
+    "text": "Who was Man of the Match in the men’s 2010 T20 World Cup final, England v Australia?",
+    "answers": [
+      "Craig Kieswetter"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2010",
+    "text": "Which team lost the men’s 2010 T20 World Cup final?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2012",
+    "text": "Who was Man of the Match in the men’s 2012 T20 World Cup final, West Indies v Sri Lanka?",
+    "answers": [
+      "Marlon Samuels"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2012",
+    "text": "Which team lost the men’s 2012 T20 World Cup final?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2014",
+    "text": "Who was Man of the Match in the men’s 2014 T20 World Cup final, Sri Lanka v India?",
+    "answers": [
+      "Kumar Sangakkara"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2014",
+    "text": "Which team lost the men’s 2014 T20 World Cup final?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2016",
+    "text": "Who was Man of the Match in the men’s 2016 T20 World Cup final, West Indies v England?",
+    "answers": [
+      "Marlon Samuels"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2016",
+    "text": "Which team lost the men’s 2016 T20 World Cup final?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2021",
+    "text": "Who was Man of the Match in the men’s 2021 T20 World Cup final, Australia v New Zealand?",
+    "answers": [
+      "Mitchell Marsh"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2021",
+    "text": "Which team lost the men’s 2021 T20 World Cup final?",
+    "answers": [
+      "New Zealand"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2022",
+    "text": "Who was Man of the Match in the men’s 2022 T20 World Cup final, England v Pakistan?",
+    "answers": [
+      "Sam Curran"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2022",
+    "text": "Which team lost the men’s 2022 T20 World Cup final?",
+    "answers": [
+      "Pakistan"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2024",
+    "text": "Who was Man of the Match in the men’s 2024 T20 World Cup final, India v South Africa?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2024",
+    "text": "Which team lost the men’s 2024 T20 World Cup final?",
+    "answers": [
+      "South Africa"
+    ]
+  },
+  {
+    "id": "t20-wc-final-motm-2026",
+    "text": "Who was Man of the Match in the men’s 2026 T20 World Cup final, India v New Zealand?",
+    "answers": [
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "id": "t20-wc-final-lost-2026",
+    "text": "Which team lost the men’s 2026 T20 World Cup final?",
+    "answers": [
+      "New Zealand"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1975",
+    "text": "Who scored the most runs at the men’s 1975 ODI World Cup?",
+    "answers": [
+      "Glenn Turner"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1979",
+    "text": "Who scored the most runs at the men’s 1979 ODI World Cup?",
+    "answers": [
+      "Gordon Greenidge"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1983",
+    "text": "Who scored the most runs at the men’s 1983 ODI World Cup?",
+    "answers": [
+      "David Gower"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1987",
+    "text": "Who scored the most runs at the men’s 1987 ODI World Cup?",
+    "answers": [
+      "Graham Gooch"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1992",
+    "text": "Who scored the most runs at the men’s 1992 ODI World Cup?",
+    "answers": [
+      "Martin Crowe"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1996",
+    "text": "Who scored the most runs at the men’s 1996 ODI World Cup?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-1999",
+    "text": "Who scored the most runs at the men’s 1999 ODI World Cup?",
+    "answers": [
+      "Rahul Dravid"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2003",
+    "text": "Who scored the most runs at the men’s 2003 ODI World Cup?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2007",
+    "text": "Who scored the most runs at the men’s 2007 ODI World Cup?",
+    "answers": [
+      "Matthew Hayden"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2011",
+    "text": "Who scored the most runs at the men’s 2011 ODI World Cup?",
+    "answers": [
+      "Tillakaratne Dilshan"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2015",
+    "text": "Who scored the most runs at the men’s 2015 ODI World Cup?",
+    "answers": [
+      "Martin Guptill"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2019",
+    "text": "Who scored the most runs at the men’s 2019 ODI World Cup?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "odi-wc-top-runs-2023",
+    "text": "Who scored the most runs at the men’s 2023 ODI World Cup?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2007",
+    "text": "Who scored the most runs at the men’s 2007 T20 World Cup?",
+    "answers": [
+      "Matthew Hayden"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2009",
+    "text": "Who scored the most runs at the men’s 2009 T20 World Cup?",
+    "answers": [
+      "Tillakaratne Dilshan"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2010",
+    "text": "Who scored the most runs at the men’s 2010 T20 World Cup?",
+    "answers": [
+      "Mahela Jayawardene"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2012",
+    "text": "Who scored the most runs at the men’s 2012 T20 World Cup?",
+    "answers": [
+      "Shane Watson"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2014",
+    "text": "Who scored the most runs at the men’s 2014 T20 World Cup?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2016",
+    "text": "Who scored the most runs at the men’s 2016 T20 World Cup?",
+    "answers": [
+      "Tamim Iqbal"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2021",
+    "text": "Who scored the most runs at the men’s 2021 T20 World Cup?",
+    "answers": [
+      "Babar Azam"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2022",
+    "text": "Who scored the most runs at the men’s 2022 T20 World Cup?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2024",
+    "text": "Who scored the most runs at the men’s 2024 T20 World Cup?",
+    "answers": [
+      "Rahmanullah Gurbaz"
+    ]
+  },
+  {
+    "id": "t20-wc-top-runs-2026",
+    "text": "Who scored the most runs at the men’s 2026 T20 World Cup?",
+    "answers": [
+      "Sahibzada Farhan"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets",
+    "text": "Who has taken the most wickets in men’s ODI World Cups?",
+    "answers": [
+      "Glenn McGrath"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets",
+    "text": "Who has taken the most wickets in men’s T20 World Cups?",
+    "answers": [
+      "Shakib Al Hasan"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-india",
+    "text": "Who has taken the most men’s ODI World Cup wickets for India?",
+    "answers": [
+      "Mohammed Shami"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-india",
+    "text": "Who has taken the most men’s T20 World Cup wickets for India?",
+    "answers": [
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-australia",
+    "text": "Who has taken the most men’s ODI World Cup wickets for Australia?",
+    "answers": [
+      "Glenn McGrath"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-australia",
+    "text": "Who has taken the most men’s T20 World Cup wickets for Australia?",
+    "answers": [
+      "Adam Zampa"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-england",
+    "text": "Who has taken the most men’s ODI World Cup wickets for England?",
+    "answers": [
+      "Chris Woakes"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-england",
+    "text": "Who has taken the most men’s T20 World Cup wickets for England?",
+    "answers": [
+      "Adil Rashid"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-pakistan",
+    "text": "Who has taken the most men’s ODI World Cup wickets for Pakistan?",
+    "answers": [
+      "Wasim Akram"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-pakistan",
+    "text": "Who has taken the most men’s T20 World Cup wickets for Pakistan?",
+    "answers": [
+      "Shahid Afridi"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-south-africa",
+    "text": "Who has taken the most men’s ODI World Cup wickets for South Africa?",
+    "answers": [
+      "Imran Tahir"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-south-africa",
+    "text": "Who has taken the most men’s T20 World Cup wickets for South Africa?",
+    "answers": [
+      "Anrich Nortje"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-new-zealand",
+    "text": "Who has taken the most men’s ODI World Cup wickets for New Zealand?",
+    "answers": [
+      "Trent Boult"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-new-zealand",
+    "text": "Who has taken the most men’s T20 World Cup wickets for New Zealand?",
+    "answers": [
+      "Tim Southee"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-sri-lanka",
+    "text": "Who has taken the most men’s ODI World Cup wickets for Sri Lanka?",
+    "answers": [
+      "Muttiah Muralitharan"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-sri-lanka",
+    "text": "Who has taken the most men’s T20 World Cup wickets for Sri Lanka?",
+    "answers": [
+      "Wanindu Hasaranga"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-west-indies",
+    "text": "Who has taken the most men’s ODI World Cup wickets for West Indies?",
+    "answers": [
+      "Courtney Walsh"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-west-indies",
+    "text": "Who has taken the most men’s T20 World Cup wickets for West Indies?",
+    "answers": [
+      "Andre Russell"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-bangladesh",
+    "text": "Who has taken the most men’s ODI World Cup wickets for Bangladesh?",
+    "answers": [
+      "Shakib Al Hasan"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-bangladesh",
+    "text": "Who has taken the most men’s T20 World Cup wickets for Bangladesh?",
+    "answers": [
+      "Shakib Al Hasan"
+    ]
+  },
+  {
+    "id": "odi-wc-wickets-afghanistan",
+    "text": "Who has taken the most men’s ODI World Cup wickets for Afghanistan?",
+    "answers": [
+      "Mohammad Nabi"
+    ]
+  },
+  {
+    "id": "t20-wc-wickets-afghanistan",
+    "text": "Who has taken the most men’s T20 World Cup wickets for Afghanistan?",
+    "answers": [
+      "Rashid Khan"
+    ]
+  },
+  {
+    "id": "ipl-captain-2008",
+    "text": "Who captained the team that won IPL 2008?",
+    "answers": [
+      "Shane Warne"
+    ]
+  },
+  {
+    "id": "ipl-captain-2009",
+    "text": "Who captained the team that won IPL 2009?",
+    "answers": [
+      "Adam Gilchrist"
+    ]
+  },
+  {
+    "id": "ipl-captain-2010",
+    "text": "Who captained the team that won IPL 2010?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "ipl-captain-2011",
+    "text": "Who captained the team that won IPL 2011?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "ipl-captain-2012",
+    "text": "Who captained the team that won IPL 2012?",
+    "answers": [
+      "Gautam Gambhir"
+    ]
+  },
+  {
+    "id": "ipl-captain-2013",
+    "text": "Who captained the team that won IPL 2013?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "ipl-captain-2014",
+    "text": "Who captained the team that won IPL 2014?",
+    "answers": [
+      "Gautam Gambhir"
+    ]
+  },
+  {
+    "id": "ipl-captain-2015",
+    "text": "Who captained the team that won IPL 2015?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "ipl-captain-2016",
+    "text": "Who captained the team that won IPL 2016?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "ipl-captain-2017",
+    "text": "Who captained the team that won IPL 2017?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "ipl-captain-2018",
+    "text": "Who captained the team that won IPL 2018?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "ipl-captain-2019",
+    "text": "Who captained the team that won IPL 2019?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "ipl-captain-2020",
+    "text": "Who captained the team that won IPL 2020?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "ipl-captain-2021",
+    "text": "Who captained the team that won IPL 2021?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "ipl-captain-2022",
+    "text": "Who captained the team that won IPL 2022?",
+    "answers": [
+      "Hardik Pandya"
+    ]
+  },
+  {
+    "id": "ipl-captain-2023",
+    "text": "Who captained the team that won IPL 2023?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "ipl-captain-2024",
+    "text": "Who captained the team that won IPL 2024?",
+    "answers": [
+      "Shreyas Iyer"
+    ]
+  },
+  {
+    "id": "ipl-captain-2025",
+    "text": "Who captained the team that won IPL 2025?",
+    "answers": [
+      "Rajat Patidar"
+    ]
+  },
+  {
+    "id": "ipl-captain-2026",
+    "text": "Who captained the team that won IPL 2026?",
+    "answers": [
+      "Rajat Patidar"
+    ]
+  },
+  {
+    "id": "team-highest-chennai-super-kings",
+    "text": "Who has made the highest IPL score for Chennai Super Kings?",
+    "answers": [
+      "Murali Vijay"
+    ]
+  },
+  {
+    "id": "team-highest-delhi-capitals",
+    "text": "Who has made the highest IPL score for Delhi Capitals?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "team-highest-gujarat-titans",
+    "text": "Who has made the highest IPL score for Gujarat Titans?",
+    "answers": [
+      "Shubman Gill"
+    ]
+  },
+  {
+    "id": "team-highest-kolkata-knight-riders",
+    "text": "Who has made the highest IPL score for Kolkata Knight Riders?",
+    "answers": [
+      "Brendon McCullum"
+    ]
+  },
+  {
+    "id": "team-highest-lucknow-super-giants",
+    "text": "Who has made the highest IPL score for Lucknow Super Giants?",
+    "answers": [
+      "Quinton de Kock"
+    ]
+  },
+  {
+    "id": "team-highest-mumbai-indians",
+    "text": "Who has made the highest IPL score for Mumbai Indians?",
+    "answers": [
+      "Ryan Rickelton"
+    ]
+  },
+  {
+    "id": "team-highest-punjab-kings",
+    "text": "Who has made the highest IPL score for Punjab Kings?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "team-highest-rajasthan-royals",
+    "text": "Who has made the highest IPL score for Rajasthan Royals?",
+    "answers": [
+      "Jos Buttler",
+      "Yashasvi Jaiswal"
+    ]
+  },
+  {
+    "id": "team-highest-royal-challengers-bengaluru",
+    "text": "Who has made the highest IPL score for Royal Challengers Bengaluru?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "team-highest-sunrisers-hyderabad",
+    "text": "Who has made the highest IPL score for Sunrisers Hyderabad?",
+    "answers": [
+      "Abhishek Sharma"
+    ]
+  },
+  {
+    "id": "nickname-universe-boss",
+    "text": "Which player has the nickname “Universe Boss”?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "nickname-captain-cool",
+    "text": "Which player has the nickname “Captain Cool”?",
+    "answers": [
+      "MS Dhoni",
+      "Arjuna Ranatunga"
+    ]
+  },
+  {
+    "id": "nickname-hitman",
+    "text": "Which player has the nickname “Hitman”?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "nickname-god-of-cricket",
+    "text": "Which player has the nickname “God of Cricket”?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "nickname-the-wall",
+    "text": "Which player has the nickname “The Wall”?",
+    "answers": [
+      "Rahul Dravid"
+    ]
+  },
+  {
+    "id": "nickname-mr-360",
+    "text": "Which player has the nickname “Mr 360”?",
+    "answers": [
+      "AB de Villiers",
+      "Suryakumar Yadav"
+    ]
+  },
+  {
+    "id": "nickname-mr-ipl",
+    "text": "Which player has the nickname “Mr IPL”?",
+    "answers": [
+      "Suresh Raina"
+    ]
+  },
+  {
+    "id": "nickname-boom-boom",
+    "text": "Which player has the nickname “Boom Boom”?",
+    "answers": [
+      "Shahid Afridi"
+    ]
+  },
+  {
+    "id": "nickname-rawalpindi-express",
+    "text": "Which player has the nickname “Rawalpindi Express”?",
+    "answers": [
+      "Shoaib Akhtar"
+    ]
+  },
+  {
+    "id": "nickname-turbanator",
+    "text": "Which player has the nickname “Turbanator”?",
+    "answers": [
+      "Harbhajan Singh"
+    ]
+  },
+  {
+    "id": "nickname-jumbo",
+    "text": "Which player has the nickname “Jumbo”?",
+    "answers": [
+      "Anil Kumble"
+    ]
+  },
+  {
+    "id": "nickname-prince-of-kolkata",
+    "text": "Which player has the nickname “Prince of Kolkata”?",
+    "answers": [
+      "Sourav Ganguly"
+    ]
+  },
+  {
+    "id": "nickname-nawab-of-najafgarh",
+    "text": "Which player has the nickname “Nawab of Najafgarh”?",
+    "answers": [
+      "Virender Sehwag"
+    ]
+  },
+  {
+    "id": "nickname-punter",
+    "text": "Which player has the nickname “Punter”?",
+    "answers": [
+      "Ricky Ponting"
+    ]
+  },
+  {
+    "id": "nickname-pigeon",
+    "text": "Which player has the nickname “Pigeon”?",
+    "answers": [
+      "Glenn McGrath"
+    ]
+  },
+  {
+    "id": "nickname-gabbar",
+    "text": "Which player has the nickname “Gabbar”?",
+    "answers": [
+      "Shikhar Dhawan"
+    ]
+  },
+  {
+    "id": "nickname-big-show",
+    "text": "Which player has the nickname “Big Show”?",
+    "answers": [
+      "Glenn Maxwell"
+    ]
+  },
+  {
+    "id": "nickname-haryana-hurricane",
+    "text": "Which player has the nickname “Haryana Hurricane”?",
+    "answers": [
+      "Kapil Dev"
+    ]
+  },
+  {
+    "id": "nickname-white-lightning",
+    "text": "Which player has the nickname “White Lightning”?",
+    "answers": [
+      "Allan Donald"
+    ]
+  },
+  {
+    "id": "nickname-mr-cricket",
+    "text": "Which player has the nickname “Mr Cricket”?",
+    "answers": [
+      "Michael Hussey",
+      "David Hussey"
+    ]
+  },
+  {
+    "id": "nickname-very-very-special",
+    "text": "Which player has the nickname “Very Very Special”?",
+    "answers": [
+      "VVS Laxman"
+    ]
+  },
+  {
+    "id": "nickname-sultan-of-swing",
+    "text": "Which player has the nickname “Sultan of Swing”?",
+    "answers": [
+      "Wasim Akram"
+    ]
+  },
+  {
+    "id": "nickname-zulu",
+    "text": "Which player has the nickname “Zulu”?",
+    "answers": [
+      "Lance Klusener"
+    ]
+  },
+  {
+    "id": "nickname-whispering-death",
+    "text": "Which player has the nickname “Whispering Death”?",
+    "answers": [
+      "Michael Holding"
+    ]
+  },
+  {
+    "id": "nickname-lord",
+    "text": "Which player has the nickname “Lord”?",
+    "answers": [
+      "Shardul Thakur"
+    ]
   }
 ]
