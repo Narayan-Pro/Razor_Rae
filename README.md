@@ -15,7 +15,6 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 
 ## Where things are
 
-- `src/home.tsx`: the home screen
 - `src/home.tsx` and `src/pictures.tsx`: the home page boxes and their drawings
 - `src/shared/styles.css`: colours for the dark and light themes, at the top
 - `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
