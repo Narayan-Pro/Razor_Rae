@@ -15,7 +15,7 @@ export interface Condition {
 
 /** Change these numbers to change the game's balance. A wrong name costs nothing. */
 export const RULES = {
-  roundMs: 90_000,
+  roundMs: 20_000,
   namePoints: 10,
 };
 

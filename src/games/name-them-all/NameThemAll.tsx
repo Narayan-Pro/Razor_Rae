@@ -96,7 +96,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
       stage={stage}
       screen={
         <>
-          <div className={left <= 10 ? "scoreboard late" : "scoreboard"}>
+          <div className={left <= 5 ? "scoreboard late" : "scoreboard"}>
             <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
             <div><span className="big-number">{round.found.length}</span><span className="unit">of {total} named</span></div>
           </div>
