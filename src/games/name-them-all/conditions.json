@@ -1,1 +1,450 @@
-[]
+[
+  {
+    "id": "ipl-runs-5000",
+    "text": "Players with 5,000 or more IPL runs",
+    "players": [
+      {
+        "name": "Virat Kohli",
+        "stat": "9,336 runs"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "7,329 runs"
+      },
+      {
+        "name": "Shikhar Dhawan",
+        "stat": "6,769 runs"
+      },
+      {
+        "name": "David Warner",
+        "stat": "6,565 runs"
+      },
+      {
+        "name": "KL Rahul",
+        "stat": "5,815 runs"
+      },
+      {
+        "name": "Suresh Raina",
+        "stat": "5,528 runs"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "5,439 runs"
+      },
+      {
+        "name": "Ajinkya Rahane",
+        "stat": "5,367 runs"
+      },
+      {
+        "name": "Sanju Samson",
+        "stat": "5,181 runs"
+      },
+      {
+        "name": "AB de Villiers",
+        "stat": "5,162 runs"
+      }
+    ]
+  },
+  {
+    "id": "ipl-wickets-150",
+    "text": "Bowlers with 150 or more IPL wickets",
+    "players": [
+      {
+        "name": "Yuzvendra Chahal",
+        "stat": "233 wickets"
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "stat": "226 wickets"
+      },
+      {
+        "name": "Sunil Narine",
+        "stat": "207 wickets"
+      },
+      {
+        "name": "Piyush Chawla",
+        "stat": "192 wickets"
+      },
+      {
+        "name": "Jasprit Bumrah",
+        "stat": "187 wickets"
+      },
+      {
+        "name": "R Ashwin",
+        "stat": "187 wickets"
+      },
+      {
+        "name": "Dwayne Bravo",
+        "stat": "183 wickets"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "stat": "180 wickets"
+      },
+      {
+        "name": "Rashid Khan",
+        "stat": "179 wickets"
+      },
+      {
+        "name": "Amit Mishra",
+        "stat": "174 wickets"
+      },
+      {
+        "name": "Lasith Malinga",
+        "stat": "170 wickets"
+      },
+      {
+        "name": "Sandeep Sharma",
+        "stat": "151 wickets"
+      },
+      {
+        "name": "Harshal Patel",
+        "stat": "151 wickets"
+      },
+      {
+        "name": "Harbhajan Singh",
+        "stat": "150 wickets"
+      }
+    ]
+  },
+  {
+    "id": "ipl-sixes-200",
+    "text": "Players with 200 or more IPL sixes",
+    "players": [
+      {
+        "name": "Chris Gayle",
+        "stat": "357 sixes"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "323 sixes"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "316 sixes"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "264 sixes"
+      },
+      {
+        "name": "AB de Villiers",
+        "stat": "251 sixes"
+      },
+      {
+        "name": "Sanju Samson",
+        "stat": "243 sixes"
+      },
+      {
+        "name": "KL Rahul",
+        "stat": "239 sixes"
+      },
+      {
+        "name": "David Warner",
+        "stat": "236 sixes"
+      },
+      {
+        "name": "Kieron Pollard",
+        "stat": "223 sixes"
+      },
+      {
+        "name": "Andre Russell",
+        "stat": "223 sixes"
+      },
+      {
+        "name": "Jos Buttler",
+        "stat": "211 sixes"
+      },
+      {
+        "name": "Suresh Raina",
+        "stat": "203 sixes"
+      }
+    ]
+  },
+  {
+    "id": "ipl-hundreds-3",
+    "text": "Players with 3 or more IPL hundreds",
+    "players": [
+      {
+        "name": "Virat Kohli",
+        "stat": "9 hundreds"
+      },
+      {
+        "name": "Jos Buttler",
+        "stat": "7 hundreds"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "6 hundreds"
+      },
+      {
+        "name": "KL Rahul",
+        "stat": "6 hundreds"
+      },
+      {
+        "name": "Sanju Samson",
+        "stat": "5 hundreds"
+      },
+      {
+        "name": "Shubman Gill",
+        "stat": "5 hundreds"
+      },
+      {
+        "name": "David Warner",
+        "stat": "4 hundreds"
+      },
+      {
+        "name": "Shane Watson",
+        "stat": "4 hundreds"
+      },
+      {
+        "name": "Quinton de Kock",
+        "stat": "3 hundreds"
+      },
+      {
+        "name": "Sai Sudharsan",
+        "stat": "3 hundreds"
+      },
+      {
+        "name": "AB de Villiers",
+        "stat": "3 hundreds"
+      }
+    ]
+  },
+  {
+    "id": "ipl-awards-15",
+    "text": "Players with 15 or more Man of the Match awards in the IPL",
+    "players": [
+      {
+        "name": "AB de Villiers",
+        "stat": "25 awards"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "22 awards"
+      },
+      {
+        "name": "Virat Kohli",
+        "stat": "22 awards"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "21 awards"
+      },
+      {
+        "name": "Sunil Narine",
+        "stat": "18 awards"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "18 awards"
+      },
+      {
+        "name": "David Warner",
+        "stat": "18 awards"
+      },
+      {
+        "name": "KL Rahul",
+        "stat": "17 awards"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "stat": "17 awards"
+      },
+      {
+        "name": "Shane Watson",
+        "stat": "16 awards"
+      },
+      {
+        "name": "Andre Russell",
+        "stat": "16 awards"
+      },
+      {
+        "name": "Yusuf Pathan",
+        "stat": "16 awards"
+      }
+    ]
+  },
+  {
+    "id": "ipl-matches-200",
+    "text": "Players with 200 or more IPL matches",
+    "players": [
+      {
+        "name": "Virat Kohli",
+        "stat": "282 matches"
+      },
+      {
+        "name": "Rohit Sharma",
+        "stat": "281 matches"
+      },
+      {
+        "name": "MS Dhoni",
+        "stat": "277 matches"
+      },
+      {
+        "name": "Ravindra Jadeja",
+        "stat": "267 matches"
+      },
+      {
+        "name": "Dinesh Karthik",
+        "stat": "257 matches"
+      },
+      {
+        "name": "Shikhar Dhawan",
+        "stat": "222 matches"
+      },
+      {
+        "name": "R Ashwin",
+        "stat": "219 matches"
+      },
+      {
+        "name": "Ajinkya Rahane",
+        "stat": "212 matches"
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "stat": "206 matches"
+      },
+      {
+        "name": "Robin Uthappa",
+        "stat": "205 matches"
+      },
+      {
+        "name": "Ambati Rayudu",
+        "stat": "204 matches"
+      },
+      {
+        "name": "Suresh Raina",
+        "stat": "204 matches"
+      },
+      {
+        "name": "Sunil Narine",
+        "stat": "201 matches"
+      }
+    ]
+  },
+  {
+    "id": "ipl-season-runs-700",
+    "text": "Players with 700 or more runs in one IPL season",
+    "players": [
+      {
+        "name": "Virat Kohli",
+        "stat": "973 in 2016, 741 in 2024"
+      },
+      {
+        "name": "Shubman Gill",
+        "stat": "890 in 2023, 732 in 2026"
+      },
+      {
+        "name": "Jos Buttler",
+        "stat": "863 in 2022"
+      },
+      {
+        "name": "David Warner",
+        "stat": "848 in 2016"
+      },
+      {
+        "name": "Vaibhav Sooryavanshi",
+        "stat": "776 in 2026"
+      },
+      {
+        "name": "Sai Sudharsan",
+        "stat": "759 in 2025, 722 in 2026"
+      },
+      {
+        "name": "Kane Williamson",
+        "stat": "735 in 2018"
+      },
+      {
+        "name": "Chris Gayle",
+        "stat": "733 in 2012, 708 in 2013"
+      },
+      {
+        "name": "Michael Hussey",
+        "stat": "733 in 2013"
+      },
+      {
+        "name": "Faf du Plessis",
+        "stat": "730 in 2023"
+      },
+      {
+        "name": "Suryakumar Yadav",
+        "stat": "717 in 2025"
+      }
+    ]
+  },
+  {
+    "id": "ipl-season-wickets-25",
+    "text": "Bowlers with 25 or more wickets in one IPL season",
+    "players": [
+      {
+        "name": "Dwayne Bravo",
+        "stat": "32 in 2013, 26 in 2015"
+      },
+      {
+        "name": "Harshal Patel",
+        "stat": "32 in 2021"
+      },
+      {
+        "name": "Kagiso Rabada",
+        "stat": "25 in 2019, 30 in 2020, 29 in 2026"
+      },
+      {
+        "name": "Lasith Malinga",
+        "stat": "28 in 2011"
+      },
+      {
+        "name": "James Faulkner",
+        "stat": "28 in 2013"
+      },
+      {
+        "name": "Bhuvneshwar Kumar",
+        "stat": "26 in 2017, 28 in 2026"
+      },
+      {
+        "name": "Mohammed Shami",
+        "stat": "28 in 2023"
+      },
+      {
+        "name": "Jasprit Bumrah",
+        "stat": "27 in 2020"
+      },
+      {
+        "name": "Yuzvendra Chahal",
+        "stat": "27 in 2022"
+      },
+      {
+        "name": "Rashid Khan",
+        "stat": "27 in 2023"
+      },
+      {
+        "name": "Mohit Sharma",
+        "stat": "27 in 2023"
+      },
+      {
+        "name": "Imran Tahir",
+        "stat": "26 in 2019"
+      },
+      {
+        "name": "Wanindu Hasaranga",
+        "stat": "26 in 2022"
+      },
+      {
+        "name": "Morne Morkel",
+        "stat": "25 in 2012"
+      },
+      {
+        "name": "Trent Boult",
+        "stat": "25 in 2020"
+      },
+      {
+        "name": "Prasidh Krishna",
+        "stat": "25 in 2025"
+      },
+      {
+        "name": "Jofra Archer",
+        "stat": "25 in 2026"
+      }
+    ]
+  }
+]

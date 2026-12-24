@@ -20,6 +20,7 @@ const games: Game[] = [
   {
     name: "Name Them All",
     pitch: "One condition. Name every player who fits.",
+    href: "./name-them-all/",
     picture: <Shirts />,
   },
   {
