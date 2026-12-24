@@ -1,4 +1,11 @@
 {
+ "Adil Rashid": {
+  "file": "adil-rashid",
+  "by": "Harrias",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Adil_Rashid_sharp.jpg"
+ },
  "Albie Morkel": {
   "file": "albie-morkel",
   "by": "YellowMonkey/Blnguyen",
@@ -13,6 +20,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Amit_Mishra.jpg"
  },
+ "Arshdeep Singh": {
+  "file": "arshdeep-singh",
+  "by": "Prime Minister's Office",
+  "licence": "GODL-India",
+  "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+  "page": "https://commons.wikimedia.org/wiki/File:Arshdeep_Singh_in_PMO_New_Delhi.jpg"
+ },
  "Axar Patel": {
   "file": "axar-patel",
   "by": "Anand Anil",
@@ -20,12 +34,33 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Axar.Patel.jpg"
  },
+ "Babar Azam": {
+  "file": "babar-azam",
+  "by": "ICNA",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Babar_azam_2023.jpg"
+ },
  "Bhuvneshwar Kumar": {
   "file": "bhuvneshwar-kumar",
   "by": "Akshayparmar.gu",
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Bhuvneshwar_kumar_With_Rashid_Zirak_(Bhuvneshwar_Kumar_cropped).jpg"
+ },
+ "Chaminda Vaas": {
+  "file": "chaminda-vaas",
+  "by": "Sampath_s",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Chaminda_Vaas.jpg"
+ },
+ "Chris Gayle": {
+  "file": "chris-gayle",
+  "by": "Dannow at English Wikipedia",
+  "licence": "Public domain",
+  "licenceLink": "",
+  "page": "https://commons.wikimedia.org/wiki/File:ChrisGayle_Cropped.jpg"
  },
  "David Warner": {
   "file": "david-warner",
@@ -76,12 +111,47 @@
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Hardik_Pandya_in_PMO_New_Delhi.jpg"
  },
+ "Ish Sodhi": {
+  "file": "ish-sodhi",
+  "by": "www.davidmolloyphotography.com from Sydney, Australia",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2018.02.03.20.52.20-AUSvNZL_T20_NZL_innings,_SCG_(38618201470)_(Sodhi_cropped).jpg"
+ },
+ "Jacques Kallis": {
+  "file": "jacques-kallis",
+  "by": "Kolkata Knight Riders - Official",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jacques_Kallis_6.jpg"
+ },
+ "James Anderson": {
+  "file": "james-anderson",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:JIMMY_ANDERSON.jpg"
+ },
  "Jasprit Bumrah": {
   "file": "jasprit-bumrah",
   "by": "Prime Minister's Office",
   "licence": "GODL-India",
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Jasprit_Bumrah_in_PMO_New_Delhi.jpg"
+ },
+ "Jofra Archer": {
+  "file": "jofra-archer",
+  "by": "Ben Sutherland from Crystal Palace, London, UK",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Australia_captain_wicketkeeper_Tim_Paine_and_spin_bowler_Nathan_Lyon_of_Australia_discuss_tactics_as_Jofra_Archer_walks_to_the_wicket_on_Day_4_of_the_3rd_Test_of_the_2019_Ashes_at_Headingley_(48630967226)_(Archer_cropped).jpg"
+ },
+ "Josh Hazlewood": {
+  "file": "josh-hazlewood",
+  "by": "EGilham",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Josh_Hazlewood-1_(cropped).jpg"
  },
  "KL Rahul": {
   "file": "kl-rahul",
@@ -96,6 +166,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Rabada.jpg"
+ },
+ "Kane Williamson": {
+  "file": "kane-williamson",
+  "by": "Mark Lockett",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kane_Williamson_in_2019.jpg"
  },
  "Kieron Pollard": {
   "file": "kieron-pollard",
@@ -153,6 +230,27 @@
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Mohammad_Siraj_in_PMO_New_Delhi.jpg"
  },
+ "Mustafizur Rahman": {
+  "file": "mustafizur-rahman",
+  "by": "Nurunnaby Chowdhury (Hasive)",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mustafizur_Rahman_(4)_(cropped).jpg"
+ },
+ "Muttiah Muralitharan": {
+  "file": "muttiah-muralitharan",
+  "by": "see the file page",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:MuralitharanBust2004IMG.JPG"
+ },
+ "Pat Cummins": {
+  "file": "pat-cummins",
+  "by": "SirWellsy99",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pat_Cummins_fielding_Ashes_2021_(cropped).jpg"
+ },
  "Piyush Chawla": {
   "file": "piyush-chawla",
   "by": "Blnguyen",
@@ -174,6 +272,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ashwin_(6801258319)_(cropped).jpg"
  },
+ "Rahul Dravid": {
+  "file": "rahul-dravid",
+  "by": "Prime Minister's Office",
+  "licence": "GODL-India",
+  "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+  "page": "https://commons.wikimedia.org/wiki/File:Rahul_Dravid_in_PMO_New_Delhi.jpg"
+ },
  "Rashid Khan": {
   "file": "rashid-khan",
   "by": "Afghanistan Cricket Board",
@@ -187,6 +292,13 @@
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ravindra_Jadeja_in_2018.jpg"
+ },
+ "Ricky Ponting": {
+  "file": "ricky-ponting",
+  "by": "YellowMonkey/Blnguyen",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ricky_Ponting_YM.jpg"
  },
  "Rishabh Pant": {
   "file": "rishabh-pant",
@@ -216,12 +328,47 @@
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Ruturaj_Gaikwad.jpeg"
  },
+ "Sanju Samson": {
+  "file": "sanju-samson",
+  "by": "Prime Minister's Office",
+  "licence": "GODL-India",
+  "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+  "page": "https://commons.wikimedia.org/wiki/File:Sanju_Samson_in_PMO_New_Delhi.jpg"
+ },
+ "Shahid Afridi": {
+  "file": "shahid-afridi",
+  "by": "Shehbaz Sharif",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shahid_Afridi_in_2017.jpg"
+ },
+ "Shane Warne": {
+  "file": "shane-warne",
+  "by": "Tourism Victoria from Australia",
+  "licence": "CC BY 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shane_Warne_February_2015.jpg"
+ },
+ "Shane Watson": {
+  "file": "shane-watson",
+  "by": "paddynapper",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shane_Watson.jpg"
+ },
  "Shaun Marsh": {
   "file": "shaun-marsh",
   "by": "YellowMonkey/Blnguyen",
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shaun_Marsh.jpg"
+ },
+ "Stuart Broad": {
+  "file": "stuart-broad",
+  "by": "PaddyBriggs",
+  "licence": "Public domain",
+  "licenceLink": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Stuart_Broad3.JPG"
  },
  "Sunil Narine": {
   "file": "sunil-narine",
@@ -251,6 +398,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Umesh_Yadav.jpg"
  },
+ "Vinay Kumar": {
+  "file": "vinay-kumar",
+  "by": "Kolkata Knight Riders - Official",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Vinay_Kumar_(cricketer).jpg"
+ },
  "Virat Kohli": {
   "file": "virat-kohli",
   "by": "Prime Minister's Office",
@@ -264,6 +418,27 @@
   "licence": "CC BY 2.0",
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Virender_Sehwag_in_2008.jpg"
+ },
+ "Waqar Younis": {
+  "file": "waqar-younis",
+  "by": "Harrias",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Waqar_younis.jpg"
+ },
+ "Wasim Akram": {
+  "file": "wasim-akram",
+  "by": "Fuzheado",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wasim-akram-gesf-2018-7878.jpg"
+ },
+ "Yashasvi Jaiswal": {
+  "file": "yashasvi-jaiswal",
+  "by": "Prime Minister's Office",
+  "licence": "GODL-India",
+  "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+  "page": "https://commons.wikimedia.org/wiki/File:Yashasvi_Jaiswal_in_PMO_New_Delhi.jpg"
  },
  "Yusuf Pathan": {
   "file": "yusuf-pathan",
