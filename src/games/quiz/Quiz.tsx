@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { matchName } from "../../shared/matchName";
 import { play, startMusic, stopMusic } from "../../shared/sound";
 import { load, save } from "../../shared/storage";
 import {
-  answer, buildDeck, count, currentQuestion, isOver, optionsFor, RULES, skip, startRound,
+  answer, buildDeck, count, currentQuestion, isOver, RULES, skip, startRound,
   type Outcome, type Question, type Round,
 } from "./engine";
 import "./quiz.css";
 
-/** A round uses up to about 20 questions, so fewer than this is not a fair game. */
-const FEWEST_QUESTIONS = 20;
+/** A fast typist answers about 10 questions a round, so fewer than this is not a fair game. */
+const FEWEST_QUESTIONS = 10;
 /** How long the result of an answer stays on screen. Wrong answers stay longer, to show the right one. */
-const PAUSE_MS = { right: 300, wrong: 900 };
+const PAUSE_MS = { right: 350, wrong: 1100 };
 
 const seconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
@@ -46,7 +47,10 @@ function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
   return (
     <section className="intro">
       <h1>One-Minute Quiz</h1>
-      <p className="lead">Answer as many questions as you can before the clock runs out.</p>
+      <p className="lead">
+        Type as many answers as you can before the clock runs out. A surname is usually enough, and small
+        spelling mistakes are fine.
+      </p>
       <dl className="rules">
         <div><dt className="rule-right">+{RULES.rightPoints}</dt><dd>for a right answer</dd></div>
         <div><dt className="rule-wrong">−{RULES.wrongPoints}</dt><dd>for a wrong answer</dd></div>
@@ -64,18 +68,27 @@ function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
 function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) => void }) {
   const [round, setRound] = useState(start);
   const [now, setNow] = useState(Date.now);
+  const [typed, setTyped] = useState("");
+  const [hint, setHint] = useState("");
   // While an answer's result is showing, this holds the round that comes next.
-  const [shown, setShown] = useState<{ next: Round; picked: string }>();
+  const [shown, setShown] = useState<Round>();
   const question = currentQuestion(round)!;
-  const [options, setOptions] = useState(() => optionsFor(question));
+  const outcome = shown?.turns.at(-1)?.outcome;
   const left = seconds(round.endsAt - now);
   const ended = useRef(false);
+  const box = useRef<HTMLInputElement>(null);
+
+  // Open the keyboard straight away, but keep the clock in view above it.
+  useLayoutEffect(() => {
+    box.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, []);
 
   function moveOn(next: Round) {
     setShown(undefined);
+    setTyped("");
+    setHint("");
     setRound(next);
-    const following = currentQuestion(next);
-    if (following) setOptions(optionsFor(following));
   }
 
   function end(last: Round) {
@@ -84,12 +97,18 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     onFinish(last);
   }
 
-  function choose(picked: string) {
-    if (shown) return;
-    const next = answer(round, picked, Date.now());
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (shown || !typed.trim()) return;
+    const verdict = matchName(typed, question.answer, question.accept);
+    if (verdict === "unclear") {
+      setHint(`More than one player is called ${typed.trim()}. Add the other name.`);
+      return;
+    }
+    const next = answer(round, typed.trim(), verdict === "right", Date.now());
     if (next === round) return;
-    play(picked === question.answer ? "right" : "wrong");
-    setShown({ next, picked });
+    play(verdict);
+    setShown(next);
   }
 
   function pass() {
@@ -107,7 +126,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   }, []);
 
   useEffect(() => {
-    if (now >= round.endsAt) end(shown?.next ?? round);
+    if (now >= round.endsAt) end(shown ?? round);
   });
 
   useEffect(() => {
@@ -116,49 +135,51 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
 
   useEffect(() => {
     if (!shown) return;
-    const right = shown.picked === question.answer;
     const id = window.setTimeout(() => {
-      if (isOver(shown.next, Date.now())) end(shown.next);
-      else moveOn(shown.next);
-    }, right ? PAUSE_MS.right : PAUSE_MS.wrong);
+      if (isOver(shown, Date.now())) end(shown);
+      else moveOn(shown);
+    }, outcome === "right" ? PAUSE_MS.right : PAUSE_MS.wrong);
     return () => window.clearTimeout(id);
   }, [shown]);
-
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      const option = options[Number(event.key) - 1];
-      if (option) choose(option);
-      else if (event.key.toLowerCase() === "s") pass();
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  function optionClass(option: string) {
-    if (!shown) return "option";
-    if (option === question.answer) return "option option-right";
-    return option === shown.picked ? "option option-wrong" : "option option-quiet";
-  }
 
   return (
     <section className={left <= 10 ? "playing playing-late" : "playing"}>
       <div className="scoreboard">
         <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
-        <div className="score"><span className="big-number">{shown?.next.score ?? round.score}</span><span className="unit">points</span></div>
+        <div className="score"><span className="big-number">{(shown ?? round).score}</span><span className="unit">points</span></div>
       </div>
       <OverStrip left={left} />
       <h1 className="question" aria-live="polite">{question.text}</h1>
-      <div className="options">
-        {options.map((option, i) => (
-          <button key={question.id + option} className={optionClass(option)} aria-disabled={!!shown} onClick={() => choose(option)}>
-            <kbd>{i + 1}</kbd>{option}
-          </button>
-        ))}
+      <form className="answer" onSubmit={submit}>
+        <input
+          ref={box}
+          className={outcome ? `answer-box answer-${outcome}` : "answer-box"}
+          aria-label="Your answer"
+          placeholder="Type your answer"
+          value={typed}
+          onChange={(event) => {
+            if (shown) return;
+            setTyped(event.target.value);
+            setHint("");
+          }}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="words"
+          spellCheck={false}
+          enterKeyHint="go"
+          maxLength={60}
+        />
+        {/* Keeping the focus in the box stops the phone keyboard closing between questions. */}
+        <button className="answer-go" onPointerDown={(event) => event.preventDefault()}>Go</button>
+      </form>
+      <div className="under-answer">
+        <p role="status">
+          {outcome === "wrong" ? <>It was <strong>{question.answer}</strong></> : outcome === "right" ? <strong>{question.answer}</strong> : hint}
+        </p>
+        <button className="skip" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
+          Skip <span>−{RULES.skipCostMs / 1000}s</span>
+        </button>
       </div>
-      <button className="skip" aria-disabled={!!shown} onClick={pass}>
-        Skip <span>−{RULES.skipCostMs / 1000}s</span>
-      </button>
     </section>
   );
 }
@@ -208,6 +229,7 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
                 <span>
                   {turn.question.text}
                   <strong>{turn.question.answer}</strong>
+                  {turn.typed && <span className="you-typed">You typed “{turn.typed}”</span>}
                 </span>
               </li>
             ))}

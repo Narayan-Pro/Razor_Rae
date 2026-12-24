@@ -4,8 +4,8 @@ export interface Question {
   id: string;
   text: string;
   answer: string;
-  /** Three wrong options. */
-  wrong: string[];
+  /** Other ways to write this answer, beyond what matchName already accepts. */
+  accept?: string[];
 }
 
 /** Change these numbers to change the game's balance. */
@@ -21,7 +21,7 @@ export type Outcome = "right" | "wrong" | "skipped";
 export interface Turn {
   question: Question;
   outcome: Outcome;
-  picked?: string;
+  typed?: string;
 }
 
 export interface Round {
@@ -44,17 +44,16 @@ export function isOver(round: Round, now: number): boolean {
   return now >= round.endsAt || currentQuestion(round) === undefined;
 }
 
-export function answer(round: Round, picked: string, now: number): Round {
+export function answer(round: Round, typed: string, right: boolean, now: number): Round {
   const question = currentQuestion(round);
   if (!question || isOver(round, now)) return round;
-  const right = picked === question.answer;
   const score = right
     ? round.score + RULES.rightPoints
     : Math.max(0, round.score - RULES.wrongPoints);
   return {
     ...round,
     score,
-    turns: [...round.turns, { question, picked, outcome: right ? "right" : "wrong" }],
+    turns: [...round.turns, { question, typed, outcome: right ? "right" : "wrong" }],
   };
 }
 
@@ -89,8 +88,4 @@ export function buildDeck(
 ): Question[] {
   const mixed = shuffle(questions, random);
   return [...mixed.filter((q) => !seen.has(q.id)), ...mixed.filter((q) => seen.has(q.id))];
-}
-
-export function optionsFor(question: Question, random: () => number = Math.random): string[] {
-  return shuffle([question.answer, ...question.wrong], random);
 }

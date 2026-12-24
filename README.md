@@ -19,6 +19,7 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens
 - `src/games/quiz/questions.json`: approved questions only
+- `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
 - `src/shared/`: the parts all games use, such as the theme and sound
 
 Every change to `main` is tested and then published by `.github/workflows/deploy.yml`.
