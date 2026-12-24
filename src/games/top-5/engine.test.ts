@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
+import facts from "./facts.json";
 import approved from "./headings.json";
-import { isComplete, isOver, livesLeft, RULES, score, startRound, tryName, type Heading, type Round } from "./engine";
+import { askHint, isComplete, isOver, livesLeft, RULES, score, startRound, tryName, type Heading, type Round } from "./engine";
+import { plain } from "../../shared/matchName";
 
 const heading: Heading = {
   id: "test",
-  text: "Test",
-  places: [["Virat Kohli"], ["Steve Waugh"], ["Mark Waugh"], ["Rashid Khan"], ["R Ashwin", "Jasprit Bumrah"]],
+  stat: "Most runs",
+  scope: "in a test",
+  colour: "#000000",
+  places: [["Virat Kohli"], ["Steve Waugh"], ["Mark Waugh"], ["Rashid Khan"], ["R Ashwin", "Jasprit Bumrah"]].map(
+    (names, i) => ({ rank: String(i + 1), names }),
+  ),
 };
 
 function after(...names: string[]): Round {
@@ -37,6 +43,15 @@ describe("Top 5", () => {
     expect(livesLeft(after("kohli", "virat", "waugh", "khan"))).toBe(RULES.lives);
   });
 
+  it("hints at each unnamed player before it repeats one", () => {
+    let round = after("kohli", "bumrah");
+    for (let i = 0; i < 3; i++) round = askHint(round);
+    expect([...round.hinted].sort()).toEqual(["Mark Waugh", "Rashid Khan", "Steve Waugh"]);
+    const first = round.hinted[0];
+    expect(askHint(round).hinted.at(-1)).toBe(first);
+    expect(livesLeft(round)).toBe(RULES.lives);
+  });
+
   it("lets either of two level players fill the place, but not both", () => {
     const { round, verdict } = tryName(after("ashwin"), "bumrah");
     expect(verdict).toBe("level");
@@ -48,18 +63,27 @@ describe("Top 5", () => {
 describe("headings", () => {
   const headings: Heading[] = approved;
 
-  it("have their own ids and texts, and five places", () => {
+  it("have their own ids and words, and five places", () => {
     expect(new Set(headings.map((h) => h.id)).size).toBe(headings.length);
-    expect(new Set(headings.map((h) => h.text)).size).toBe(headings.length);
+    expect(new Set(headings.map((h) => h.stat + h.scope)).size).toBe(headings.length);
     for (const h of headings) expect([h.id, h.places.length]).toEqual([h.id, 5]);
   });
 
   it("accept every player by full name", () => {
     for (const h of headings) {
-      for (const name of h.places.flat()) {
+      for (const name of h.places.flatMap((place) => place.names)) {
         const { round, verdict } = tryName(startRound(h), name);
         expect([h.id, name, verdict, round.found[0]]).toEqual([h.id, name, "right", name]);
       }
+    }
+  });
+
+  it("have a fact for every player that does not give the name away", () => {
+    for (const name of headings.flatMap((h) => h.places.flatMap((place) => place.names))) {
+      const fact = (facts as Record<string, string>)[name];
+      expect([name, typeof fact]).toEqual([name, "string"]);
+      const words = plain(fact!).split(" ");
+      expect([name, plain(name).split(" ").filter((word) => word.length > 3 && words.includes(word))]).toEqual([name, []]);
     }
   });
 });

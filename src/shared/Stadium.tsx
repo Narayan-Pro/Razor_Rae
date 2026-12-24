@@ -19,8 +19,8 @@ function Crowd() {
 
 function Floodlight({ side }: { side: "left" | "right" }) {
   return (
-    <svg className={`floodlight floodlight-${side}`} viewBox="0 0 124 330" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-      <path d="M55 40H69L75 330H49Z" />
+    <svg className={`floodlight floodlight-${side}`} viewBox="0 0 124 600" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <path d="M55 40H69L80 600H44Z" />
       <rect width="124" height="64" rx="6" />
       {Array.from({ length: 10 }, (_, i) => (
         <circle key={i} className="lamp" cx={16 + (i % 5) * 23} cy={i < 5 ? 18 : 45} r="9" />

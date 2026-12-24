@@ -435,38 +435,155 @@ main:has(> .stadium) {
   stroke: #5b6f8c;
 }
 
-.places {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.375rem;
-  padding: 0.5rem 1.25rem 1rem;
+/* The leaderboard, in the team's colour */
+
+.board-title {
+  padding: 0.75rem 1.25rem 0.625rem;
+  background: var(--team);
+  color: var(--on-team);
+  font-size: 1.25rem;
 }
 
-.places li {
+.board-stat {
+  display: block;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.board-title small {
+  display: block;
+  margin-top: 0.25rem;
+  font: 400 0.9375rem/1.3 Barlow, system-ui, sans-serif;
+}
+
+.board {
   display: grid;
-  grid-column: span 2;
-  place-items: center;
-  min-height: 2.25rem;
-  padding: 0.125rem 0.375rem;
-  border: 2px dashed var(--line);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  overflow: hidden;
   border-radius: 0.375rem;
-  font-weight: 600;
-  line-height: 1.1;
-  text-align: center;
+  background: color-mix(in srgb, var(--team) 14%, var(--ground));
 }
 
-.places li:nth-child(n + 4) {
-  grid-column: span 3;
+.row-rank {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 3rem;
+  background: #070d17;
+  color: #f0f4f8;
+  font: 700 1.625rem/1 "Barlow Condensed", "Arial Narrow", sans-serif;
 }
 
-.places .place-filled {
+.row-name {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  font: 700 1.5rem/1.1 "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.row-mark {
+  position: relative;
+  padding-right: 0.875rem;
+  font-weight: 700;
+}
+
+/* A bar in the team's colour sweeps in. It gets shorter down the board, like a chart. */
+.row-named::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  right: calc(var(--row) * 6%);
+  background: var(--team);
+  transform-origin: left;
+  animation: sweep 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.row-named .row-name {
+  color: var(--on-team);
+  animation: name-in 0.45s 0.12s backwards;
+}
+
+.row-hint {
+  outline: 2px solid var(--accent-text);
+  outline-offset: -2px;
+}
+
+.row-hint .row-name {
+  padding: 0.375rem 0.75rem 0.375rem 0;
+  font: 600 1rem/1.25 Barlow, system-ui, sans-serif;
+}
+
+.row-missed {
+  color: var(--ink);
+}
+
+.row-missed .row-mark {
+  color: var(--wrong);
+}
+
+.result-board {
+  overflow: hidden;
+  border-radius: 0.625rem;
+  background: var(--panel);
+}
+
+.result .result-board h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.result-board .row {
+  animation: name-in 0.4s calc(var(--row) * 0.12s) backwards;
+}
+
+.result-board + .you-typed {
+  margin-top: 1rem;
+}
+
+@keyframes sweep {
+  from { transform: scaleX(0); }
+}
+
+@keyframes name-in {
+  from { opacity: 0; transform: translateX(-1rem); }
+}
+
+.hint {
+  min-height: 2.5rem;
+  padding: 0 1.125rem;
   border: 0;
-  background: var(--right);
-  color: #06190f;
+  border-radius: 0.5rem;
+  background: #e6b450;
+  color: #1f1500;
+  font-weight: 700;
 }
 
-:root[data-theme="light"] .place-filled {
-  color: #ffffff;
+.scoreboard:has(.hint) {
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.confetti {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: 0.625rem;
+  height: 1rem;
+  pointer-events: none;
 }
 
 .hidden-text {
@@ -478,8 +595,44 @@ main:has(> .stadium) {
 }
 
 @media (max-width: 40rem) {
-  .places {
-    padding: 0.375rem 1rem 0.75rem;
-    font-size: 0.875rem;
+  .board-title {
+    padding: 0.375rem 0.75rem;
+    font-size: 1.0625rem;
+  }
+
+  .stadium .board-stat {
+    font-size: 1.625rem;
+  }
+
+  .stadium .board {
+    gap: 0.1875rem;
+    padding: 0.25rem;
+  }
+
+  .stadium .row {
+    min-height: 1.75rem;
+  }
+
+  .stadium .row-rank {
+    width: 2.25rem;
+    font-size: 1.25rem;
+  }
+
+  .stadium .row-name {
+    font-size: 1.1875rem;
+  }
+
+  .stadium .row-hint .row-name {
+    padding-block: 0.1875rem;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row::before,
+  .row-name {
+    animation: none !important;
   }
 }
