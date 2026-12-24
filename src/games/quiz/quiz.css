@@ -1,7 +1,11 @@
+.big-number,
+.rules dt {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
 .big-number {
   font-size: clamp(3.5rem, 17vw, 5rem);
-  font-weight: 800;
-  font-stretch: 78%;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -17,8 +21,7 @@
 .intro h1 {
   margin-top: 1.5rem;
   font-size: clamp(2.125rem, 9vw, 3.375rem);
-  font-weight: 800;
-  font-stretch: 88%;
+  font-weight: 700;
 }
 
 .lead {
@@ -44,14 +47,13 @@
 .rules dt {
   width: 4rem;
   font-size: 1.75rem;
-  font-weight: 800;
-  font-stretch: 82%;
+  font-weight: 700;
   line-height: 1.1;
 }
 
 .rule-right { color: var(--right); }
 .rule-wrong { color: var(--wrong); }
-.rule-skip { color: var(--purple); }
+.rule-skip { color: var(--second-accent); }
 
 .notice {
   padding: 1rem 1.125rem;
@@ -84,7 +86,7 @@
 }
 
 .playing-late [role="timer"] {
-  color: var(--orange-text);
+  color: var(--accent-text);
 }
 
 .overs {
@@ -103,7 +105,7 @@
   width: clamp(5px, 1.8vw, 9px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--accent);
   transition: background 0.2s;
 }
 
@@ -145,7 +147,7 @@
 }
 
 .answer-box:focus {
-  border-color: var(--purple);
+  border-color: var(--second-accent);
   outline: none;
 }
 
@@ -163,8 +165,8 @@
   min-width: 4.25rem;
   border: 0;
   border-radius: 0.75rem;
-  background: var(--orange);
-  color: var(--on-orange);
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 1.1875rem;
   font-weight: 700;
 }
@@ -190,7 +192,7 @@
 
 .skip span {
   margin-left: 0.25rem;
-  color: var(--purple);
+  color: var(--second-accent);
 }
 
 /* Result */
@@ -205,7 +207,7 @@
 }
 
 .final-score .big-number {
-  color: var(--orange-text);
+  color: var(--accent-text);
   font-size: clamp(6rem, 32vw, 9rem);
 }
 
@@ -241,12 +243,12 @@
 
 .mark {
   flex: 0 0 1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .mark-right { color: var(--right); }
 .mark-unanswered { color: var(--wrong); }
-.mark-skipped { color: var(--purple); }
+.mark-skipped { color: var(--second-accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .over i {

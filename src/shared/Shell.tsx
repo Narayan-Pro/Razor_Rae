@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from "react";
 import { setSound, soundIsOn } from "./sound";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/barlow/latin-400.css";
+import "@fontsource/barlow/latin-600.css";
+import "@fontsource/barlow/latin-700.css";
+import "@fontsource/barlow-condensed/latin-700.css";
 import "./styles.css";
 
 function ThemeButton() {
@@ -50,9 +53,10 @@ function SoundButton() {
   );
 }
 
-export function Shell({ home, children }: { home: string; children: ReactNode }) {
+/** The frame around every page. "wide" gives the page more room on a computer. */
+export function Shell({ home, wide, children }: { home: string; wide?: boolean; children: ReactNode }) {
   return (
-    <div className="shell">
+    <div className={wide ? "shell shell-wide" : "shell"}>
       <header className="top-bar">
         <a className="brand" href={home}>Razor Rae</a>
         <div className="top-bar-buttons">

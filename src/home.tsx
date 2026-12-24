@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
+import { Bats, Seam, Shirts, Stopwatch, Trophy, TwoCards } from "./pictures";
 import { Shell } from "./shared/Shell";
 
 interface Game {
@@ -14,49 +15,50 @@ const games: Game[] = [
     name: "One-Minute Quiz",
     pitch: "Sixty seconds. Answer as many as you can.",
     href: "./one-minute-quiz/",
-    picture: <span className="picture-clock">60</span>,
+    picture: <Stopwatch />,
   },
   {
     name: "Name Them All",
     pitch: "One condition. Name every player who fits.",
-    picture: <span className="picture-lines"><i /><i /><i /></span>,
+    picture: <Shirts />,
   },
   {
     name: "Top 5",
     pitch: "Fill the five places before you lose three lives.",
-    picture: <span className="picture-slots"><i /><i /><i /><i /><i /></span>,
+    picture: <Trophy />,
   },
   {
     name: "Put in Order",
     pitch: "Drag five players from lowest to highest.",
-    picture: <span className="picture-bars"><i /><i /><i /><i /><i /></span>,
+    picture: <Bats />,
   },
   {
     name: "Higher or Lower",
     pitch: "Two players, one stat. Remove the smaller.",
-    picture: <span className="picture-versus"><i /><i /></span>,
+    picture: <TwoCards />,
   },
 ];
 
 function Home() {
   return (
-    <Shell home="./">
+    <Shell home="./" wide>
+      <Seam />
       <h1 className="home-title">How well do you know your cricket?</h1>
       <ul className="games">
         {games.map((game) => {
           const inside = (
             <>
-              <span className="picture" aria-hidden="true">{game.picture}</span>
-              <span className="game-words">
-                <span className="game-name">{game.name}</span>
-                <span className="game-pitch">{game.pitch}</span>
-              </span>
-              <span className="game-action">{game.href ? "Play" : "Coming soon"}</span>
+              {game.picture}
+              <div className="game-words">
+                <h2>{game.name}</h2>
+                <p>{game.pitch}</p>
+                <span className={game.href ? "game-play" : "game-later"}>{game.href ? "Play" : "Coming soon"}</span>
+              </div>
             </>
           );
           return (
             <li key={game.name}>
-              {game.href ? <a className="game" href={game.href}>{inside}</a> : <div className="game game-soon">{inside}</div>}
+              {game.href ? <a className="game" href={game.href}>{inside}</a> : <div className="game">{inside}</div>}
             </li>
           );
         })}
