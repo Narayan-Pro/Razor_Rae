@@ -1,24 +1,27 @@
-// All sound is made in the browser, so there are no music files to download or license.
+// The two tunes are our own. The other sounds are made in the browser.
+import lastOver from "./music/last-over.mp3";
+import lateChill from "./music/late-chill.mp3";
 import { load, save } from "./storage";
 
-const STEP = 60 / 124 / 4; // A quarter of a beat at 124 beats a minute, in seconds.
-/** The horn call: at which of the 64 steps, which note (as a MIDI number), and for how many steps. */
-const HORNS: Record<number, [note: number, steps: number]> = {
-  0: [62, 2], 3: [62, 1], 4: [65, 2], 6: [69, 2], 8: [67, 3], 11: [65, 1], 12: [62, 3],
-  32: [62, 2], 35: [65, 1], 36: [69, 2], 38: [72, 2], 40: [74, 4], 45: [72, 1], 46: [69, 4],
+/** Each tune with its exact length in seconds, so it repeats on the beat. */
+const TUNES = {
+  calm: { url: lateChill, length: 46.8293 },
+  tense: { url: lastOver, length: 30.0 },
 };
-const BASS = [38, 38, 41, 36];
-const LOW_DRUM = [0, 6, 8, 14];
-const HIGH_DRUM = [3, 6, 10, 11, 14];
-const CLAPS = [0, 4, 6, 8, 12];
+type Tune = keyof typeof TUNES;
+
+/** Quieter than the bat and the crowd, so those stand out. */
+const MUSIC_VOLUME = 0.45;
+/** How long the music takes to fade out after a lost round, in seconds. */
+const LOST_FADE = 8;
 
 let context: AudioContext | undefined;
 let output: GainNode;
 let hiss: AudioBuffer;
-let timer: number | undefined;
-let step = 0;
-let nextTime = 0;
 let on = load("sound", true);
+let wanted: Tune | undefined;
+let playing: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
+const buffers: Partial<Record<Tune, Promise<AudioBuffer>>> = {};
 
 const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
@@ -73,25 +76,48 @@ function horn(midi: number, at: number, length: number) {
   }
 }
 
-function scheduleMusic() {
-  while (nextTime < context!.currentTime + 0.3) {
-    const place = step % 64;
-    const inBar = place % 16;
-    if (LOW_DRUM.includes(inBar)) note(150, nextTime, 0.2, 0.5, "sine", 48);
-    if (HIGH_DRUM.includes(inBar)) note(330, nextTime, 0.07, 0.12, "triangle", 240);
-    // The crowd claps back after each horn call.
-    if (((place >= 16 && place < 32) || place >= 52) && CLAPS.includes(inBar)) {
-      for (const late of [0, 0.012, 0.024]) noise(1500, nextTime + late, 0.09, 0.13, 1.2);
-    }
-    if (inBar % 8 === 0) note(pitch(BASS[Math.floor(place / 16)]!), nextTime, 0.3, 0.2, "triangle");
-    const call = HORNS[place];
-    if (call) horn(call[0], nextTime, call[1] * STEP * 1.1);
-    step++;
-    nextTime += STEP;
-  }
+/** Loads a tune once and keeps it. A failed download is tried again next time. */
+function fetchTune(tune: Tune): Promise<AudioBuffer> {
+  return (buffers[tune] ??= fetch(TUNES[tune].url)
+    .then((response) => response.arrayBuffer())
+    .then((bytes) => context!.decodeAudioData(bytes))
+    .catch((error: unknown) => {
+      delete buffers[tune];
+      throw error;
+    }));
 }
 
-/** Browsers only allow sound after a tap, so call this from a button press. */
+function silence(seconds: number) {
+  if (!playing) return;
+  const { source, gain } = playing;
+  const now = context!.currentTime;
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setValueAtTime(gain.gain.value, now);
+  gain.gain.linearRampToValueAtTime(0, now + seconds);
+  source.stop(now + seconds);
+}
+
+async function change(tune: Tune) {
+  if (!context || wanted === tune) return;
+  wanted = tune;
+  const buffer = await fetchTune(tune).catch(() => undefined);
+  // The round may have moved on while the tune was loading.
+  if (!buffer || wanted !== tune) return;
+  silence(0.4);
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  // Some browsers keep the short silence that MP3 files start with, so skip it.
+  source.loopStart = Math.min(0.025, Math.max(0, buffer.duration - TUNES[tune].length));
+  source.loopEnd = source.loopStart + TUNES[tune].length;
+  gain.gain.value = MUSIC_VOLUME;
+  source.connect(gain).connect(output);
+  source.start(0, source.loopStart);
+  playing = { source, gain };
+}
+
+/** Starts the calm tune. Browsers only allow sound after a tap, so call this from a button press. */
 export function startMusic() {
   if (!context) {
     context = new AudioContext();
@@ -108,13 +134,25 @@ export function startMusic() {
   }
   void context.resume();
   stopMusic();
-  step = 0;
-  nextTime = context.currentTime + 0.05;
-  timer = window.setInterval(scheduleMusic, 100);
+  void change("calm");
+  // Have the other tune ready for when it is needed.
+  void fetchTune("tense").catch(() => undefined);
 }
 
-export function stopMusic() {
-  window.clearInterval(timer);
+/** Switches to the tense tune, for when time or lives are running out. */
+export function raiseTension() {
+  void change("tense");
+}
+
+/** For a lost round: the tense tune plays on over the result and slowly fades out. */
+export async function loseMusic() {
+  await change("tense");
+  if (wanted === "tense") stopMusic(LOST_FADE);
+}
+
+export function stopMusic(fadeSeconds = 0.3) {
+  wanted = undefined;
+  silence(fadeSeconds);
 }
 
 export function play(effect: "right" | "wrong" | "skip" | "tick" | "end") {

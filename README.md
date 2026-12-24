@@ -23,6 +23,7 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `src/games/name-them-all/`: the second game, laid out the same way. Its approved lists go in `conditions.json`.
 - `src/games/top-5/`: the third game. Its headings go in `headings.json`.
 - `src/shared/Stadium.tsx`: the stadium the games are played in, with the bat, ball and stumps
+- `src/shared/sound.ts`: the music and sound effects. The two tunes are in `src/shared/music/`. Change `MUSIC_VOLUME` to make them louder.
 - `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
 - `src/shared/`: the parts all games use, such as the theme and sound
 

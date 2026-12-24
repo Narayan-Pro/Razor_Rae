@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnswerBox } from "../../shared/AnswerBox";
 import { pickFresh } from "../../shared/pick";
 import { bowled, hitSix, Stadium } from "../../shared/Stadium";
-import { play, startMusic, stopMusic } from "../../shared/sound";
+import { loseMusic, play, raiseTension, startMusic, stopMusic } from "../../shared/sound";
 import { load, save } from "../../shared/storage";
 import facts from "./facts.json";
 import { askHint, isComplete, isOver, livesLeft, RULES, score, startRound, tryName, type Heading, type Round } from "./engine";
@@ -26,13 +26,17 @@ export function Top5({ headings }: { headings: Heading[] }) {
   }
 
   function finish(last: Round) {
-    stopMusic();
-    play("end");
+    if (isComplete(last)) {
+      stopMusic();
+      play("end");
+    } else {
+      void loseMusic();
+    }
     setRound(last);
     setFinished(true);
   }
 
-  useEffect(() => stopMusic, []);
+  useEffect(() => () => stopMusic(), []);
 
   if (!round) return <HowToPlay onPlay={begin} />;
   if (finished) return <Result round={round} onPlay={begin} />;
@@ -167,6 +171,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     } else {
       play("wrong");
       bowled(stage.current);
+      if (livesLeft(next) === 1) raiseTension();
       setMessage({ text: `${name} is not in the top 5`, wrong: true });
     }
   }
