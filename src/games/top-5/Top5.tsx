@@ -161,18 +161,21 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
       <button className="big-button" onClick={onPlay}>Play another</button>
       <h2>{heading.text}</h2>
       {heading.note && <p className="condition-note">{heading.note}</p>}
-      {found.length > 0 && (
-        <ul className="answers">
-          {found.map((name) => (
-            <li key={name}>
-              <span className="mark mark-right" role="img" aria-label="named">✓</span>
-              <span>{name}</span>
+      <ul className="answers">
+        {heading.places.map((players) => {
+          const named = players.find((player) => found.includes(player));
+          return (
+            <li key={players[0]}>
+              {named ? (
+                <span className="mark mark-right" role="img" aria-label="named">✓</span>
+              ) : (
+                <span className="mark mark-unanswered" role="img" aria-label="missed">✗</span>
+              )}
+              <span>{players.join(" or ")}</span>
             </li>
-          ))}
-        </ul>
-      )}
-      {/* The missed names stay hidden, so the heading is still worth playing again. */}
-      {!all && <p>{5 - found.length} still to find. You may get this one again.</p>}
+          );
+        })}
+      </ul>
       {misses.length > 0 && <p className="you-typed">Not in the top 5: {misses.join(", ")}</p>}
     </section>
   );
