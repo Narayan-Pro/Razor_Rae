@@ -1,0 +1,230 @@
+.big-number {
+  font-size: clamp(3.5rem, 17vw, 5rem);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.unit {
+  margin-left: 0.4rem;
+  color: var(--soft);
+}
+
+/* How to play */
+
+.intro h1 {
+  margin-top: 1.5rem;
+  font-size: clamp(2.125rem, 9vw, 3.375rem);
+  font-weight: 800;
+  font-stretch: 88%;
+}
+
+.lead {
+  max-width: 34ch;
+  margin: 0.75rem 0 1.75rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.rules {
+  margin-bottom: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.rules div {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rules dt {
+  width: 4rem;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 82%;
+  line-height: 1.1;
+}
+
+.rule-right { color: var(--right); }
+.rule-wrong { color: var(--wrong); }
+.rule-skip { color: var(--purple); }
+
+.notice {
+  padding: 1rem 1.125rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+/* Playing */
+
+.scoreboard {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 0.25rem;
+}
+
+.playing-late [role="timer"] {
+  color: var(--orange-text);
+}
+
+.overs {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.625rem 0 1.5rem;
+}
+
+.over {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 3px;
+}
+
+.over i {
+  width: clamp(5px, 1.8vw, 9px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--orange);
+  transition: background 0.2s;
+}
+
+.over .bowled {
+  background: var(--line);
+}
+
+.question {
+  min-height: 3.6em;
+  font-size: clamp(1.375rem, 5.6vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.options {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.option kbd {
+  display: none;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 400;
+}
+
+.option-right {
+  border-color: var(--right);
+  background: color-mix(in srgb, var(--right) 22%, var(--panel));
+}
+
+.option-wrong {
+  border-color: var(--wrong);
+  background: color-mix(in srgb, var(--wrong) 22%, var(--panel));
+  text-decoration: line-through;
+}
+
+.option-quiet {
+  color: var(--soft);
+}
+
+.skip {
+  display: block;
+  min-height: 3rem;
+  margin: 0.625rem auto 0;
+  padding: 0 1.5rem;
+  border: 0;
+  background: none;
+  font-weight: 600;
+}
+
+.skip span {
+  margin-left: 0.25rem;
+  color: var(--purple);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .option kbd {
+    display: inline;
+  }
+
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .option:not([aria-disabled="true"]):hover {
+    border-color: var(--purple);
+  }
+}
+
+/* Result */
+
+.result h1 {
+  margin-top: 1.5rem;
+  font-size: 1.5rem;
+}
+
+.final-score {
+  margin-top: 0.5rem;
+}
+
+.final-score .big-number {
+  color: var(--orange-text);
+  font-size: clamp(6rem, 32vw, 9rem);
+}
+
+.tally,
+.best {
+  color: var(--soft);
+}
+
+.result .big-button {
+  margin: 1.5rem 0 2.25rem;
+}
+
+.result h2 {
+  margin-bottom: 0.5rem;
+  font-size: 1.1875rem;
+}
+
+.missed li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.missed strong {
+  display: block;
+}
+
+.mark {
+  flex: 0 0 1rem;
+  font-weight: 800;
+}
+
+.mark-wrong { color: var(--wrong); }
+.mark-skipped { color: var(--purple); }
+
+@media (prefers-reduced-motion: reduce) {
+  .over i {
+    transition: none;
+  }
+}
