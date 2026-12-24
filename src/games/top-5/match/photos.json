@@ -1,4 +1,25 @@
 {
+ "Aaron Finch": {
+  "file": "aaron-finch",
+  "by": "Supun47",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Aaron_Finch.jpg"
+ },
+ "Adam Gilchrist": {
+  "file": "adam-gilchrist",
+  "by": "Luton Anderson",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Adam_Gilchrist_of_Australia_(cropped).jpg"
+ },
+ "Adam Zampa": {
+  "file": "adam-zampa",
+  "by": "Storm machine",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Adam_Zampa_2023.jpg"
+ },
  "Adil Rashid": {
   "file": "adil-rashid",
   "by": "Harrias",
@@ -6,12 +27,26 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Adil_Rashid_sharp.jpg"
  },
+ "Alastair Cook": {
+  "file": "alastair-cook",
+  "by": "Kroome111",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Alastair_Cook_vs_Upminster_CC.jpg"
+ },
  "Albie Morkel": {
   "file": "albie-morkel",
   "by": "YellowMonkey/Blnguyen",
   "licence": "CC BY-SA 4.0",
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Albie_Morkel.jpg"
+ },
+ "Alec Stewart": {
+  "file": "alec-stewart",
+  "by": "Nick Richards",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:AlecStewart.jpg"
  },
  "Amit Mishra": {
   "file": "amit-mishra",
@@ -48,6 +83,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Bhuvneshwar_kumar_With_Rashid_Zirak_(Bhuvneshwar_Kumar_cropped).jpg"
  },
+ "Brett Lee": {
+  "file": "brett-lee",
+  "by": "see the file page",
+  "licence": "CC BY-SA 2.5",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Brett_lee.JPG"
+ },
  "Chaminda Vaas": {
   "file": "chaminda-vaas",
   "by": "Sampath_s",
@@ -62,6 +104,20 @@
   "licenceLink": "",
   "page": "https://commons.wikimedia.org/wiki/File:ChrisGayle_Cropped.jpg"
  },
+ "Chris Woakes": {
+  "file": "chris-woakes",
+  "by": "Storm machine",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chris_Woakes_2022.jpg"
+ },
+ "Darren Gough": {
+  "file": "darren-gough",
+  "by": "en:User:Stephen Turner",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Darren_Gough_portrait.jpg"
+ },
  "David Warner": {
   "file": "david-warner",
   "by": "YellowMonkey/Blnguyen",
@@ -69,12 +125,26 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:David_Warner.jpg"
  },
+ "Dawid Malan": {
+  "file": "dawid-malan",
+  "by": "Harrias",
+  "licence": "CC BY-SA 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dawid_Malan.jpg"
+ },
  "Deepak Chahar": {
   "file": "deepak-chahar",
   "by": "G. D. GOENKA SCHOOL, AGRA",
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Deepak_Chahar.jpg"
+ },
+ "Dennis Lillee": {
+  "file": "dennis-lillee",
+  "by": "Eva Rinaldi",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dennis_Keith_Lillee_(8121209028).jpg"
  },
  "Dwayne Bravo": {
   "file": "dwayne-bravo",
@@ -97,6 +167,20 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Gautam_Gambhir_3.jpg"
  },
+ "Glenn Maxwell": {
+  "file": "glenn-maxwell",
+  "by": "paddynapper",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Glenn_Maxwell_3.jpg"
+ },
+ "Glenn McGrath": {
+  "file": "glenn-mcgrath",
+  "by": "jjron",
+  "licence": "GFDL 1.2",
+  "licenceLink": "https://www.gnu.org/licenses/old-licenses/fdl-1.2.html",
+  "page": "https://commons.wikimedia.org/wiki/File:Glenn_McGrath_Portrait,_2011,_jjron.jpg"
+ },
  "Harbhajan Singh": {
   "file": "harbhajan-singh",
   "by": "Bollywood Hungama",
@@ -110,6 +194,13 @@
   "licence": "GODL-India",
   "licenceLink": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
   "page": "https://commons.wikimedia.org/wiki/File:Hardik_Pandya_in_PMO_New_Delhi.jpg"
+ },
+ "Ian Botham": {
+  "file": "ian-botham",
+  "by": "Nic Redhead",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ian_Botham_headshot.jpg"
  },
  "Ish Sodhi": {
   "file": "ish-sodhi",
@@ -174,6 +265,13 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Kane_Williamson_in_2019.jpg"
  },
+ "Kapil Dev": {
+  "file": "kapil-dev",
+  "by": "Bollywood Hungama",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kapil_Dev_at_Equation_sports_auction.jpg"
+ },
  "Kieron Pollard": {
   "file": "kieron-pollard",
   "by": "Harrias",
@@ -209,12 +307,40 @@
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:2018.01.21.15.22.25-Stoinis_(39081521620).jpg"
  },
+ "Mark Waugh": {
+  "file": "mark-waugh",
+  "by": "paddynapper",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mark_Waugh_(3x4_cropped).jpg"
+ },
+ "Michael Clarke": {
+  "file": "michael-clarke",
+  "by": "self",
+  "licence": "CC BY-SA 2.5",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Pm_cricket_shots09_5995.jpg"
+ },
+ "Mitchell Johnson": {
+  "file": "mitchell-johnson",
+  "by": "YellowMonkey/Blnguyen",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mitchell_Johnson_YM.jpg"
+ },
  "Mitchell Marsh": {
   "file": "mitchell-marsh",
   "by": "www.davidmolloyphotography.com",
   "licence": "CC BY 2.0",
   "licenceLink": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mitchell_Marsh.jpg"
+ },
+ "Mitchell Starc": {
+  "file": "mitchell-starc",
+  "by": "EGilham",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Mitchel_Starch_-2.jpg"
  },
  "Mohammed Shami": {
   "file": "mohammed-shami",
@@ -243,6 +369,13 @@
   "licence": "CC BY 3.0",
   "licenceLink": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:MuralitharanBust2004IMG.JPG"
+ },
+ "Nathan Lyon": {
+  "file": "nathan-lyon",
+  "by": "EGilham",
+  "licence": "CC BY-SA 4.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RSA_vs_AUS_Day_1_-_Nathan_Lyon-2_(cropped).jpg"
  },
  "Pat Cummins": {
   "file": "pat-cummins",
@@ -363,12 +496,26 @@
   "licenceLink": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shaun_Marsh.jpg"
  },
+ "Steve Smith": {
+  "file": "steve-smith",
+  "by": "NAPARAZZI",
+  "licence": "CC BY-SA 2.0",
+  "licenceLink": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:STEVE_SMITH_(11705303043).jpg"
+ },
  "Stuart Broad": {
   "file": "stuart-broad",
   "by": "PaddyBriggs",
   "licence": "Public domain",
   "licenceLink": "",
   "page": "https://commons.wikimedia.org/wiki/File:Stuart_Broad3.JPG"
+ },
+ "Sunil Gavaskar": {
+  "file": "sunil-gavaskar",
+  "by": "Bollywood Hungama",
+  "licence": "CC BY 3.0",
+  "licenceLink": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunny_Gavaskar_Sahara.jpg"
  },
  "Sunil Narine": {
   "file": "sunil-narine",
