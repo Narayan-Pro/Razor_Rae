@@ -1,43 +1,93 @@
 // All sound is made in the browser, so there are no music files to download or license.
 import { load, save } from "./storage";
 
-const BEAT = 60 / 104 / 2; // Half a beat at 104 beats a minute, in seconds.
-const BASS = [55, 0, 55, 65.41, 0, 55, 73.42, 0, 49, 0, 49, 58.27, 0, 49, 65.41, 0];
-const CHORDS = [
-  [220, 261.63, 329.63],
-  [196, 233.08, 293.66],
-];
+const STEP = 60 / 124 / 4; // A quarter of a beat at 124 beats a minute, in seconds.
+/** The horn call: at which of the 64 steps, which note (as a MIDI number), and for how many steps. */
+const HORNS: Record<number, [note: number, steps: number]> = {
+  0: [62, 2], 3: [62, 1], 4: [65, 2], 6: [69, 2], 8: [67, 3], 11: [65, 1], 12: [62, 3],
+  32: [62, 2], 35: [65, 1], 36: [69, 2], 38: [72, 2], 40: [74, 4], 45: [72, 1], 46: [69, 4],
+};
+const BASS = [38, 38, 41, 36];
+const LOW_DRUM = [0, 6, 8, 14];
+const HIGH_DRUM = [3, 6, 10, 11, 14];
+const CLAPS = [0, 4, 6, 8, 12];
 
 let context: AudioContext | undefined;
 let output: GainNode;
+let hiss: AudioBuffer;
 let timer: number | undefined;
 let step = 0;
 let nextTime = 0;
 let on = load("sound", true);
 
-function note(freq: number, at: number, length: number, volume: number, type: OscillatorType) {
-  const osc = context!.createOscillator();
+const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
+
+/** Turns a sound up and then lets it fade. */
+function fade(volume: number, at: number, rise: number, fall: number): GainNode {
   const gain = context!.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(volume, at + rise);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + rise + fall);
+  gain.connect(output);
+  return gain;
+}
+
+/** A plain note. With "slideTo" it drops in pitch, like a drum. */
+function note(freq: number, at: number, length: number, volume: number, type: OscillatorType, slideTo?: number) {
+  const osc = context!.createOscillator();
   osc.type = type;
-  osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(volume, at + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  osc.connect(gain).connect(output);
+  osc.frequency.setValueAtTime(freq, at);
+  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, at + length);
+  osc.connect(fade(volume, at, 0.004, length));
   osc.start(at);
-  osc.stop(at + length);
+  osc.stop(at + length + 0.1);
+}
+
+/** Filtered noise: claps, the crack of the bat and the roar of the crowd. */
+function noise(freq: number, at: number, length: number, volume: number, width = 1, rise = 0.003) {
+  const source = context!.createBufferSource();
+  const filter = context!.createBiquadFilter();
+  source.buffer = hiss;
+  source.loop = true;
+  filter.type = "bandpass";
+  filter.frequency.value = freq;
+  filter.Q.value = width;
+  source.connect(filter).connect(fade(volume, at, rise, length));
+  source.start(at, Math.random());
+  source.stop(at + rise + length + 0.05);
+}
+
+function horn(midi: number, at: number, length: number) {
+  for (const detune of [-7, 7]) {
+    const osc = context!.createOscillator();
+    const filter = context!.createBiquadFilter();
+    osc.type = "sawtooth";
+    osc.frequency.value = pitch(midi);
+    osc.detune.value = detune;
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(700, at);
+    filter.frequency.linearRampToValueAtTime(2400, at + 0.06);
+    osc.connect(filter).connect(fade(0.075, at, 0.03, length));
+    osc.start(at);
+    osc.stop(at + length + 0.2);
+  }
 }
 
 function scheduleMusic() {
   while (nextTime < context!.currentTime + 0.3) {
-    const bass = BASS[step % 16]!;
-    if (bass) note(bass, nextTime, 0.32, 0.22, "triangle");
-    if (step % 8 === 0) {
-      for (const freq of CHORDS[Math.floor(step / 8) % 2]!) note(freq, nextTime, 1.9, 0.035, "sine");
+    const place = step % 64;
+    const inBar = place % 16;
+    if (LOW_DRUM.includes(inBar)) note(150, nextTime, 0.2, 0.5, "sine", 48);
+    if (HIGH_DRUM.includes(inBar)) note(330, nextTime, 0.07, 0.12, "triangle", 240);
+    // The crowd claps back after each horn call.
+    if (((place >= 16 && place < 32) || place >= 52) && CLAPS.includes(inBar)) {
+      for (const late of [0, 0.012, 0.024]) noise(1500, nextTime + late, 0.09, 0.13, 1.2);
     }
-    if (step % 2 === 1) note(6200, nextTime, 0.03, 0.012, "square");
+    if (inBar % 8 === 0) note(pitch(BASS[Math.floor(place / 16)]!), nextTime, 0.3, 0.2, "triangle");
+    const call = HORNS[place];
+    if (call) horn(call[0], nextTime, call[1] * STEP * 1.1);
     step++;
-    nextTime += BEAT;
+    nextTime += STEP;
   }
 }
 
@@ -48,6 +98,9 @@ export function startMusic() {
     output = context.createGain();
     output.gain.value = on ? 1 : 0;
     output.connect(context.destination);
+    hiss = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+    const samples = hiss.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) void context!.suspend();
       else void context!.resume();
@@ -68,16 +121,22 @@ export function play(effect: "right" | "wrong" | "skip" | "tick" | "end") {
   if (!context) return;
   const now = context.currentTime;
   if (effect === "right") {
-    note(659.25, now, 0.14, 0.16, "sine");
-    note(987.77, now + 0.08, 0.22, 0.16, "sine");
+    // The bat hits the ball, then the crowd roars.
+    noise(1700, now, 0.06, 0.9, 1.5);
+    note(240, now, 0.1, 0.5, "triangle", 110);
+    noise(750, now + 0.12, 1.5, 0.5, 0.6, 0.35);
   } else if (effect === "wrong") {
-    note(155.56, now, 0.28, 0.2, "sawtooth");
+    // The stumps rattle.
+    [0, 0.05, 0.11, 0.19].forEach((late, i) => {
+      noise(900 + i * 350, now + late, 0.05, 0.6, 5);
+      note(520 - i * 60, now + late, 0.06, 0.25, "square", 300);
+    });
   } else if (effect === "skip") {
-    note(392, now, 0.1, 0.1, "sine");
+    noise(1200, now, 0.25, 0.4, 0.8, 0.1);
   } else if (effect === "tick") {
-    note(1200, now, 0.05, 0.08, "square");
+    note(900, now, 0.05, 0.2, "square");
   } else {
-    [523.25, 659.25, 783.99].forEach((freq, i) => note(freq, now + i * 0.12, 0.5, 0.15, "sine"));
+    [62, 69, 74].forEach((midi, i) => horn(midi, now + i * 0.16, 0.6));
   }
 }
 

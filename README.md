@@ -1,6 +1,6 @@
 # Razor Rae
 
-Quick browser games about cricket stats. The first is a one-minute quiz.
+Quick browser games about cricket stats. The first is a one-minute quiz, and the second is Name Them All.
 
 ## Run it on your computer
 
@@ -20,6 +20,8 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens
 - `src/games/quiz/questions.json`: approved questions only
+- `src/games/name-them-all/`: the second game, laid out the same way. Its approved lists go in `conditions.json`.
+- `src/shared/Stadium.tsx`: the stadium both games are played in, with the bat, ball and stumps
 - `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
 - `src/shared/`: the parts all games use, such as the theme and sound
 

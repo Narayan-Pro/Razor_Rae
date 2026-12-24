@@ -41,7 +41,7 @@ export function Shirts() {
       <Shirt at="translate(52 74) scale(1.05)" colour="second" />
       <Shirt at="translate(148 74) scale(1.05)" colour="second" />
       <Shirt at="translate(100 94) scale(1.3)" colour="main">
-        <text className="pale" y="22" fontSize="38">?</text>
+        <text className="dark" y="22" fontSize="38">?</text>
       </Shirt>
     </Picture>
   );
@@ -56,7 +56,7 @@ export function Trophy() {
       <rect className="second" x="48" y="12" width="104" height="12" rx="4" />
       <rect className="second" x="76" y="122" width="48" height="12" />
       <rect className="dark" x="62" y="134" width="76" height="18" rx="3" />
-      <text className="pale" x="98" y="80" fontSize="58">5</text>
+      <text className="dark" x="98" y="80" fontSize="58">5</text>
     </Picture>
   );
 }

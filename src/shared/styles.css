@@ -1,34 +1,40 @@
-/* The colours come from a cricket ball: red leather and cream stitching. */
+/* A night match: dark blue sky, floodlight gold. The light theme is the day match. */
 :root {
   color-scheme: dark;
-  --ground: #9b1424;
-  --panel: #6f0b18;
-  --line: #c4525f;
-  --ink: #fbf1e3;
-  --soft: #f3d3c6;
-  --accent: #fbf1e3;
-  --on-accent: #3a070d;
-  --accent-text: #ffd48a;
-  --second-accent: #ffd48a;
-  --right: #93efb6;
-  --wrong: #ffb8a6;
-  --seam: #f7e9d7;
+  --ground: #101b2c;
+  --panel: #223652;
+  --line: #4d688c;
+  --ink: #f0f4f8;
+  --soft: #afbfd2;
+  --accent: #e6b450;
+  --on-accent: #1f1500;
+  --accent-text: #e6b450;
+  --second-accent: #9fc0e4;
+  --right: #5fd398;
+  --wrong: #ff9280;
+  --seam: #3a5375;
+  --grass: #27493c;
+  --feature: #8fb1d6;
+  --on-feature: #0b1524;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --ground: #fbf1e3;
+  --ground: #eef3f9;
   --panel: #ffffff;
-  --line: #dcc0a8;
-  --ink: #3a070d;
-  --soft: #744640;
-  --accent: #9b1424;
+  --line: #a9bbd2;
+  --ink: #101b2c;
+  --soft: #4a5d77;
+  --accent: #1f4a80;
   --on-accent: #ffffff;
-  --accent-text: #9b1424;
-  --second-accent: #8a4a00;
-  --right: #0b7044;
-  --wrong: #b3261e;
-  --seam: #c81d32;
+  --accent-text: #1f4a80;
+  --second-accent: #1f4a80;
+  --right: #19744a;
+  --wrong: #b3322a;
+  --seam: #b9cbe0;
+  --grass: #5f9470;
+  --feature: #1f4a80;
+  --on-feature: #ffffff;
 }
 
 *,
@@ -200,9 +206,9 @@ main {
 }
 
 .game {
-  --main: #e8485b;
-  --second: #efc9ae;
-  --dark: #2b0408;
+  --main: #e6b450;
+  --second: #8fb1d6;
+  --dark: #070d17;
   --pale: #ffffff;
   display: flex;
   flex-direction: column;
@@ -215,22 +221,9 @@ main {
   text-decoration: none;
 }
 
-:root[data-theme="light"] .game {
-  --main: #c81d32;
-  --second: #e5b9a0;
-  --dark: #3a070d;
-}
-
 .game[href] {
-  --main: #c81d32;
-  --dark: #3a070d;
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-:root[data-theme="light"] .game[href] {
-  --main: #e8485b;
-  --dark: #2b0408;
+  background: var(--feature);
+  color: var(--on-feature);
 }
 
 .games li:nth-child(-n + 2) .game {

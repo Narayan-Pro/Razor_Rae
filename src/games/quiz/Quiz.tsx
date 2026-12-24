@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnswerBox } from "../../shared/AnswerBox";
+import { useClock } from "../../shared/clock";
 import { matchAny } from "../../shared/matchName";
+import { bowled, hitSix, Stadium } from "../../shared/Stadium";
 import { play, startMusic, stopMusic } from "../../shared/sound";
 import { load, save } from "../../shared/storage";
 import {
@@ -7,14 +10,11 @@ import {
   startRound,
   type Outcome, type Question, type Round,
 } from "./engine";
-import "./quiz.css";
 
 /** A fast typist answers about 10 questions a round, so fewer than this is not a fair game. */
 const FEWEST_QUESTIONS = 10;
 /** How long "Correct" stays on screen before the next question. */
-const PAUSE_MS = 350;
-
-const seconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
+const PAUSE_MS = 500;
 
 export function Quiz({ questions }: { questions: Question[] }) {
   const [round, setRound] = useState<Round>();
@@ -68,22 +68,15 @@ function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
 
 function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) => void }) {
   const [round, setRound] = useState(start);
-  const [now, setNow] = useState(Date.now);
   const [typed, setTyped] = useState("");
   const [hint, setHint] = useState("");
   const [wrong, setWrong] = useState("");
   // While "Correct" is showing, this holds the round that comes next.
   const [shown, setShown] = useState<Round>();
   const question = currentQuestion(round)!;
-  const left = seconds(round.endsAt - now);
+  const { now, left } = useClock(round.endsAt);
   const ended = useRef(false);
-  const box = useRef<HTMLInputElement>(null);
-
-  // Open the keyboard straight away, but keep the clock in view above it.
-  useLayoutEffect(() => {
-    box.current?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }, []);
+  const stage = useRef<HTMLDivElement>(null);
 
   function moveOn(next: Round) {
     setShown(undefined);
@@ -99,9 +92,8 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     onFinish(last);
   }
 
-  function submit(event: FormEvent) {
-    event.preventDefault();
-    if (shown || !typed.trim()) return;
+  function submit() {
+    if (shown) return;
     const verdict = matchAny(typed, question.answers);
     if (verdict === "unclear") {
       setWrong("");
@@ -113,9 +105,11 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     if (next === round) return;
     play(verdict);
     if (verdict === "right") {
+      hitSix(stage.current);
       setShown(next);
       return;
     }
+    bowled(stage.current);
     setRound(next);
     setTyped("");
     setHint("");
@@ -132,17 +126,8 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   }
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 100);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
     if (now >= round.endsAt) end(shown ?? closeRound(round));
   });
-
-  useEffect(() => {
-    if (left > 0 && left <= 5) play("tick");
-  }, [left]);
 
   useEffect(() => {
     if (!shown) return;
@@ -154,61 +139,41 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   }, [shown]);
 
   return (
-    <section className={left <= 10 ? "playing playing-late" : "playing"}>
-      <div className="scoreboard">
-        <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
-        <div className="score"><span className="big-number">{(shown ?? round).score}</span><span className="unit">points</span></div>
-      </div>
-      <OverStrip left={left} />
-      <h1 className="question" aria-live="polite">{question.text}</h1>
-      <form className="answer" onSubmit={submit}>
-        <input
-          ref={box}
-          className={shown ? "answer-box answer-right" : wrong ? "answer-box answer-wrong" : "answer-box"}
-          aria-label="Your answer"
-          placeholder="Type your answer"
+    <Stadium
+      stage={stage}
+      screen={
+        <>
+          <div className={left <= 10 ? "scoreboard late" : "scoreboard"}>
+            <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
+            <div><span className="big-number">{(shown ?? round).score}</span><span className="unit">points</span></div>
+          </div>
+          <h1 className="question" aria-live="polite">{question.text}</h1>
+        </>
+      }
+      answer={
+        <AnswerBox
           value={typed}
-          onChange={(event) => {
+          mark={shown ? "right" : wrong ? "wrong" : undefined}
+          onType={(value) => {
             if (shown) return;
-            setTyped(event.target.value);
+            setTyped(value);
             setHint("");
             setWrong("");
           }}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="words"
-          spellCheck={false}
-          enterKeyHint="go"
-          maxLength={60}
+          onAnswer={submit}
         />
-        {/* Keeping the focus in the box stops the phone keyboard closing between questions. */}
-        <button className="answer-go" onPointerDown={(event) => event.preventDefault()}>Go</button>
-      </form>
-      <div className="under-answer">
-        <p role="status">
-          {shown ? <strong>Correct</strong> : wrong ? <>Not <strong>{wrong}</strong>. Try again.</> : hint}
-        </p>
-        <button className="skip" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
-          Skip <span>−{RULES.skipCostMs / 1000}s</span>
-        </button>
-      </div>
-    </section>
-  );
-}
-
-/** The minute drawn as ten overs of six balls. One ball goes each second. */
-function OverStrip({ left }: { left: number }) {
-  const bowled = RULES.roundMs / 1000 - left;
-  return (
-    <div className="overs" aria-hidden="true">
-      {Array.from({ length: 10 }, (_, over) => (
-        <span key={over} className="over">
-          {Array.from({ length: 6 }, (_, ball) => (
-            <i key={ball} className={over * 6 + ball < bowled ? "bowled" : ""} />
-          ))}
-        </span>
-      ))}
-    </div>
+      }
+      under={
+        <div className="under-answer">
+          <p role="status">
+            {shown ? <strong>Correct</strong> : wrong ? <>Not <strong>{wrong}</strong>. Try again.</> : hint}
+          </p>
+          <button className="skip" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
+            Skip <span>−{RULES.skipCostMs / 1000}s</span>
+          </button>
+        </div>
+      }
+    />
   );
 }
 
