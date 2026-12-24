@@ -3,7 +3,7 @@ import { matchName } from "../../shared/matchName";
 
 export interface Player {
   name: string;
-  /** What puts this player on the list, such as "233 wickets". Shown after the round. */
+  /** What puts this player on the list, such as "233 wickets". Shown after the round for the players who were named. */
   stat: string;
 }
 
@@ -17,7 +17,7 @@ export interface Condition {
 
 /** Change these numbers to change the game's balance. A wrong name costs nothing. */
 export const RULES = {
-  roundMs: 20_000,
+  roundMs: 30_000,
   namePoints: 10,
 };
 

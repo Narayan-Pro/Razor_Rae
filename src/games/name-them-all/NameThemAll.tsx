@@ -144,19 +144,18 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
       <button className="big-button" onClick={onPlay}>Play another list</button>
       <h2>{condition.text}</h2>
       {condition.note && <p className="condition-note">{condition.note}</p>}
-      <ul className="answers">
-        {condition.players.map((player) => {
-          const named = found.includes(player);
-          return (
+      {found.length > 0 && (
+        <ul className="answers">
+          {found.map((player) => (
             <li key={player.name}>
-              <span className={named ? "mark mark-right" : "mark mark-unanswered"} role="img" aria-label={named ? "named" : "missed"}>
-                {named ? "✓" : "✗"}
-              </span>
+              <span className="mark mark-right" role="img" aria-label="named">✓</span>
               <span>{player.name}<span className="stat">{player.stat}</span></span>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
+      {/* The missed names stay hidden, so the list is still worth playing again. */}
+      {!all && <p>{condition.players.length - found.length} still to find. You may get this list again.</p>}
       {misses.length > 0 && <p className="you-typed">Not on the list: {misses.join(", ")}</p>}
     </section>
   );
