@@ -867,5 +867,593 @@
     "answers": [
       "David Warner"
     ]
+  },
+  {
+    "id": "odi-wc-winner-1975",
+    "text": "Which team won the men’s ODI World Cup in 1975?",
+    "answers": [
+      "West Indies"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1979",
+    "text": "Which team won the men’s ODI World Cup in 1979?",
+    "answers": [
+      "West Indies"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1983",
+    "text": "Which team won the men’s ODI World Cup in 1983?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1987",
+    "text": "Which team won the men’s ODI World Cup in 1987?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1992",
+    "text": "Which team won the men’s ODI World Cup in 1992?",
+    "answers": [
+      "Pakistan"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1996",
+    "text": "Which team won the men’s ODI World Cup in 1996?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-1999",
+    "text": "Which team won the men’s ODI World Cup in 1999?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2003",
+    "text": "Which team won the men’s ODI World Cup in 2003?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2007",
+    "text": "Which team won the men’s ODI World Cup in 2007?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2011",
+    "text": "Which team won the men’s ODI World Cup in 2011?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2015",
+    "text": "Which team won the men’s ODI World Cup in 2015?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2019",
+    "text": "Which team won the men’s ODI World Cup in 2019?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "odi-wc-winner-2023",
+    "text": "Which team won the men’s ODI World Cup in 2023?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "odi-wc-best-1992",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 1992?",
+    "answers": [
+      "Martin Crowe"
+    ]
+  },
+  {
+    "id": "odi-wc-best-1996",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 1996?",
+    "answers": [
+      "Sanath Jayasuriya"
+    ]
+  },
+  {
+    "id": "odi-wc-best-1999",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 1999?",
+    "answers": [
+      "Lance Klusener"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2003",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2003?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2007",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2007?",
+    "answers": [
+      "Glenn McGrath"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2011",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2011?",
+    "answers": [
+      "Yuvraj Singh"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2015",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2015?",
+    "answers": [
+      "Mitchell Starc"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2019",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2019?",
+    "answers": [
+      "Kane Williamson"
+    ]
+  },
+  {
+    "id": "odi-wc-best-2023",
+    "text": "Who was Player of the Tournament at the men’s ODI World Cup in 2023?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2007",
+    "text": "Which team won the men’s T20 World Cup in 2007?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2009",
+    "text": "Which team won the men’s T20 World Cup in 2009?",
+    "answers": [
+      "Pakistan"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2010",
+    "text": "Which team won the men’s T20 World Cup in 2010?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2012",
+    "text": "Which team won the men’s T20 World Cup in 2012?",
+    "answers": [
+      "West Indies"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2014",
+    "text": "Which team won the men’s T20 World Cup in 2014?",
+    "answers": [
+      "Sri Lanka"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2016",
+    "text": "Which team won the men’s T20 World Cup in 2016?",
+    "answers": [
+      "West Indies"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2021",
+    "text": "Which team won the men’s T20 World Cup in 2021?",
+    "answers": [
+      "Australia"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2022",
+    "text": "Which team won the men’s T20 World Cup in 2022?",
+    "answers": [
+      "England"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2024",
+    "text": "Which team won the men’s T20 World Cup in 2024?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "t20-wc-winner-2026",
+    "text": "Which team won the men’s T20 World Cup in 2026?",
+    "answers": [
+      "India"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2007",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2007?",
+    "answers": [
+      "Shahid Afridi"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2009",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2009?",
+    "answers": [
+      "Tillakaratne Dilshan"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2010",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2010?",
+    "answers": [
+      "Kevin Pietersen"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2012",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2012?",
+    "answers": [
+      "Shane Watson"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2014",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2014?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2016",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2016?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2021",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2021?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2022",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2022?",
+    "answers": [
+      "Sam Curran"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2024",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2024?",
+    "answers": [
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "id": "t20-wc-best-2026",
+    "text": "Who was Player of the Tournament at the men’s T20 World Cup in 2026?",
+    "answers": [
+      "Sanju Samson"
+    ]
+  },
+  {
+    "id": "team-runs-chennai-super-kings",
+    "text": "Who has scored the most IPL runs for Chennai Super Kings?",
+    "answers": [
+      "MS Dhoni"
+    ]
+  },
+  {
+    "id": "team-wickets-chennai-super-kings",
+    "text": "Who has taken the most IPL wickets for Chennai Super Kings?",
+    "answers": [
+      "Ravindra Jadeja"
+    ]
+  },
+  {
+    "id": "team-runs-delhi-capitals",
+    "text": "Who has scored the most IPL runs for Delhi Capitals?",
+    "answers": [
+      "Rishabh Pant"
+    ]
+  },
+  {
+    "id": "team-wickets-delhi-capitals",
+    "text": "Who has taken the most IPL wickets for Delhi Capitals?",
+    "answers": [
+      "Amit Mishra"
+    ]
+  },
+  {
+    "id": "team-runs-gujarat-titans",
+    "text": "Who has scored the most IPL runs for Gujarat Titans?",
+    "answers": [
+      "Shubman Gill"
+    ]
+  },
+  {
+    "id": "team-wickets-gujarat-titans",
+    "text": "Who has taken the most IPL wickets for Gujarat Titans?",
+    "answers": [
+      "Rashid Khan"
+    ]
+  },
+  {
+    "id": "team-runs-kolkata-knight-riders",
+    "text": "Who has scored the most IPL runs for Kolkata Knight Riders?",
+    "answers": [
+      "Gautam Gambhir"
+    ]
+  },
+  {
+    "id": "team-wickets-kolkata-knight-riders",
+    "text": "Who has taken the most IPL wickets for Kolkata Knight Riders?",
+    "answers": [
+      "Sunil Narine"
+    ]
+  },
+  {
+    "id": "team-runs-lucknow-super-giants",
+    "text": "Who has scored the most IPL runs for Lucknow Super Giants?",
+    "answers": [
+      "Nicholas Pooran"
+    ]
+  },
+  {
+    "id": "team-wickets-lucknow-super-giants",
+    "text": "Who has taken the most IPL wickets for Lucknow Super Giants?",
+    "answers": [
+      "Ravi Bishnoi"
+    ]
+  },
+  {
+    "id": "team-runs-mumbai-indians",
+    "text": "Who has scored the most IPL runs for Mumbai Indians?",
+    "answers": [
+      "Rohit Sharma"
+    ]
+  },
+  {
+    "id": "team-wickets-mumbai-indians",
+    "text": "Who has taken the most IPL wickets for Mumbai Indians?",
+    "answers": [
+      "Jasprit Bumrah"
+    ]
+  },
+  {
+    "id": "team-runs-punjab-kings",
+    "text": "Who has scored the most IPL runs for Punjab Kings?",
+    "answers": [
+      "KL Rahul"
+    ]
+  },
+  {
+    "id": "team-wickets-punjab-kings",
+    "text": "Who has taken the most IPL wickets for Punjab Kings?",
+    "answers": [
+      "Arshdeep Singh"
+    ]
+  },
+  {
+    "id": "team-runs-rajasthan-royals",
+    "text": "Who has scored the most IPL runs for Rajasthan Royals?",
+    "answers": [
+      "Sanju Samson"
+    ]
+  },
+  {
+    "id": "team-wickets-rajasthan-royals",
+    "text": "Who has taken the most IPL wickets for Rajasthan Royals?",
+    "answers": [
+      "Jofra Archer"
+    ]
+  },
+  {
+    "id": "team-runs-royal-challengers-bengaluru",
+    "text": "Who has scored the most IPL runs for Royal Challengers Bengaluru?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "team-wickets-royal-challengers-bengaluru",
+    "text": "Who has taken the most IPL wickets for Royal Challengers Bengaluru?",
+    "answers": [
+      "Yuzvendra Chahal"
+    ]
+  },
+  {
+    "id": "team-runs-sunrisers-hyderabad",
+    "text": "Who has scored the most IPL runs for Sunrisers Hyderabad?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "team-wickets-sunrisers-hyderabad",
+    "text": "Who has taken the most IPL wickets for Sunrisers Hyderabad?",
+    "answers": [
+      "Bhuvneshwar Kumar"
+    ]
+  },
+  {
+    "id": "odi-wc-runs",
+    "text": "Who has scored the most runs in men’s ODI World Cups?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-india",
+    "text": "Who has scored the most men’s ODI World Cup runs for India?",
+    "answers": [
+      "Sachin Tendulkar"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-australia",
+    "text": "Who has scored the most men’s ODI World Cup runs for Australia?",
+    "answers": [
+      "Ricky Ponting"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-england",
+    "text": "Who has scored the most men’s ODI World Cup runs for England?",
+    "answers": [
+      "Joe Root"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-pakistan",
+    "text": "Who has scored the most men’s ODI World Cup runs for Pakistan?",
+    "answers": [
+      "Javed Miandad"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-south-africa",
+    "text": "Who has scored the most men’s ODI World Cup runs for South Africa?",
+    "answers": [
+      "AB de Villiers"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-new-zealand",
+    "text": "Who has scored the most men’s ODI World Cup runs for New Zealand?",
+    "answers": [
+      "Kane Williamson"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-sri-lanka",
+    "text": "Who has scored the most men’s ODI World Cup runs for Sri Lanka?",
+    "answers": [
+      "Kumar Sangakkara"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-west-indies",
+    "text": "Who has scored the most men’s ODI World Cup runs for West Indies?",
+    "answers": [
+      "Brian Lara"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-bangladesh",
+    "text": "Who has scored the most men’s ODI World Cup runs for Bangladesh?",
+    "answers": [
+      "Shakib Al Hasan"
+    ]
+  },
+  {
+    "id": "odi-wc-runs-afghanistan",
+    "text": "Who has scored the most men’s ODI World Cup runs for Afghanistan?",
+    "answers": [
+      "Rahmat Shah"
+    ]
+  },
+  {
+    "id": "t20-wc-runs",
+    "text": "Who has scored the most runs in men’s T20 World Cups?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-india",
+    "text": "Who has scored the most men’s T20 World Cup runs for India?",
+    "answers": [
+      "Virat Kohli"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-australia",
+    "text": "Who has scored the most men’s T20 World Cup runs for Australia?",
+    "answers": [
+      "David Warner"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-england",
+    "text": "Who has scored the most men’s T20 World Cup runs for England?",
+    "answers": [
+      "Jos Buttler"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-pakistan",
+    "text": "Who has scored the most men’s T20 World Cup runs for Pakistan?",
+    "answers": [
+      "Shoaib Malik"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-south-africa",
+    "text": "Who has scored the most men’s T20 World Cup runs for South Africa?",
+    "answers": [
+      "Quinton de Kock"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-new-zealand",
+    "text": "Who has scored the most men’s T20 World Cup runs for New Zealand?",
+    "answers": [
+      "Kane Williamson"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-sri-lanka",
+    "text": "Who has scored the most men’s T20 World Cup runs for Sri Lanka?",
+    "answers": [
+      "Mahela Jayawardene"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-west-indies",
+    "text": "Who has scored the most men’s T20 World Cup runs for West Indies?",
+    "answers": [
+      "Chris Gayle"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-bangladesh",
+    "text": "Who has scored the most men’s T20 World Cup runs for Bangladesh?",
+    "answers": [
+      "Shakib Al Hasan"
+    ]
+  },
+  {
+    "id": "t20-wc-runs-afghanistan",
+    "text": "Who has scored the most men’s T20 World Cup runs for Afghanistan?",
+    "answers": [
+      "Rahmanullah Gurbaz"
+    ]
   }
 ]
