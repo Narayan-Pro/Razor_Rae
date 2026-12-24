@@ -1,4 +1,4 @@
-# Cricket Games
+# Razor Rae
 
 Quick browser games about cricket stats. The first is a one-minute quiz.
 

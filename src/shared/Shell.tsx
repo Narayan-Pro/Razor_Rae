@@ -54,7 +54,7 @@ export function Shell({ home, children }: { home: string; children: ReactNode })
   return (
     <div className="shell">
       <header className="top-bar">
-        <a className="brand" href={home}>Cricket Games</a>
+        <a className="brand" href={home}>Razor Rae</a>
         <div className="top-bar-buttons">
           <SoundButton />
           <ThemeButton />
