@@ -186,7 +186,8 @@ function Over({ round, onPlay }: { round: Round; onPlay: () => void }) {
       <button className="match-link" onClick={() => credits.current?.showModal()}>Photo credits</button>
       <dialog ref={credits} className="match-credits" aria-label="Photo credits">
         <h2>Photo credits</h2>
-        <p>The photos are from Wikimedia Commons. We cropped them, and split each player from the background.</p>
+        <p>The photos are from Wikimedia Commons. We cropped them and split each player
+          from the background. Our versions have the same licences.</p>
         <ul>
           {creditsFor(shown).map(({ name, credit }) => (
             <li key={name}>
