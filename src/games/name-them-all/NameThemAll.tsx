@@ -27,7 +27,7 @@ export function NameThemAll({ conditions }: { conditions: Condition[] }) {
     setFinished(true);
   }
 
-  useEffect(() => () => stopMusic(), []);
+  useEffect(() => stopMusic, []);
 
   if (!round) return <HowToPlay ready={conditions.length > 0} onPlay={begin} />;
   if (finished) return <Result round={round} onPlay={begin} />;

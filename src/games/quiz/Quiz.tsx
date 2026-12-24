@@ -37,7 +37,7 @@ export function Quiz({ questions }: { questions: Question[] }) {
     setFinished(true);
   }
 
-  useEffect(() => () => stopMusic(), []);
+  useEffect(() => stopMusic, []);
 
   if (!round) return <HowToPlay ready={questions.length >= FEWEST_QUESTIONS} onPlay={begin} />;
   if (finished) return <Result round={round} onPlay={begin} />;

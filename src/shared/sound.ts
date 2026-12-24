@@ -1,27 +1,22 @@
-// The two tunes are our own. The other sounds are made in the browser.
-import lastOver from "./music/last-over.mp3";
+// The tune is our own. The other sounds are made in the browser.
 import lateChill from "./music/late-chill.mp3";
 import { load, save } from "./storage";
 
-/** Each tune with its exact length in seconds, so it repeats on the beat. */
-const TUNES = {
-  calm: { url: lateChill, length: 46.8293 },
-  tense: { url: lastOver, length: 30.0 },
-};
-type Tune = keyof typeof TUNES;
+/** The exact length of the tune in seconds, so it repeats on the beat. */
+const TUNE_LENGTH = 46.8293;
 
 /** Quieter than the bat and the crowd, so those stand out. */
 const MUSIC_VOLUME = 0.45;
-/** How long the music takes to fade out after a lost round, in seconds. */
-const LOST_FADE = 8;
+/** How long the music takes to fade out, in seconds. */
+const FADE = 0.3;
 
 let context: AudioContext | undefined;
 let output: GainNode;
 let hiss: AudioBuffer;
 let on = load("sound", true);
-let wanted: Tune | undefined;
+let wanted = false;
 let playing: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
-const buffers: Partial<Record<Tune, Promise<AudioBuffer>>> = {};
+let tune: Promise<AudioBuffer> | undefined;
 
 const pitch = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
@@ -76,48 +71,38 @@ function horn(midi: number, at: number, length: number) {
   }
 }
 
-/** Loads a tune once and keeps it. A failed download is tried again next time. */
-function fetchTune(tune: Tune): Promise<AudioBuffer> {
-  return (buffers[tune] ??= fetch(TUNES[tune].url)
+/** Loads the tune once and keeps it. A failed download is tried again next time. */
+function fetchTune(): Promise<AudioBuffer> {
+  return (tune ??= fetch(lateChill)
     .then((response) => response.arrayBuffer())
     .then((bytes) => context!.decodeAudioData(bytes))
     .catch((error: unknown) => {
-      delete buffers[tune];
+      tune = undefined;
       throw error;
     }));
 }
 
-function silence(seconds: number) {
-  if (!playing) return;
-  const { source, gain } = playing;
-  const now = context!.currentTime;
-  gain.gain.cancelScheduledValues(now);
-  gain.gain.setValueAtTime(gain.gain.value, now);
-  gain.gain.linearRampToValueAtTime(0, now + seconds);
-  source.stop(now + seconds);
-}
-
-async function change(tune: Tune) {
-  if (!context || wanted === tune) return;
-  wanted = tune;
-  const buffer = await fetchTune(tune).catch(() => undefined);
-  // The round may have moved on while the tune was loading.
-  if (!buffer || wanted !== tune) return;
-  silence(0.4);
-  const source = context.createBufferSource();
-  const gain = context.createGain();
+async function playTune() {
+  wanted = true;
+  const buffer = await fetchTune().catch(() => undefined);
+  // The round may have ended while the tune was loading.
+  if (!buffer || !wanted) return;
+  stopMusic();
+  wanted = true;
+  const source = context!.createBufferSource();
+  const gain = context!.createGain();
   source.buffer = buffer;
   source.loop = true;
   // Some browsers keep the short silence that MP3 files start with, so skip it.
-  source.loopStart = Math.min(0.025, Math.max(0, buffer.duration - TUNES[tune].length));
-  source.loopEnd = source.loopStart + TUNES[tune].length;
+  source.loopStart = Math.min(0.025, Math.max(0, buffer.duration - TUNE_LENGTH));
+  source.loopEnd = source.loopStart + TUNE_LENGTH;
   gain.gain.value = MUSIC_VOLUME;
   source.connect(gain).connect(output);
   source.start(0, source.loopStart);
   playing = { source, gain };
 }
 
-/** Starts the calm tune. Browsers only allow sound after a tap, so call this from a button press. */
+/** Starts the music. Browsers only allow sound after a tap, so call this from a button press. */
 export function startMusic() {
   if (!context) {
     context = new AudioContext();
@@ -133,26 +118,18 @@ export function startMusic() {
     });
   }
   void context.resume();
-  stopMusic();
-  void change("calm");
-  // Have the other tune ready for when it is needed.
-  void fetchTune("tense").catch(() => undefined);
+  void playTune();
 }
 
-/** Switches to the tense tune, for when time or lives are running out. */
-export function raiseTension() {
-  void change("tense");
-}
-
-/** For a lost round: the tense tune plays on over the result and slowly fades out. */
-export async function loseMusic() {
-  await change("tense");
-  if (wanted === "tense") stopMusic(LOST_FADE);
-}
-
-export function stopMusic(fadeSeconds = 0.3) {
-  wanted = undefined;
-  silence(fadeSeconds);
+export function stopMusic() {
+  wanted = false;
+  if (!playing) return;
+  const { source, gain } = playing;
+  const end = context!.currentTime + FADE;
+  gain.gain.setValueAtTime(MUSIC_VOLUME, context!.currentTime);
+  gain.gain.linearRampToValueAtTime(0, end);
+  source.stop(end);
+  playing = undefined;
 }
 
 export function play(effect: "right" | "wrong" | "skip" | "tick" | "end") {
