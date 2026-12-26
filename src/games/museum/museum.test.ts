@@ -3,7 +3,7 @@ import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
 import { CLAIMS, LINES, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
-import { accusations, accuse, AREAS, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, pressOpens, questioned, readCase, RULES, SEASONS, spareCalls, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, pressOpens, questioned, readCase, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
 import { findPath, isFree, slide } from "./walk";
 
 const areaIds = Object.keys(AREAS) as AreaId[];
@@ -20,6 +20,7 @@ describe("evidence", () => {
     let state = boardRight((Object.keys(CLUES) as ClueId[]).reduce(findClue, newCase()));
     for (const lie of Object.keys(LIES) as LieId[]) state = accuse(state, lie, LIES[lie].proofs[0]!);
     for (const who of SUSPECT_IDS) state = questioned(state, who, SUSPECTS[who].topics[0]!.id, 10);
+    state = blame(state, state.cup.season);
     expect(evidence(state)).toBe(MOST);
   });
 
@@ -89,8 +90,8 @@ describe("questioning a suspect", () => {
     expect(seconds(3, LIES.key.seconds)).toBe(90);
   });
   it("has plenty of questions on every topic, none shared within a suspect and none answered on the wall", () => {
-    // The commentator plays Higher or Lower instead, which has tests of its own.
-    for (const who of SUSPECT_IDS.filter((id) => id !== "commentator")) {
+    // The commentator and the owner play games of their own, which have their own tests.
+    for (const who of ["curator", "groundsman", "captain"] as const) {
       const lists = topicsOf(who).map((id) => questionsFor(id, approved, SEASONS).map((question) => question.id));
       for (const list of lists) expect(list.length).toBeGreaterThan(30);
       expect(new Set(lists.flat()).size).toBe(lists.flat().length);
@@ -188,10 +189,46 @@ describe("the commentator's lie", () => {
     const clues = accusations(state, "news");
     expect(clues).toHaveLength(4);
     expect(clues.filter((one) => one.proves).map((one) => one.id)).toEqual(["script"]);
-    expect(spareCalls(state)).toBe(0);
+    expect(spareCalls(state, "commentator")).toBe(0);
     const caught = accuse(state, "news", "script");
-    expect(spareCalls(caught)).toBe(1);
+    expect(spareCalls(caught, "commentator")).toBe(1);
     expect(evidence(caught) - evidence(state)).toBe(LIES.news.points);
+  });
+});
+
+describe("the owner's lie", () => {
+  it("is proved by the straw and nothing else, and lets one wrong name go", () => {
+    const before = ["bills", "brochure"].reduce((state, id) => findClue(state, id as ClueId), allClues("dressing"));
+    expect(accusations(before, "empty").some((one) => one.proves)).toBe(false);
+    const state = findClue(before, "straw");
+    const clues = accusations(state, "empty");
+    expect(clues).toHaveLength(4);
+    expect(clues.filter((one) => one.proves).map((one) => one.id)).toEqual(["straw"]);
+    const caught = accuse(state, "empty", "straw");
+    expect([spareCalls(state, "owner"), spareCalls(caught, "owner"), spareCalls(caught, "commentator")]).toEqual([0, 1, 0]);
+    expect(evidence(caught) - evidence(state)).toBe(LIES.empty.points);
+  });
+});
+
+describe("the stolen cup", () => {
+  it("has exactly one wrong winner on it, whichever season it is", () => {
+    for (const season of CUP_SEASONS) {
+      const rows = onTheCup(approved, season);
+      expect(rows.map((row) => row.season)).toEqual(CUP_SEASONS);
+      expect(rows.filter((row) => row.team !== row.right).map((row) => row.season)).toEqual([season]);
+      for (const row of rows) expect(approved.find((question) => question.id === `winner-season-${row.season}`)!.answers).toContain(row.right);
+    }
+  });
+  it("costs a little for each season blamed by mistake, but can always be solved, once", () => {
+    let state = newCase(() => 0);
+    expect(state.cup.season).toBe(CUP_SEASONS[0]);
+    for (const season of CUP_SEASONS.slice(1)) state = blame(blame(state, season), season);
+    expect(state.cup.misses).toEqual(CUP_SEASONS.slice(1));
+    expect(cupWorth(state)).toBe(RULES.cupLeast);
+    state = blame(state, CUP_SEASONS[0]!);
+    expect(state.cup.points).toBe(RULES.cupLeast);
+    expect(blame(state, 12)).toBe(state);
+    expect(blame(newCase(() => 0), CUP_SEASONS[0]!).cup.points).toBe(RULES.cupPoints);
   });
 });
 
@@ -220,10 +257,13 @@ describe("a saved game", () => {
     expect(readCase(JSON.stringify(state))).toEqual(state);
     state = questioned(accuse(findClue({ ...state, area: "press" }, "script"), "news", "script"), "commentator", "legends", 8);
     expect(readCase(JSON.stringify(state))).toEqual(state);
+    state = blame(blame(questioned(accuse(findClue({ ...state, area: "suite" }, "straw"), "empty", "straw"), "owner", "safe-india", 6), 19), 12);
+    expect(readCase(JSON.stringify(state))).toEqual(state);
   });
   it("still opens if it was saved before any of the suspects came", () => {
-    const { curator, groundsman, captain, commentator, lies, area, asked, ...old } = findClue(newCase(), "case");
-    const now = { ...old, curator, groundsman, captain, commentator, lies, area, asked };
+    const { curator, groundsman, captain, commentator, owner, cup, lies, area, asked, ...old } = findClue(newCase(), "case");
+    const now = { ...old, curator, groundsman, captain, commentator, owner, cup: { ...cup, season: expect.any(Number) }, lies, area, asked };
+    expect(CUP_SEASONS).toContain(readCase(JSON.stringify(old))!.cup.season);
     expect(readCase(JSON.stringify(old))).toEqual(now);
     expect(readCase(JSON.stringify({ ...old, curator: { topic: "cup", right: 5 } }))).toEqual({ ...now, curator: { topic: "cup", right: 5 } });
   });
@@ -233,6 +273,12 @@ describe("a saved game", () => {
     expect(now.lies.key).toEqual({ misses: ["boots"], points: 3 });
     expect(now.lies.room).toEqual(lies.room);
     expect(now.area).toBe("tunnel");
+  });
+  it("only starts in the owner's suite if the commentator has talked", () => {
+    const inside = { ...newCase(), area: "suite" as const, finished: true };
+    expect(suiteOpens(inside)).toBe(false);
+    expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
+    expect(readCase(JSON.stringify(questioned(inside, "commentator", "ipl", 0)))!.area).toBe("suite");
   });
   it("only starts in the dressing room if the groundsman has talked", () => {
     const inside = { ...newCase(), area: "dressing" as const, finished: true };

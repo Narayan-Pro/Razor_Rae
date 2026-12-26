@@ -3,7 +3,8 @@
 import type { Question } from "../quiz/engine";
 import { NUMBERS, numberLines, type NumbersId } from "./higher";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
-import { AREAS, CLUES, liesOf, SEASONS, winners, type AreaId } from "./plot";
+import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
+import { SAFE_IDS, safeLines, type SafeId } from "./safe";
 
 export type Speaker = "rae" | "skip" | SuspectId;
 export interface Line {
@@ -81,10 +82,26 @@ const PRESS: Record<string, Line> = {
   "commentator-how": rae("He can’t stand losing. If I keep getting them right, he’ll crack."),
   ...suspectLines("commentator"),
   "stairs-wait": rae("The owner’s private door. I’ll find out what the commentator knows before I knock."),
-  "stairs-end": rae("The owner’s suite. Whoever is behind this door has the last piece of the puzzle. That’s where I’m going next."),
 };
 
-export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING, ...PRESS };
+const SUITE: Record<string, Line> = {
+  "suite-in": rae("The owner’s private suite. Nice rug. And that’s a very big safe for a man with nothing to hide."),
+  ...clueLines("suite"),
+  "owner-empty": { who: "owner", text: "The cup? What would I want with it? And that old safe is empty. I haven’t opened it in years." },
+  "empty-ask": rae("Empty for years? Which clue proves that’s a lie?"),
+  "empty-none": rae("I don’t believe him, but I need proof. Something in this room will give him away."),
+  "owner-nothing": { who: "owner", text: "I don’t see your point." },
+  "owner-caught": { who: "owner", text: "Straw. On my rug. I told them to be careful." },
+  "owner-dare": { who: "owner", text: "It won’t help you. That lock only opens for five names, and I choose the list." },
+  "owner-how": rae("Five lamps, five names. Get them all, and I’ll see what’s in there."),
+  "owner-enough": { who: "owner", text: "Enough! I’ll open it myself." },
+  "safe-shut": rae("Five lamps on the door, and no keyhole. I’ll have to get the owner talking."),
+  "cup-look": rae("So this is the stolen cup. It’s light, and the gold is only paint. And one of these winners is wrong. Which one?"),
+  "cup-no": rae("No, that one’s right. It must be another."),
+  "suite-end": rae("So I’ve found the stolen cup, and it’s only a copy. The real one is still out there, and I’ve got until the toss to find it."),
+};
+
+export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -101,9 +118,10 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "story" | "tunnel" | "dressing" | "press" | NumbersId | keyof typeof FAMILIES;
-export const PACK_IDS = ["story", "tunnel", "dressing", "press", ...Object.keys(NUMBERS), ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "story" | "tunnel" | "dressing" | "press" | "suite" | NumbersId | SafeId | keyof typeof FAMILIES;
+export const PACK_IDS = ["story", "tunnel", "dressing", "press", "suite", ...Object.keys(NUMBERS), ...SAFE_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
+const SAFE_PACKS = new Map(SAFE_IDS.flatMap((topic) => Object.keys(safeLines(topic)).map((id) => [id, topic] as const)));
 const NUMBER_PACKS = Object.keys(NUMBERS) as NumbersId[];
 const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?? Infinity) <= SEASONS;
 
@@ -112,6 +130,9 @@ export function packOf(id: string): PackId {
   if (id in TUNNEL) return "tunnel";
   if (id in DRESSING) return "dressing";
   if (id in PRESS) return "press";
+  if (id in SUITE || id.startsWith("cup-fake-")) return "suite";
+  const safe = SAFE_PACKS.get(id);
+  if (safe) return safe;
   const numbers = NUMBER_PACKS.find((topic) => id.startsWith(`ask-${topic}-`) || NUMBERS[topic].some((stat) => id === `list-${stat}` || id.startsWith(`tell-${stat}-`)));
   if (numbers) return numbers;
   if (id in STORY || id.startsWith("board-found-") || onTheWall(id)) return "story";
@@ -121,6 +142,10 @@ export function packOf(id: string): PackId {
 /** What Rae says when the winners' board is right. */
 export const boardFound = (question: Question): Line =>
   rae(`${question.answers.join(" or ")}! And look, there was a note behind the board: “Tunnel, midnight. Bring the key.”`);
+
+/** What Rae says on finding the wrong winner on the cup. */
+export const cupFake = (questions: readonly Question[], season: number): Line =>
+  rae(`${onTheCup(questions, season).find((one) => one.season === season)!.right} won season ${season}. Whoever made this got it wrong. It isn’t the real cup at all.`);
 
 /** Every line, sorted into the files they are downloaded in. */
 export function packs(questions: readonly Question[]): Record<PackId, Record<string, Line>> {
@@ -134,5 +159,7 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
   const topics: TopicId[] = SUSPECT_IDS.flatMap((who) => SUSPECTS[who].topics.map((topic) => topic.id));
   for (const topic of topics) for (const question of questionsFor(topic, questions, SEASONS)) add(question.id, rae(question.text));
   for (const topic of NUMBER_PACKS) for (const [id, text] of Object.entries(numberLines(topic))) add(id, { who: "commentator", text });
+  for (const topic of SAFE_IDS) for (const [id, line] of Object.entries(safeLines(topic))) add(id, line);
+  for (const season of CUP_SEASONS) add(`cup-fake-${season}`, cupFake(questions, season));
   return all;
 }

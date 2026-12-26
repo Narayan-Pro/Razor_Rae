@@ -2,7 +2,7 @@
    python record.py lines.json kokoro.onnx voices.bin <work folder> <part> <parts>   records a share of the lines
    python record.py lines.json pack <work folder> <voice folder in src>             puts them into the game's files"""
 import sys,json,re,os,base64,subprocess,hashlib
-VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb"),"captain":("hm_psi",.99,"en-gb"),"commentator":("bm_daniel",1.04,"en-gb")}
+VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb"),"captain":("hm_psi",.99,"en-gb"),"commentator":("bm_daniel",1.04,"en-gb"),"owner":("bm_lewis",.98,"en-gb")}
 DEEPER={"groundsman":.92}   # played a little slower, for a rougher, older voice
 ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 def two(n): return ONES[n] if n<20 else TENS[n//10]+(" "+ONES[n%10] if n%10 else "")
@@ -14,11 +14,11 @@ def big(n):
     return " ".join(w+(["and "+two(t)] if t and w else [two(t)] if t else []))
 def spoken(t):
     t=re.sub(r"\b\d{1,2},\d{3}\b",lambda m:big(int(m[0].replace(",",""))),t)
-    t=t.replace("“","").replace("”","").replace("’","'").replace(" v "," versus ").replace("T20","T twenty").replace("ODI","O D I").replace("IPL","I P L").replace("360","three sixty").replace("11:52 pm","eleven fifty-two P M")
+    t=t.replace("“","").replace("”","").replace("’","'").replace(" v "," versus ").replace("T20Is","T twenty internationals").replace("T20I","T twenty international").replace("T20","T twenty").replace("ODIs","O D I's").replace("ODI","O D I").replace("IPL","I P L").replace("360","three sixty").replace("11:52 pm","eleven fifty-two P M")
     return re.sub(r"\b(19|20)\d\d\b",year,t)
 def say(l):
-    """The commentator reads out players' initials one letter at a time."""
-    return spoken(re.sub(r"\b(VVS|MS|AB|KL)\b",lambda m:" ".join(m[0]),l["text"]) if l["who"]=="commentator" else l["text"])
+    """Players' initials are read out one letter at a time."""
+    return spoken(re.sub(r"\b(VVS|MS|AB|KL|JP)\b",lambda m:" ".join(m[0]),l["text"]))
 def key(l): return hashlib.sha1((l["who"]+"|"+say(l)+str(VOICES[l["who"]])).encode()).hexdigest()[:16]
 packs=json.load(open(sys.argv[1]))
 if sys.argv[2]=="pack":

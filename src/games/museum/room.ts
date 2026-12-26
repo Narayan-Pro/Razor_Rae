@@ -1,4 +1,4 @@
-// The museum, the tunnel, the dressing room and the press box in 3D: the baked rooms, the lights on Rae, the camera and the walking.
+// The museum, the tunnel, the dressing room, the press box and the owner's suite in 3D: the baked rooms, the lights on Rae, the camera and the walking.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
@@ -9,6 +9,7 @@ import dressingFloorUrl from "./files/dressing-floor.jpg";
 import dressingPropsUrl from "./files/dressing-props.jpg";
 import dressingWallsUrl from "./files/dressing-walls.jpg";
 import dressingUrl from "./files/dressing.glb?url";
+import ownerUrl from "./files/owner.glb?url";
 import groundsmanUrl from "./files/groundsman.glb?url";
 import floorUrl from "./files/floor.jpg";
 import pressFloorUrl from "./files/press-floor.jpg";
@@ -18,6 +19,10 @@ import pressUrl from "./files/press.glb?url";
 import propsUrl from "./files/props.jpg";
 import raeUrl from "./files/rae.glb?url";
 import roomUrl from "./files/room.glb?url";
+import suiteFloorUrl from "./files/suite-floor.jpg";
+import suitePropsUrl from "./files/suite-props.jpg";
+import suiteWallsUrl from "./files/suite-walls.jpg";
+import suiteUrl from "./files/suite.glb?url";
 import tunnelFloorUrl from "./files/tunnel-floor.jpg";
 import tunnelPropsUrl from "./files/tunnel-props.jpg";
 import tunnelWallsUrl from "./files/tunnel-walls.jpg";
@@ -26,7 +31,7 @@ import wallsUrl from "./files/walls.jpg";
 import { type SuspectId } from "./interview";
 import { FLOORS, PLACES, RETURNS, STARTS, WAITING } from "./places";
 import { AREAS, type AreaId, type Face, type PlaceId } from "./plot";
-import { DAS, loadLooks, MEHRA, Person, RAE, SETHI, STRIDE, WALIA, type Looks, type Mood } from "./person";
+import { BHANDARI, DAS, loadLooks, MEHRA, Person, RAE, SETHI, STRIDE, WALIA, type Looks, type Mood } from "./person";
 import { findPath, slide, type Spot } from "./walk";
 
 export interface BoardRow {
@@ -123,7 +128,7 @@ export class Room {
   private rae!: Person;
   private suspects = new Map<SuspectId, Person>();
   private area: AreaId = "museum";
-  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group() };
+  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group(), suite: new THREE.Group() };
   /** The area that is being furnished. */
   private into = this.areas.museum;
   private ready: Partial<Record<AreaId, Promise<void>>> = { museum: Promise.resolve() };
@@ -237,7 +242,7 @@ export class Room {
 
   /** Downloads a place and whoever is in it, once. A failed download is tried again next time. */
   prepare(area: AreaId): Promise<void> {
-    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : area === "dressing" ? this.loadDressing() : this.loadPress()).catch((error) => {
+    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : area === "dressing" ? this.loadDressing() : area === "press" ? this.loadPress() : this.loadSuite()).catch((error) => {
       delete this.ready[area];
       throw error;
     }));
@@ -290,6 +295,23 @@ export class Room {
     });
   }
 
+  private async loadSuite() {
+    const models = new GLTFLoader();
+    const [suite, owner, looks, pictures] = await Promise.all([
+      models.loadAsync(suiteUrl),
+      models.loadAsync(ownerUrl),
+      loadLooks(BHANDARI),
+      this.baked({ floor: suiteFloorUrl, walls: suiteWallsUrl, props: suitePropsUrl }),
+    ]);
+    await this.build("suite", () => {
+      this.furnish(suite, pictures);
+      this.outside(-2.6, -6.8, -17.5, 1.6, Math.PI / 2);
+      this.suiteSigns();
+      this.vault();
+      this.addSuspect("owner", owner, looks, "proud", "stern");
+    });
+  }
+
   private async build(area: AreaId, fill: () => void) {
     if (this.gone) return;
     const group = this.areas[area];
@@ -320,7 +342,7 @@ export class Room {
     // Away from the museum the cold light is not the moon, but the floodlights outside.
     this.moon.color.set(area === "museum" ? 0x7fa6ff : 0xcfe0ff);
     if (tunnel) this.moon.position.set(9, 3.4, 1.6);
-    else if (area === "dressing" || area === "press") this.moon.position.set(0, 4.2, -5);
+    else if (area !== "museum") this.moon.position.set(0, 4.2, -5);
     else this.moon.position.set(-5, 3.1, -0.5);
     this.place();
     this.moveCamera(1);
@@ -590,6 +612,158 @@ export class Room {
       ink.font = "italic 700 15px Karla, sans-serif";
       ["Move the cup", "tonight, or", "everyone hears", "about your", "ankle"].forEach((line, i) => ink.fillText(line, w / 2, 18 + i * 20));
     });
+  }
+
+  /** The bills on the owner's desk, and the page of the brochure that was folded down. */
+  private suiteSigns() {
+    const page = (w: number, h: number, x: number, y: number, z: number, turn: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void) => {
+      const mesh = this.sign(w, h, x, y, z, draw);
+      mesh.rotation.set(-Math.PI / 2, 0, turn);
+    };
+    const bills = [[-2.8, 0.99, 0.5, 0], [-2.48, 1.03, -0.35, 0.0045], [-2.3, 0.91, 0.22, 0.009], [-2.62, 0.87, -0.08, 0.0135]] as const;
+    bills.forEach(([x, y, turn, up], i) =>
+      page(0.2, 0.286, x, 0.7885 + up, -y, turn, (ink, w, h) => {
+        ink.fillStyle = "#f4efe0";
+        ink.fillRect(0, 0, w, h);
+        ink.fillStyle = "#3a4550";
+        ink.font = `800 17px ${FONT}, serif`;
+        ink.fillText(["The bank", "Stadium rent", "Players’ pay", "The bank"][i]!, w / 2, 16);
+        for (let k = 0; k < 6; k++) ink.fillRect(10, 34 + k * 11, w - 20 - (k % 3) * 14, 2);
+        ink.save();
+        ink.translate(w / 2, h * 0.76);
+        ink.rotate(-0.16);
+        ink.strokeStyle = ink.fillStyle = "#b3281c";
+        ink.lineWidth = 3;
+        ink.strokeRect(-46, -17, 92, 34);
+        ink.font = `800 24px ${FONT}, serif`;
+        ink.fillText("Unpaid", 0, 2);
+        ink.restore();
+      }),
+    );
+    // Turned to face the room, like a magazine left open beside the sofa.
+    page(0.5, 0.345, 3.08, 0.4415, 0.57, 0.1, (ink, w, h) => {
+      ink.fillStyle = "#f7f1e0";
+      ink.fillRect(0, 0, w, h);
+      ink.fillStyle = "#d9cdb0";
+      ink.fillRect(w / 2 - 2, 0, 4, h);
+      ink.fillStyle = "#12324d";
+      ink.fillRect(12, 12, w / 2 - 26, h - 24);
+      ink.fillStyle = "#e9bd5c";
+      const x = w / 4 - 1;
+      ink.beginPath();
+      ink.moveTo(x - 30, 42);
+      ink.quadraticCurveTo(x - 27, 96, x - 5, 102);
+      ink.lineTo(x - 5, 120);
+      ink.lineTo(x - 22, 132);
+      ink.lineTo(x + 22, 132);
+      ink.lineTo(x + 5, 120);
+      ink.lineTo(x + 5, 102);
+      ink.quadraticCurveTo(x + 27, 96, x + 30, 42);
+      ink.fill();
+      ink.strokeStyle = "#e9bd5c";
+      ink.lineWidth = 5;
+      for (const side of [-1, 1]) {
+        ink.beginPath();
+        ink.ellipse(x + side * 32, 66, 11, 17, 0, 0, 7);
+        ink.stroke();
+      }
+      ink.fillStyle = "#2a1306";
+      ink.font = `800 21px ${FONT}, serif`;
+      ink.fillText("Gold cricket", w * 0.75, 30);
+      ink.fillText("cup", w * 0.75, 52);
+      ink.fillStyle = "#6b5b45";
+      for (let k = 0; k < 4; k++) ink.fillRect(w / 2 + 16, 72 + k * 11, w / 2 - 32 - (k % 2) * 22, 2);
+      ink.fillStyle = "#b3281c";
+      ink.font = `800 30px ${FONT}, serif`;
+      ink.fillText("Sold", w * 0.75, 142);
+    });
+  }
+
+  private safe?: { door: THREE.Group; wheel: THREE.Group; lamps: THREE.MeshBasicMaterial[] };
+  private lampsLit = 0;
+  private safeOpen = 0;
+  private wantSafeOpen = 0;
+
+  /** The door of the owner's safe, with five lamps, and the stolen cup behind it. */
+  private vault() {
+    const room = this.scene.environment;
+    const metal = (color: number, roughness: number, shine = 1) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.85, envMap: room, envMapIntensity: shine });
+    const [steel, edge, brass] = [metal(0x56626d, 0.42), metal(0x7c8993, 0.3), metal(0xd9a441, 0.28, 1.2)];
+    const [side, x, y, z] = [0.68, 0.62, 1.42, -1.99];
+    const door = new THREE.Group();
+    door.position.set(x - side / 2, y, z);
+    const add = (shape: THREE.BufferGeometry, material: THREE.Material, px: number, py: number, pz: number, to: THREE.Object3D = door) => {
+      const mesh = new THREE.Mesh(shape, material);
+      mesh.position.set(px, py, pz);
+      to.add(mesh);
+      return mesh;
+    };
+    const mid = side / 2;
+    add(new THREE.BoxGeometry(side, side, 0.07), steel, mid, 0, 0.035);
+    for (const [w, h, px, py] of [[side, 0.03, 0, mid - 0.035], [side, 0.03, 0, 0.035 - mid], [0.03, side, mid - 0.035, 0], [0.03, side, 0.035 - mid, 0]] as const) add(new THREE.BoxGeometry(w - (w > h ? 0.04 : 0), h - (h > w ? 0.04 : 0), 0.014), edge, mid + px, py, 0.077);
+    for (const py of [-0.2, 0.2]) add(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 18), edge, 0, py, 0.075);
+    // The wheel in the middle.
+    const wheel = new THREE.Group();
+    wheel.position.set(mid, -0.07, 0.07);
+    door.add(wheel);
+    add(new THREE.CylinderGeometry(0.045, 0.055, 0.07, 28).rotateX(Math.PI / 2), brass, 0, 0, 0.035, wheel);
+    add(new THREE.TorusGeometry(0.125, 0.012, 12, 48), brass, 0, 0, 0.065, wheel);
+    for (let i = 0; i < 5; i++) {
+      const spoke = add(new THREE.CylinderGeometry(0.008, 0.008, 0.12, 10).translate(0, 0.065, 0), brass, 0, 0, 0.062, wheel);
+      spoke.rotation.z = (i * 2 * Math.PI) / 5;
+    }
+    const lamps = Array.from({ length: 5 }, (_, i) => {
+      const px = mid + (i - 2) * 0.105;
+      add(new THREE.CylinderGeometry(0.034, 0.034, 0.018, 28).rotateX(Math.PI / 2), brass, px, 0.2, 0.078);
+      const glass = new THREE.MeshBasicMaterial({ color: 0x3a1512, toneMapped: false });
+      add(new THREE.SphereGeometry(0.025, 20, 12).scale(1, 1, 0.6), glass, px, 0.2, 0.088);
+      return glass;
+    });
+    this.into.add(door);
+    this.safe = { door, wheel, lamps };
+
+    // The cup, which only looks like gold, on a dark base.
+    const cup = new THREE.Group();
+    cup.position.set(x, y - side / 2 + 0.012, z - 0.2);
+    const gold = metal(0xe2ab3c, 0.24, 1.5);
+    gold.side = THREE.DoubleSide;
+    const outline = [[0, 0.12], [0.085, 0.12], [0.088, 0.135], [0.04, 0.155], [0.02, 0.185], [0.03, 0.2], [0.018, 0.215], [0.022, 0.245], [0.06, 0.275], [0.095, 0.335], [0.11, 0.42], [0.122, 0.47], [0.127, 0.475], [0.118, 0.47], [0.104, 0.42], [0, 0.29]];
+    add(new THREE.LatheGeometry(outline.map(([r, h]) => new THREE.Vector2(r, h)), 56), gold, 0, 0, 0, cup);
+    for (const way of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3([[0.112, 0.44], [0.17, 0.455], [0.19, 0.39], [0.15, 0.33], [0.088, 0.315]].map(([r, h]) => new THREE.Vector3(way * r!, h, 0)));
+      add(new THREE.TubeGeometry(curve, 32, 0.009, 10), gold, 0, 0, 0, cup);
+    }
+    add(new THREE.CylinderGeometry(0.115, 0.13, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x24130b, roughness: 0.35 }), 0, 0.06, 0, cup);
+    for (const h of [0.03, 0.06, 0.09]) add(new THREE.CylinderGeometry(0.1245 - h * 0.06, 0.1285 - h * 0.06, 0.018, 48, 1, true, -0.9, 1.8), brass, 0, h, 0, cup);
+    this.into.add(cup);
+    const glow = new THREE.PointLight(0xffdfa6, 0.35, 0.9);
+    glow.position.set(x, y + 0.25, z - 0.06);
+    this.into.add(glow);
+    this.lightLamps();
+    this.turnSafe(Infinity);
+  }
+
+  private lightLamps() {
+    this.safe?.lamps.forEach((glass, i) => glass.color.set(i < this.lampsLit ? 0x8dffa8 : 0x5a1a14));
+  }
+
+  /** Lights a lamp on the safe for every name, and opens or shuts its door. */
+  setSafe(lit: number, open: boolean) {
+    this.lampsLit = lit;
+    this.wantSafeOpen = open ? 1 : 0;
+    this.lightLamps();
+  }
+
+  private turnSafe(dt: number) {
+    if (!this.safe) return;
+    if (this.safeOpen !== this.wantSafeOpen) {
+      const step = this.calm ? 1 : dt * 0.5;
+      this.safeOpen = THREE.MathUtils.clamp(this.wantSafeOpen, this.safeOpen - step, this.safeOpen + step);
+    }
+    // The wheel turns first, then the door comes round.
+    const [turn, swing] = [Math.min(1, this.safeOpen / 0.35), Math.max(0, (this.safeOpen - 0.3) / 0.7)];
+    this.safe.wheel.rotation.z = -turn * 4.2 - this.lampsLit * 0.25;
+    this.safe.door.rotation.y = -1.95 * swing * swing * (3 - 2 * swing);
   }
 
   /** The players' name plates, and the plan for tomorrow on the whiteboard. */
@@ -898,6 +1072,7 @@ export class Room {
       const step = this.calm ? 1 : dt * 1.1;
       this.swing(THREE.MathUtils.clamp(this.wantOpen, this.open - step, this.open + step));
     }
+    this.turnSafe(dt);
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
     const steps = Math.floor(this.ground / (STRIDE / 2));
@@ -963,6 +1138,7 @@ export class Room {
   private underfoot(): Ground {
     const { x, z } = this.at;
     if (this.area === "press") return "rug";
+    if (this.area === "suite") return x > -1.6 && x < 2.5 && z > -1.07 && z < 0.97 ? "rug" : "boards";
     if (this.area === "tunnel") return z > -0.4 && z < 1.1 ? "mat" : "concrete";
     if (this.area === "dressing") return x > -2.15 && x < 2.95 && z > -0.92 && z < 0.32 ? "rug" : "tile";
     return x > -1.1 && x < 2 && z > -1.85 && z < 0.75 ? "rug" : "boards";
@@ -986,7 +1162,7 @@ export class Room {
     this.lamp.target.position.set(this.at.x, 0.7, this.at.z);
     this.lamp.position.set(this.at.x + 1.3, 4.6, this.at.z + 2.1);
     // More moonlight near the window, and more floodlight near the way out.
-    if (this.area === "dressing" || this.area === "press") this.moon.intensity = 1.5;
+    if (this.area !== "museum" && this.area !== "tunnel") this.moon.intensity = 1.5;
     else this.moon.intensity = THREE.MathUtils.clamp(2.6 - (this.area === "tunnel" ? 5.6 - this.at.x : this.at.x + 5) * 0.4, 0.5, 2.6);
     this.moon.target.position.set(this.at.x, 1, this.at.z);
   }

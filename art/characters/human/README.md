@@ -3,7 +3,8 @@
 `src/games/museum/files/rae.glb` and the pictures in `src/games/museum/files/rae/` are made here.
 The curator, Mr Mehra, is `curator.glb` and `files/curator/`. The groundsman, Mr Das, is `groundsman.glb` and `files/groundsman/`.
 The captain, Kabir Sethi, is `captain.glb` and `files/captain/`. The commentator, Vivek Walia, is `commentator.glb` and `files/commentator/`.
-All five are invented people, not likenesses of anyone real.
+The team's owner, Ranjit Bhandari, is `owner.glb` and `files/owner/`.
+All six are invented people, not likenesses of anyone real.
 The others share Rae's eyes, lashes and teeth pictures. Mr Mehra's glasses and the commentator's headset are our own model.
 
 ## Where it all comes from
@@ -26,5 +27,5 @@ The database was created with funding from NSF EIA-0196217.
 1. Install Blender 4.5 as the `bpy` Python package, and MPFB2 as an extension in its `user_default` folder.
 2. In a working folder next to `human/` (holding `mpfb2/` and the unpacked package as `deb/`), put these scripts,
    a `bvh/` folder with the clips, and empty `out/` and `blend/` folders.
-3. `python unpack.py`, then `python export.py paint` for Rae or `python export.py curator paint`, `python export.py groundsman paint` `python export.py captain paint` or `python export.py commentator paint` for the others. This writes `raw.glb` and the pictures in `out/`.
-4. `gltf-transform resample raw.glb a.glb`, then `gltf-transform quantize a.glb rae.glb` (or `curator.glb`, `groundsman.glb`, `captain.glb`, `commentator.glb`).
+3. `python unpack.py`, then `python export.py paint` for Rae or `python export.py curator paint`, `python export.py groundsman paint`, `python export.py captain paint`, `python export.py commentator paint` or `python export.py owner paint` for the others. This writes `raw.glb` and the pictures in `out/`.
+4. `gltf-transform resample raw.glb a.glb`, then `gltf-transform quantize a.glb rae.glb` (or `curator.glb`, `groundsman.glb`, `captain.glb`, `commentator.glb`, `owner.glb`).

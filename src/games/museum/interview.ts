@@ -1,8 +1,8 @@
 // Questioning a suspect: the One-Minute Quiz, played as a conversation. Kept apart from the screen so it can be tested.
 import { buildDeck, startRound, type Question, type Round } from "../quiz/engine";
 
-export type SuspectId = "curator" | "groundsman" | "captain" | "commentator";
-export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars" | "ipl" | "takers" | "legends";
+export type SuspectId = "curator" | "groundsman" | "captain" | "commentator" | "owner";
+export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars" | "ipl" | "takers" | "legends" | "safe-ipl" | "safe-india" | "safe-world";
 
 /** Change these numbers to change the balance. A wrong answer only costs time. */
 export const INTERVIEW = {
@@ -18,7 +18,7 @@ export interface Topic {
   id: TopicId;
   name: string;
   about: string;
-  /** Which quiz questions belong to it. The commentator plays Higher or Lower instead, so his have none. */
+  /** Which quiz questions belong to it. The commentator and the owner play games of their own, so theirs have none. */
   fits?: RegExp;
 }
 
@@ -107,6 +107,23 @@ export const SUSPECTS: Record<SuspectId, Suspect> = {
     ],
     yes: ["Correct. Lucky guess.", "Yes. You’ve done your homework.", "Right you are.", "That’s out of the park!"],
     no: ["Oh, that’s a wicket!", "Straight to the fielder.", "Clean bowled!", "Not this time."],
+  },
+  owner: {
+    name: "Ranjit Bhandari",
+    job: "the team’s owner",
+    topics: [
+      { id: "safe-ipl", name: "The IPL", about: "Top fives for runs and wickets" },
+      { id: "safe-india", name: "India", about: "Tests, ODIs and T20Is" },
+      { id: "safe-world", name: "The world", about: "Tests, ODIs and World Cups" },
+    ],
+    secrets: [
+      { after: 0, says: "I was only looking after it. You can’t prove anything else.", note: "The owner says he was only looking after the cup." },
+      { after: 2, says: "All right. I owe money, more than this team is worth. Nobody was supposed to know.", note: "The owner owes more money than his team is worth." },
+      { after: 5, says: "I sold the real cup three weeks ago, and put a copy in the museum. Nobody noticed.", note: "The owner sold the real cup three weeks ago and put a copy in the museum." },
+      { after: 8, says: "That expert would have known it was a copy in one minute. So the copy had to be stolen before he came.", note: "He had the copy stolen, so the expert would never see it." },
+    ],
+    yes: ["How did you know that?", "Hm. Yes.", "That’s one of them.", "Nobody ever gets that one."],
+    no: ["Ha! Not on my list.", "The safe stays shut.", "Wrong name.", "You’ll never open it."],
   },
 };
 

@@ -6,12 +6,14 @@ import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./au
 import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
 import { HigherLower } from "./HigherLower";
-import { boardFound, CLAIMS, LINES } from "./lines";
+import { Safe } from "./Safe";
+import { boardFound, CLAIMS, cupFake, LINES } from "./lines";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 import {
   accusations,
   accuse,
   AREAS,
+  blame,
   BOARD_NOTE,
   boardRight,
   boardWorth,
@@ -20,6 +22,7 @@ import {
   caughtSeconds,
   choices,
   CLUES,
+  cupWorth,
   doorOpens,
   dressingOpens,
   evidence,
@@ -30,11 +33,14 @@ import {
   lieWorth,
   MOST,
   newCase,
+  onTheCup,
   pressOpens,
   questioned,
   readCase,
   RULES,
+  safeOpens,
   spareCalls,
+  suiteOpens,
   winners,
   type AreaId,
   type Case,
@@ -73,19 +79,26 @@ const NAMES: Record<PlaceId, string> = {
   trunk: CLUES.trunk.place,
   stairs: "Owner’s suite",
   down: "Back to the tunnel",
+  owner: "The owner",
+  safe: "The safe",
+  bills: CLUES.bills.place,
+  brochure: CLUES.brochure.place,
+  straw: CLUES.straw.place,
+  leave: "Back to the press box",
 };
 const isSuspect = (id: PlaceId): id is SuspectId => SUSPECT_IDS.some((who) => who === id);
-const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in", press: "press-in" };
-const TITLES: Record<AreaId, string> = { museum: "the museum", tunnel: "the players’ tunnel", dressing: "the dressing room", press: "the press box" };
+const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in", press: "press-in", suite: "suite-in" };
+const TITLES: Record<AreaId, string> = { museum: "the museum", tunnel: "the players’ tunnel", dressing: "the dressing room", press: "the press box", suite: "the owner’s suite" };
 /** How each suspect waits, and how they look when the questions begin. */
-const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"], commentator: ["proud", "smirk"] };
-const BEGINS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "smirk"], groundsman: ["proud", "stern"], captain: ["proud", "stern"], commentator: ["proud", "smirk"] };
+const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"], commentator: ["proud", "smirk"], owner: ["proud", "stern"] };
+const BEGINS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "smirk"], groundsman: ["proud", "stern"], captain: ["proud", "stern"], commentator: ["proud", "smirk"], owner: ["proud", "stern"] };
 
 /** Where a doorway leads, once it is open. */
 function wayThrough(id: PlaceId, state: Case): AreaId | null {
   if (id === "back") return "museum";
   if (id === "exit" || id === "down") return "tunnel";
-  if (id === "pitch" && pressOpens(state)) return "press";
+  if (id === "leave" || (id === "pitch" && pressOpens(state))) return "press";
+  if (id === "stairs" && suiteOpens(state)) return "suite";
   return id === "dressing" && dressingOpens(state) ? "dressing" : null;
 }
 
@@ -142,7 +155,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               const now = latest.current;
               const way = wayThrough(id, now);
               if (way) {
-                if (id === "dressing" || id === "pitch") effect("door");
+                if (id === "dressing" || id === "pitch" || id === "stairs") effect("door");
                 go.current(way);
               } else if (isClue(id)) {
                 effect(now.clues.includes(id) ? "tap" : "clue");
@@ -160,6 +173,12 @@ export function Museum({ questions }: { questions: Question[] }) {
               } else if (id === "commentator") {
                 made.react("rest", "smirk");
                 made.suspectReact(id, now.commentator ? "think" : "proud", now.commentator ? "worried" : "smirk");
+              } else if (id === "owner") {
+                made.react("rest", "smirk");
+                made.suspectReact(id, now.owner ? "think" : "proud", now.owner ? "worried" : "stern");
+              } else if (id === "safe") {
+                if (!safeOpens(now)) effect("locked");
+                made.react("think", safeOpens(now) ? "smirk" : "oh");
               } else if (id === "pitch" || id === "stairs") made.react("rest", "smirk");
               else if (id === "board") made.react("think", "smirk");
               else if (doorOpens(now)) {
@@ -199,6 +218,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         if (finished) void made.prepare("tunnel").catch(() => {});
         if (dressingOpens(latest.current)) void made.prepare("dressing").catch(() => {});
         if (pressOpens(latest.current)) void made.prepare("press").catch(() => {});
+        if (suiteOpens(latest.current)) void made.prepare("suite").catch(() => {});
         if (!left) setStatus("ready");
       } catch (error) {
         console.error(error);
@@ -222,6 +242,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
   useEffect(() => hush, []);
   useEffect(() => room.current?.setDoor(state.finished), [state.finished, status]);
+  useEffect(() => room.current?.setSafe(safeOpens(state) ? 5 : 0, safeOpens(state)), [safeOpens(state), status]);
   useEffect(() => room.current?.showBoard(rowsFor(board, state)), [board, state.board, state.season]);
 
   // Tell the camera how much of the screen the panel hides, and move the keyboard focus into it.
@@ -318,7 +339,8 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (state.finished) void room.current?.prepare("tunnel").catch(() => {});
     if (dressingOpens(state)) void room.current?.prepare("dressing").catch(() => {});
     if (pressOpens(state)) void room.current?.prepare("press").catch(() => {});
-  }, [state.finished, dressingOpens(state), pressOpens(state)]);
+    if (suiteOpens(state)) void room.current?.prepare("suite").catch(() => {});
+  }, [state.finished, dressingOpens(state), pressOpens(state), suiteOpens(state)]);
 
   // The first tap also lets the browser play sound.
   const begin = () => {
@@ -328,6 +350,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     // Every other place is reached through the tunnel.
     if (state.area !== "museum") heard.current.add("tunnel").add(state.area);
     if (state.captain) heard.current.add("dressing");
+    if (state.commentator) heard.current.add("press");
     void say({ who: "rae", id: OPENING[state.area] });
   };
   useEffect(() => {
@@ -349,7 +372,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     SUSPECT_IDS.forEach((who) => room.current?.suspectReact(who, ...WAITS[who]));
   };
 
-  const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
+  const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "safe" ? state.cup.points !== null : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
 
   return (
     <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !talking.current && !notebook.current?.open && goBack()}>
@@ -477,7 +500,7 @@ export function Museum({ questions }: { questions: Question[] }) {
             />
           )}
           {here === "groundsman" && (
-            <Liar who="groundsman" lie="key" ask="lie" state={state} back={goBack} accuse={(id) => holdUp("groundsman", "key", id)}>
+            <Liar who="groundsman" lie="key" state={state} back={goBack} accuse={(id) => holdUp("groundsman", "key", id)}>
               <Interview
                 who="groundsman"
                 area="tunnel"
@@ -509,10 +532,10 @@ export function Museum({ questions }: { questions: Question[] }) {
             </Captain>
           )}
           {here === "commentator" && (
-            <Liar who="commentator" lie="news" ask="news" state={state} back={goBack} accuse={(id) => holdUp("commentator", "news", id)}>
+            <Liar who="commentator" lie="news" state={state} back={goBack} accuse={(id) => holdUp("commentator", "news", id)}>
               <HigherLower
                 opening={[...(state.lies.news.points === null ? [] : ["commentator-caught"]), "commentator-dare", "commentator-how"]}
-                spare={spareCalls(state)}
+                spare={spareCalls(state, "commentator")}
                 done={state.commentator}
                 back={goBack}
                 react={suspectReacts("commentator")}
@@ -521,9 +544,40 @@ export function Museum({ questions }: { questions: Question[] }) {
               />
             </Liar>
           )}
+          {here === "owner" && (
+            <Liar who="owner" lie="empty" state={state} back={goBack} accuse={(id) => holdUp("owner", "empty", id)}>
+              <Safe
+                opening={[...(state.lies.empty.points === null ? [] : ["owner-caught"]), "owner-dare", "owner-how"]}
+                spare={spareCalls(state, "owner")}
+                done={state.owner}
+                back={goBack}
+                react={suspectReacts("owner")}
+                hold={hold}
+                light={(lamps) => room.current?.setSafe(lamps, false)}
+                finish={(topic, right) => setState((now) => questioned(now, "owner", topic, right))}
+              />
+            </Liar>
+          )}
+          {here === "safe" && !safeOpens(state) && <Shut name="The safe" says="safe-shut" back={goBack} stay="Stay in the suite" />}
+          {here === "safe" && safeOpens(state) && (
+            <Cup
+              questions={questions}
+              state={state}
+              back={goBack}
+              again={startAgain}
+              blame={(season) => {
+                const next = blame(state, season);
+                const right = next.cup.points !== null;
+                setState(next);
+                effect(right ? "admit" : "wrong");
+                room.current?.react(right ? "proud" : "think", right ? "grin" : "oh");
+                if (right) room.current?.suspectReact("owner", "think", "worried");
+              }}
+            />
+          )}
           {here === "dressing" && <Shut name="Dressing room" says="dressing-shut" back={goBack} />}
           {here === "pitch" && <Shut name="Way to the pitch" says={state.groundsman ? "pitch-next" : "pitch-wait"} back={goBack} />}
-          {here === "stairs" && <Stairs state={state} back={goBack} again={startAgain} />}
+          {here === "stairs" && <Shut name="Owner’s suite" says="stairs-wait" back={goBack} stay="Stay in the press box" />}
           {here === "board" && (
             <Board
               question={board[state.season - 1]!}
@@ -593,8 +647,6 @@ const provable = (state: Case, lie: LieId) => accusations(state, lie).some((one)
 interface LiarProps {
   who: SuspectId;
   lie: LieId;
-  /** The names of what Rae says next: one line with proof in the notebook, and one without. */
-  ask: "lie" | "news";
   state: Case;
   back: () => void;
   accuse: (id: Proof) => void;
@@ -602,13 +654,14 @@ interface LiarProps {
 }
 
 /** He starts with a lie. Prove it, or question him without. */
-function Liar({ who, lie, ask, state, back, accuse, children }: LiarProps) {
+function Liar({ who, lie, state, back, accuse, children }: LiarProps) {
   const [letGo, setLetGo] = useState(false);
   const proof = provable(state, lie);
   const settled = state.lies[lie].points !== null || letGo || state[who] !== null;
   const box = useRefocus(String(settled));
   const claim = who === "groundsman" ? "groundsman-lie" : `${who}-${lie}`;
-  const next = `${ask}-${proof ? "ask" : "none"}`;
+  // One line for when the proof is in the notebook, and one for when it is not.
+  const next = `${lie === "key" ? "lie" : lie}-${proof ? "ask" : "none"}`;
   useSay(settled ? [] : [claim, next]);
 
   if (settled) return <div className="stack" ref={box} tabIndex={-1}>{children}</div>;
@@ -843,22 +896,57 @@ function Door({ state, back, enter }: { state: Case; back: () => void; enter: ()
   );
 }
 
-/** The owner's door, where the story stops for now. */
-function Stairs({ state, back, again }: { state: Case; back: () => void; again: () => void }) {
-  if (!state.commentator) return <Shut name="Owner’s suite" says="stairs-wait" back={back} stay="Stay in the press box" />;
-  return (
-    <>
-      <h2 id="panel-name">Owner’s suite</h2>
-      <Speeches ids={["stairs-end"]} />
-      <p className="total">
-        <strong>{evidence(state)}</strong> of {MOST} evidence
-      </p>
-      <p className="noted">This is the end of the story so far.</p>
-      <div className="row">
-        <button className="main-button" onClick={back}>Stay in the press box</button>
-        <button className="quiet-button" onClick={again}>Play it again</button>
+/** The stolen cup, with one wrong winner on it. This is where the story stops for now. */
+function Cup({ questions, state, back, again, blame }: { questions: Question[]; state: Case; back: () => void; again: () => void; blame: (season: number) => void }) {
+  const { season, misses, points } = state.cup;
+  const rows = useMemo(() => onTheCup(questions, season), [questions, season]);
+  const done = points !== null;
+  const fake = `cup-fake-${season}`;
+  const list = useRef<HTMLDivElement>(null);
+  const box = useRefocus(String(done));
+  useSay(done ? [fake, "suite-end"] : ["cup-look"]);
+
+  if (done) {
+    return (
+      <div className="stack" ref={box} tabIndex={-1}>
+        <h2 id="panel-name">The stolen cup</h2>
+        <Speech id={fake} {...cupFake(questions, season)} />
+        <Speech id="suite-end" />
+        <p className="total"><strong>{evidence(state)}</strong> of {MOST} evidence</p>
+        <p className="noted">This is the end of the story so far.</p>
+        <div className="row">
+          <button className="main-button" onClick={back}>Stay in the suite</button>
+          <button className="quiet-button" onClick={again}>Play it again</button>
+        </div>
       </div>
-    </>
+    );
+  }
+  return (
+    <div className="stack" ref={box} tabIndex={-1}>
+      <h2 id="panel-name">The stolen cup</h2>
+      <Speech id="cup-look" />
+      <div className="choices engraved" ref={list} tabIndex={-1} role="group" aria-label="Which winner on the cup is wrong?">
+        {rows.map((row) => (
+          <button
+            key={row.season}
+            className="choice"
+            disabled={misses.includes(row.season)}
+            onClick={() => {
+              blame(row.season);
+              if (row.season === season) return;
+              void say({ who: "rae", id: "cup-no" });
+              list.current?.focus({ preventScroll: true });
+            }}
+          >
+            <span>Season {row.season}</span> {row.team}
+          </button>
+        ))}
+      </div>
+      <p className="verdict" role="status">{misses.length > 0 && "That one’s right. Try another. "}Worth {cupWorth(state)} evidence</p>
+      <div className="row">
+        <button className="quiet-button" onClick={back}>Come back later</button>
+      </div>
+    </div>
   );
 }
 
@@ -888,6 +976,10 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
     ...clues("press"),
     ...caught("commentator"),
     ...admitted("commentator"),
+    ...clues("suite"),
+    ...caught("owner"),
+    ...admitted("owner"),
+    ...(state.cup.points === null ? [] : [{ text: "The stolen cup is a copy. One of its winners is wrong.", points: state.cup.points }]),
   ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>

@@ -2,9 +2,9 @@
 import type { Question } from "../quiz/engine";
 import { answerPoints, INTERVIEW, SUSPECT_IDS, SUSPECTS, told, type SuspectId, type TopicId } from "./interview";
 
-export type AreaId = "museum" | "tunnel" | "dressing" | "press";
-export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin" | "script" | "pad" | "trunk";
-export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit" | "stairs" | "down";
+export type AreaId = "museum" | "tunnel" | "dressing" | "press" | "suite";
+export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin" | "script" | "pad" | "trunk" | "bills" | "brochure" | "straw";
+export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit" | "stairs" | "down" | "safe" | "leave";
 export type Face = "smirk" | "oh" | "grin" | "worried" | "stern";
 
 /** Change these numbers to change the balance. A wrong answer never ends the game or sends the player back. */
@@ -20,6 +20,10 @@ export const RULES = {
   /** Taken off for each wrong clue held up against a lie, which always pays at least the smallest amount. */
   lieWrongCost: 1,
   lieLeast: 1,
+  /** For finding the wrong winner on the cup. */
+  cupPoints: 6,
+  cupWrongCost: 2,
+  cupLeast: 2,
 };
 
 export interface Clue {
@@ -110,6 +114,24 @@ export const CLUES: Record<ClueId, Clue> = {
     says: "There’s straw in here, and a round hollow in the foam. The cup was hidden in this case.",
     face: "oh",
   },
+  bills: {
+    place: "Owner’s desk",
+    note: "The owner’s desk is covered in unpaid bills. He’s in serious debt.",
+    says: "Final warning. Final warning. This one’s from the bank. For a rich man, he owes a lot of money.",
+    face: "oh",
+  },
+  brochure: {
+    place: "Sale brochure",
+    note: "A sale brochure on the owner’s table. A gold cricket cup was sold in private three weeks ago.",
+    says: "A sale brochure, with one page folded down. “A gold cricket cup. Sold in private, three weeks ago.” That can’t be right.",
+    face: "oh",
+  },
+  straw: {
+    place: "Straw on the rug",
+    note: "Fresh straw under the owner’s safe. Something was put in there tonight.",
+    says: "Fresh straw, right under the safe. The same straw as in the camera case. So something went in there tonight.",
+    face: "smirk",
+  },
 };
 
 export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
@@ -117,6 +139,7 @@ export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
   tunnel: { clues: ["keys", "boots", "barrow"], places: ["groundsman", "keys", "boots", "barrow", "dressing", "pitch", "back"] },
   dressing: { clues: ["ice", "locker", "bin"], places: ["captain", "ice", "locker", "bin", "exit"] },
   press: { clues: ["script", "pad", "trunk"], places: ["commentator", "script", "pad", "trunk", "stairs", "down"] },
+  suite: { clues: ["bills", "brochure", "straw"], places: ["owner", "safe", "bills", "brochure", "straw", "leave"] },
 };
 
 export const BOARD_NOTE = "A note behind the winners’ board: “Tunnel, midnight. Bring the key.”";
@@ -140,6 +163,9 @@ export interface Case {
   groundsman: Talk | null;
   captain: Talk | null;
   commentator: Talk | null;
+  owner: Talk | null;
+  /** The stolen cup: the season with the wrong winner on it, the seasons blamed by mistake, and the points once it is found. */
+  cup: { season: number; misses: number[]; points: number | null };
   /** Each lie: the clues that did not prove it, and the points once one did. */
   lies: Record<LieId, { misses: ProofId[]; points: number | null }>;
   /** Quiz questions that have come up, so that they do not come up again. */
@@ -149,7 +175,7 @@ export interface Case {
 }
 
 type ProofId = ClueId | "board" | "borrowed";
-export type LieId = "key" | "room" | "fit" | "alone" | "news";
+export type LieId = "key" | "room" | "fit" | "alone" | "news" | "empty";
 
 export interface Lie {
   who: SuspectId;
@@ -158,7 +184,7 @@ export interface Lie {
   /** Notes that can be offered beside the proof. Any that could also seem to prove it must be left out. */
   others: ProofId[];
   points: number;
-  /** More time to question them, once they have been caught out. The commentator lets a wrong call go instead. */
+  /** More time to question them, once they have been caught out. The commentator and the owner let one mistake go instead. */
   seconds: number;
   spare?: number;
   note: string;
@@ -206,11 +232,22 @@ export const LIES: Record<LieId, Lie> = {
     spare: 1,
     note: "The commentator lied. He knew about the theft before it happened.",
   },
+  empty: {
+    who: "owner",
+    proofs: ["straw"],
+    others: ["ice", "bills", "locker", "keys", "book", "balls"],
+    points: 4,
+    seconds: 0,
+    spare: 1,
+    note: "The owner lied. He opened his safe tonight.",
+  },
 };
 const LIE_IDS = Object.keys(LIES) as LieId[];
 export const liesOf = (who: SuspectId) => LIE_IDS.filter((id) => LIES[id].who === who);
 
 export const SEASONS = 10;
+/** The seasons on the stolen cup carry on from the ones on the museum wall. */
+export const CUP_SEASONS = [11, 12, 13, 14, 15, 16, 17, 18, 19];
 
 export function newCase(random: () => number = Math.random): Case {
   return {
@@ -224,6 +261,8 @@ export function newCase(random: () => number = Math.random): Case {
     groundsman: null,
     captain: null,
     commentator: null,
+    owner: null,
+    cup: { season: CUP_SEASONS[Math.floor(random() * CUP_SEASONS.length)]!, misses: [], points: null },
     lies: noLies(),
     asked: [],
     finished: false,
@@ -258,11 +297,11 @@ export const callSkip = (state: Case): Case => (state.board === null ? { ...stat
 
 export function evidence(state: Case): number {
   const talks = SUSPECT_IDS.reduce((sum, who) => sum + answerPoints(state[who]?.right ?? 0), 0);
-  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
+  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.cup.points ?? 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
 }
 
 /** The most evidence there is to find so far. */
-export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
+export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.cupPoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
 
 export const cluesIn = (state: Case, area: AreaId): number => state.clues.filter((id) => AREAS[area].clues.includes(id)).length;
 
@@ -301,18 +340,41 @@ export const dressingOpens = (state: Case): boolean => state.groundsman !== null
 /** The captain's story leads up to the press box. */
 export const pressOpens = (state: Case): boolean => state.captain !== null;
 
-/** How many wrong calls the commentator has to let go. */
-export const spareCalls = (state: Case): number => liesOf("commentator").reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : (LIES[id].spare ?? 0)), 0);
+/** The commentator is the one who sends Rae to the owner. */
+export const suiteOpens = (state: Case): boolean => state.commentator !== null;
+
+/** The safe opens once the five names are in, or once the owner has had enough. */
+export const safeOpens = (state: Case): boolean => state.owner !== null;
+
+/** How many mistakes somebody has to let go, for being caught in a lie. */
+export const spareCalls = (state: Case, who: SuspectId): number => liesOf(who).reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : (LIES[id].spare ?? 0)), 0);
 
 export const doorOpens = (state: Case): boolean => evidence(state) >= RULES.doorNeeds;
 
+function winnerOf(questions: readonly Question[], season: number): Question {
+  const question = questions.find((q) => q.id === `winner-season-${season}`);
+  if (!question) throw new Error(`No approved question for season ${season}`);
+  return question;
+}
+
 /** The winners' board, first season first, taken from the approved quiz questions. */
-export function winners(questions: readonly Question[]): Question[] {
-  return Array.from({ length: SEASONS }, (_, i) => {
-    const question = questions.find((q) => q.id === `winner-season-${i + 1}`);
-    if (!question) throw new Error(`No approved question for season ${i + 1}`);
-    return question;
-  });
+export const winners = (questions: readonly Question[]): Question[] => Array.from({ length: SEASONS }, (_, i) => winnerOf(questions, i + 1));
+
+/** The winners cut into the stolen cup. The team beside the wrong season is a real winner from another year. */
+export function onTheCup(questions: readonly Question[], wrong: number): { season: number; team: string; right: string }[] {
+  const all = CUP_SEASONS.map((season) => ({ season, right: winnerOf(questions, season).answers[0]! }));
+  const truth = all.find((one) => one.season === wrong)!.right;
+  const others = [...new Set(all.map((one) => one.right))].filter((team) => team !== truth);
+  return all.map((one) => ({ ...one, team: one.season === wrong ? others[(wrong * 5) % others.length]! : one.right }));
+}
+
+export const cupWorth = (state: Case): number => Math.max(RULES.cupLeast, RULES.cupPoints - state.cup.misses.length * RULES.cupWrongCost);
+
+/** Rae says that this season on the cup is wrong. */
+export function blame(state: Case, season: number): Case {
+  const { cup } = state;
+  if (cup.points !== null || cup.misses.includes(season)) return state;
+  return { ...state, cup: season === cup.season ? { ...cup, points: cupWorth(state) } : { ...cup, misses: [...cup.misses, season] } };
 }
 
 /** Skip's hint: the right team and two others, in an order that gives nothing away. */
@@ -321,6 +383,16 @@ export function choices(board: readonly Question[], season: number): string[] {
   const others = [...new Set(board.map((q) => q.answers[0]!))].filter((team) => !board[season - 1]!.answers.includes(team));
   const first = (season * 7) % others.length;
   return [right, others[first]!, others[(first + 1) % others.length]!].sort();
+}
+
+/** Games saved before the owner came have no cup, so they get a new one. */
+function readCup(saved: Partial<Case["cup"]> | undefined): Case["cup"] {
+  const cup = saved && CUP_SEASONS.includes(saved.season!) ? saved : newCase().cup;
+  return {
+    season: cup.season!,
+    misses: Array.isArray(cup.misses) ? cup.misses.filter((season) => CUP_SEASONS.includes(season)) : [],
+    points: typeof cup.points === "number" ? cup.points : null,
+  };
 }
 
 /** Reads a saved game, or gives nothing if it is missing or damaged. */
@@ -338,13 +410,13 @@ export function readCase(saved: string | null): Case | null {
     };
     const words = (list: unknown) => (Array.isArray(list) ? list.map(String) : []);
     const finished = value.finished === true;
-    const [groundsman, captain] = [talk("groundsman"), talk("captain")];
+    const [groundsman, captain, commentator] = [talk("groundsman"), talk("captain"), talk("commentator")];
     const lies = noLies();
     for (const id of LIE_IDS) {
       const was = value.lies?.[id] ?? (id === "key" ? value.lie : undefined);
       lies[id] = { misses: words(was?.misses) as ProofId[], points: typeof was?.points === "number" ? was.points : null };
     }
-    const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman) || (value.area === "press" && captain)) ? value.area : "museum";
+    const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman) || (value.area === "press" && captain) || (value.area === "suite" && commentator)) ? value.area : "museum";
     return {
       area,
       clues: [...new Set(value.clues)].filter((id) => typeof id === "string" && id in CLUES),
@@ -355,7 +427,9 @@ export function readCase(saved: string | null): Case | null {
       curator: talk("curator"),
       groundsman,
       captain,
-      commentator: talk("commentator"),
+      commentator,
+      owner: talk("owner"),
+      cup: readCup(value.cup),
       lies,
       asked: words(value.asked),
       finished,

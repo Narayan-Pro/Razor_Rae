@@ -37,18 +37,20 @@ export interface Round {
   /** Names typed that are not in the top 5. Each one cost a life. */
   misses: string[];
   gaveUp: boolean;
+  /** How many wrong names end the round. The safe in the story lets you try for ever. */
+  lives: number;
   /** The players hinted at so far, newest last. */
   hinted: string[];
 }
 
 export type Verdict = "right" | "already" | "level" | "unclear" | "wrong";
 
-export function startRound(heading: Heading): Round {
-  return { heading, found: [], misses: [], gaveUp: false, hinted: [] };
+export function startRound(heading: Heading, lives = RULES.lives): Round {
+  return { heading, found: [], misses: [], gaveUp: false, lives, hinted: [] };
 }
 
 export function livesLeft(round: Round): number {
-  return RULES.lives - round.misses.length;
+  return round.lives - round.misses.length;
 }
 
 export function isComplete(round: Round): boolean {

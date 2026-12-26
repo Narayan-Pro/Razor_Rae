@@ -750,7 +750,132 @@ a {
   }
 }
 
+/* The names behind the five lamps of the safe. */
+.lamps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lamps li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 7px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #dfe6ea;
+  background: #39424b;
+  transition: background 0.35s, color 0.35s;
+}
+
+.lamps .lamp {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #d9a441;
+  border-radius: 50%;
+  background: #5a1a14;
+}
+
+.lamps .rank {
+  font: 700 1rem/1 Rokkitt, serif;
+}
+
+.lamps .lamp-name {
+  grid-column: 1 / -1;
+  font: 700 1.125rem/1.1 Rokkitt, serif;
+  overflow-wrap: anywhere;
+}
+
+.lamps .lit {
+  color: #fff;
+  background: #1d5a40;
+}
+
+.lamps .lit .lamp {
+  background: #8dffa8;
+  box-shadow: 0 0 10px 2px rgb(141 255 168 / 0.7);
+}
+
+.lamps .told {
+  color: #f3e6c4;
+  background: #6b2a22;
+}
+
+.engraved .choice {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.engraved .choice span {
+  flex: none;
+  color: var(--rust);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 600px) {
+  .lamps {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .lamps li {
+    grid-template-columns: auto 1.75rem 1fr;
+    min-height: 0;
+    padding: 6px 10px;
+  }
+
+  .lamps .lamp-name {
+    grid-column: auto;
+  }
+
+  .panel .engraved {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .engraved .choice {
+    min-height: 40px;
+    padding-block: 5px;
+  }
+}
+
+@media (max-height: 520px) {
+  .lamps {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .lamps li {
+    grid-template-columns: auto 1.75rem 1fr;
+    min-height: 0;
+    padding: 3px 9px;
+  }
+
+  .lamps .lamp-name {
+    grid-column: auto;
+    font-size: 1rem;
+  }
+
+  .panel .engraved {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .engraved .choice {
+    min-height: 34px;
+    padding-block: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .lamps li,
   .score,
   .panel {
     animation: none;

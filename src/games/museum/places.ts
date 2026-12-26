@@ -1,5 +1,5 @@
 // Where everything stands. The museum was modelled in art/characters/room.py the tunnel in tunnel.py,
-// the dressing room in dressing.py and the press box in press.py beside it, so a piece of furniture moved there has to move here too.
+// the dressing room in dressing.py, the press box in press.py and the owner's suite in suite.py beside it, so a piece of furniture moved there has to move here too.
 import type { SuspectId } from "./interview";
 import type { AreaId, PlaceId } from "./plot";
 import type { Floor, Spot } from "./walk";
@@ -23,10 +23,12 @@ export const STARTS: Record<AreaId, Spot & { heading: number }> = {
   tunnel: { x: -4.7, z: 0.45, heading: 0.7 },
   dressing: { x: -4.1, z: 0.35, heading: 0.8 },
   press: { x: -4.1, z: 0.35, heading: 0.8 },
+  suite: { x: -4.1, z: 0.35, heading: 0.8 },
 };
 /** Where Rae stands after coming back to the first place from the second. */
 export const RETURNS: Partial<Record<AreaId, Partial<Record<AreaId, Spot & { heading: number }>>>> = {
   museum: { tunnel: { x: 4.05, z: -0.1, heading: -0.7 } },
+  press: { suite: { x: 4.0, z: -1.05, heading: -0.6 } },
   tunnel: { dressing: { x: -4.65, z: -1.1, heading: 0.5 }, press: { x: 4.75, z: 0.3, heading: -0.9 } },
 };
 
@@ -36,6 +38,7 @@ export const WAITING: Record<SuspectId, Spot & { heading: number; area: AreaId; 
   groundsman: { x: 1.95, z: -1.1, heading: 0.3, area: "tunnel" },
   captain: { x: 1.9, z: -1.22, heading: 0.2, area: "dressing", seated: true },
   commentator: { x: -1.25, z: -0.86, heading: 0.35, area: "press" },
+  owner: { x: -0.32, z: -1.08, heading: 0.35, area: "suite" },
 };
 
 export const PLACES: Record<PlaceId, Place> = {
@@ -67,6 +70,13 @@ export const PLACES: Record<PlaceId, Place> = {
   trunk: { marker: [1.15, 0.85, 1.35], stand: { x: 0.33, z: 1.2 }, look: [1.15, 0.25, 1.35], camera: [1.3, 2.35, 4.2], aim: [0.9, 0.65, 1.1] },
   stairs: { marker: [4.07, 1.75, -1.9], stand: { x: 4.0, z: -1.2 }, look: [4.07, 1.5, -2], camera: [2.7, 1.85, 1.6], aim: [3.75, 1.4, -1.8] },
   down: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
+  // The owner's suite
+  owner: { marker: [-0.32, 2.06, -1.08], stand: { x: 1.2, z: -0.72 }, look: [-0.32, 1.68, -1.08], camera: [0.4, 1.75, 2.75], aim: [0.45, 1.36, -1.1] },
+  safe: { marker: [0.62, 1.42, -1.9], stand: { x: 1.42, z: -1.2 }, look: [0.62, 1.35, -2], camera: [0.45, 1.7, 0.95], aim: [0.8, 1.36, -1.9] },
+  bills: { marker: [-2.6, 1.15, -0.95], stand: { x: -1.46, z: -0.75 }, look: [-2.5, 0.8, -0.95], camera: [-2.35, 2.05, 1.55], aim: [-2.1, 0.98, -0.9] },
+  brochure: { marker: [3.08, 0.8, 0.57], stand: { x: 2.32, z: 0.42 }, look: [3.08, 0.42, 0.57], camera: [2.45, 2.2, 3.5], aim: [2.7, 0.75, 0.4] },
+  straw: { marker: [1.12, 0.42, -1.12], stand: { x: 1.62, z: -0.62 }, look: [1.12, 0, -1.12], camera: [0.95, 2.0, 1.95], aim: [1.25, 0.6, -1.0] },
+  leave: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
 };
 
 export const FLOORS: Record<AreaId, Floor> = {
@@ -137,6 +147,23 @@ export const FLOORS: Record<AreaId, Floor> = {
       [4.62, 1.62, 0.3, 0.44], // the cupboard
       [-4.55, -1.5, 0.26, 0.26], // the plant
       [-4.45, 1.75, 0.26, 0.26], // the coat stand
+    ],
+  },
+  suite: {
+    minX: -4.85,
+    maxX: 4.85,
+    minZ: -1.95,
+    maxZ: 2.35,
+    blocks: [
+      [-2.72, -1.2, 0.92, 0.68], // the desk and its chair
+      [-0.62, -1.62, 0.24, 0.24], // the globe
+      [-0.32, -1.08, 0.24, 0.2], // the owner
+      [1.52, -1.85, 0.46, 0.12], // the painting that hid the safe
+      [3.42, -1.76, 0.92, 0.22], // the bookcase
+      [4.55, -0.95, 0.24, 0.24], // the tall lamp
+      [4.42, 0.42, 0.5, 1.0], // the sofa
+      [3.1, 0.52, 0.38, 0.54], // the low table
+      [-4.5, 1.72, 0.26, 0.4], // the drinks
     ],
   },
 };

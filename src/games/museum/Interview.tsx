@@ -29,7 +29,7 @@ interface Props {
 }
 
 /** Everything a suspect admitted, once their questions are over. */
-export function Told({ who, right, of, back }: { who: SuspectId; right: number; of: "answer" | "call"; back: () => void }) {
+export function Told({ who, right, of, back }: { who: SuspectId; right: number; of: "answer" | "call" | null; back: () => void }) {
   const { name, job } = SUSPECTS[who];
   const secrets = told(who, right);
   const after = useRef<HTMLButtonElement>(null);
@@ -44,7 +44,7 @@ export function Told({ who, right, of, back }: { who: SuspectId; right: number; 
         <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} />
       </div>
       <p className="noted">
-        {right} right {right === 1 ? of : `${of}s`}, worth {answerPoints(right)} evidence.
+        {of ? `${right} right ${right === 1 ? of : `${of}s`}, worth ${answerPoints(right)} evidence.` : `Worth ${answerPoints(right)} evidence.`}
         {untilNext(who, right) !== null && " He’s still hiding something."}
       </p>
       <div className="row">

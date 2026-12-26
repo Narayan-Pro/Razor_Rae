@@ -3,6 +3,7 @@ import captainFace from "./files/captain.jpg";
 import commentatorFace from "./files/commentator.jpg";
 import curatorFace from "./files/curator.jpg";
 import groundsmanFace from "./files/groundsman.jpg";
+import ownerFace from "./files/owner.jpg";
 import raeFace from "./files/rae.jpg";
 import skipFace from "./files/skip.jpg";
 import { hush, say, useSpoken, type Cue } from "./audio";
@@ -14,6 +15,7 @@ const PEOPLE: Record<Speaker, { name: string; face: string }> = {
   groundsman: { name: "Mr Das", face: groundsmanFace },
   captain: { name: "Kabir Sethi", face: captainFace },
   commentator: { name: "Vivek Walia", face: commentatorFace },
+  owner: { name: "Ranjit Bhandari", face: ownerFace },
   skip: { name: "Skip", face: skipFace },
 };
 

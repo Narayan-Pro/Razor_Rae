@@ -36,7 +36,7 @@ let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
-const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03 };
+const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03, suite: 0 };
 
 /** Call this from a button press. */
 export function startAudio() {
@@ -108,7 +108,7 @@ function playNight(context: AudioContext) {
       if (Math.random() < 0.12) for (let i = 0; i < 5; i++) noise(2100 + Math.random() * 1600, context.currentTime + i * 0.05 + Math.random() * 0.04, 0.03, 0.035, 2);
       return;
     }
-    if (area !== "museum") {
+    if (area === "tunnel" || area === "dressing") {
       // Water drips somewhere, with an echo. In the dressing room it is one of the showers.
       if (Math.random() < (area === "tunnel" ? 0.3 : 0.16)) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
       return;
@@ -118,7 +118,7 @@ function playNight(context: AudioContext) {
   }, 1000);
 }
 
-/** Changes the background for the place Rae is in: a clock in the museum, a radio in the press box, and drips and a hum below. */
+/** Changes the background for the place Rae is in: a clock in the museum and in the owner's suite, a radio in the press box, and drips and a hum below. */
 export function setArea(to: AreaId) {
   area = to;
   if (sound) hum.gain.setTargetAtTime(HUM[to], sound.context.currentTime, 0.4);
@@ -202,7 +202,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -246,6 +246,18 @@ export function effect(name: Effect) {
       noise(900 + i * 350, at + late, 0.05, 0.8, 5);
       note(520 - i * 60, at + late, 0.06, 0.16, "square", 300);
     });
+  } else if (name === "lamp") {
+    // A bolt slides back inside the safe, and its lamp comes on.
+    noise(700, at, 0.06, 0.6, 2);
+    note(92, at, 0.16, 0.45, "triangle", 60);
+    note(66, at + 0.09, 0.2, 0.35, "sine", 44);
+    chime([987.8, 1318.5], 0.07, 0.1);
+  } else if (name === "safe") {
+    // The wheel spins, the last bolt drops, and the heavy door swings out.
+    for (let i = 0; i < 9; i++) noise(2600 - i * 90, at + i * 0.055, 0.02, 0.22, 5);
+    noise(520, at + 0.6, 0.09, 0.8, 1.5);
+    note(78, at + 0.6, 0.35, 0.5, "triangle", 42);
+    for (let i = 0; i < 14; i++) note(112 + Math.sin(i * 0.9) * 22 + i * 4, at + 0.85 + i * 0.07, 0.07, 0.045, "sawtooth", 100 + i * 4);
   } else if (name === "skip") noise(1200, at, 0.22, 0.25, 0.8, 0.09);
   else if (name === "admit") chime([293.7, 440, 587.3, 698.5], 0.11, 0.12);
   else if (name === "locked") {

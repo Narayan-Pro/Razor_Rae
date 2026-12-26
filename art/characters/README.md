@@ -18,8 +18,9 @@ For the museum page, the files go in `src/games/museum/files/`:
 The players' tunnel is made the same way, with `tunnel.py` in place of `room.py`, then `python pack_room.py tunnel`.
 The dressing room is `dressing.py`, which borrows its tools from `tunnel.py`, then `python pack_room.py dressing`.
 The press box is `press.py`, which borrows from `tunnel.py` too, then `python pack_room.py press`.
+The owner's suite is `suite.py`, which borrows from `tunnel.py` and `press.py`, then `python pack_room.py suite`. The door of the safe and the stolen cup are made in the game, in `room.ts`.
 
-If furniture moves in `room.py`, `tunnel.py`, `dressing.py` or `press.py`, move it in `src/games/museum/places.ts` too.
+If furniture moves in `room.py`, `tunnel.py`, `dressing.py`, `press.py` or `suite.py`, move it in `src/games/museum/places.ts` too.
 
 Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
 
