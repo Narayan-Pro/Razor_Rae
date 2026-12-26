@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
-import { CLAIMS, LINES, packs, type PackId } from "./lines";
+import { FILM_SCENES, CLAIMS, LINES, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
 import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, pressOpens, questioned, readCase, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
 import { findPath, isFree, slide } from "./walk";
@@ -239,6 +239,12 @@ describe("the voices", () => {
       const ids = [...secrets.map((secret) => `secret-${secret.after}`), ...yes.map((_, i) => `yes-${i}`), ...no.map((_, i) => `no-${i}`), "nothing", "caught"];
       for (const id of ids) if (who !== "curator" || !["nothing", "caught"].includes(id)) expect(LINES[`${who}-${id}`]?.who, `${who}-${id}`).toBe(who);
     }
+  });
+  it("open the story with a wide and a tall picture for every line, each with its depth", () => {
+    const pictures = Object.keys(import.meta.glob("./files/film/*.jpg")).map((path) => path.slice(13, -4));
+    const wanted = FILM_SCENES.flatMap((scene) => ["wide", "tall"].flatMap((shape) => [`${scene}-${shape}`, `${scene}-${shape}-depth`]));
+    expect(pictures.sort()).toEqual(wanted.sort());
+    for (const scene of FILM_SCENES) expect(LINES[`film-${scene}`]?.who).toBe("rae");
   });
   const files = import.meta.glob<Record<string, { text: string; sound: string }>>("./voice/*.json", { eager: true, import: "default" });
   const recorded = Object.fromEntries(Object.entries(files).map(([path, pack]) => [path.slice(8, -5), pack])) as Record<PackId, Record<string, { text: string; sound: string }>>;

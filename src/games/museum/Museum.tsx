@@ -5,6 +5,7 @@ import { setSound, soundIsOn } from "../../shared/sound";
 import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./audio";
 import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
+import { Film, loadFilm } from "./Film";
 import { HigherLower } from "./HigherLower";
 import { Safe } from "./Safe";
 import { boardFound, CLAIMS, cupFake, LINES } from "./lines";
@@ -129,6 +130,11 @@ export function Museum({ questions }: { questions: Question[] }) {
   /** The screen is dark while Rae walks from one place to the other. */
   const [walking, setWalking] = useState<"" | "dark" | "failed">("");
   const [started, setStarted] = useState(false);
+  /** The opening pictures are on the screen. */
+  const [film, setFilm] = useState(false);
+  /** What Rae says first in the museum: a player who saw the opening already knows about the cup. */
+  const [first, setFirst] = useState("intro");
+  const opening = (area: AreaId) => (area === "museum" ? first : OPENING[area]);
   const [loud, setLoud] = useState(soundIsOn);
   const start = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -208,6 +214,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         // Rae waits for the opening screen to close.
         made.hold(true);
         void fetchVoices("story").catch(() => {});
+        if (evidence(latest.current) === 0) loadFilm();
         await made.load(rowsFor(board, latest.current));
         const { area, finished } = latest.current;
         if (area !== "museum") {
@@ -343,19 +350,29 @@ export function Museum({ questions }: { questions: Question[] }) {
   }, [state.finished, dressingOpens(state), pressOpens(state), suiteOpens(state)]);
 
   // The first tap also lets the browser play sound.
-  const begin = () => {
+  const watch = () => {
     startAudio();
+    hush();
+    room.current?.hold(true);
+    room.current?.rest(true);
+    setFilm(true);
+  };
+  const begin = (line = "intro") => {
+    startAudio();
+    setFilm(false);
+    setFirst(line);
+    room.current?.rest(false);
     room.current?.hold(false);
     setStarted(true);
     // Every other place is reached through the tunnel.
     if (state.area !== "museum") heard.current.add("tunnel").add(state.area);
     if (state.captain) heard.current.add("dressing");
     if (state.commentator) heard.current.add("press");
-    void say({ who: "rae", id: OPENING[state.area] });
+    void say({ who: "rae", id: state.area === "museum" ? line : OPENING[state.area] });
   };
   useEffect(() => {
-    if (status === "ready") start.current?.focus();
-  }, [status]);
+    if (status === "ready" && !film) start.current?.focus();
+  }, [status, film]);
 
   const startAgain = () => {
     notebook.current?.close();
@@ -368,7 +385,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     }
     heard.current = new Set(["museum"]);
     setTip("museum");
-    void say({ who: "rae", id: OPENING.museum });
+    watch();
     SUSPECT_IDS.forEach((who) => room.current?.suspectReact(who, ...WAITS[who]));
   };
 
@@ -381,7 +398,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       <header className="hud">
         <a className="chip" href="../">Home</a>
-        {started && (
+        {(started || film) && (
           <div className="chips">
             <button
               className="chip round"
@@ -396,7 +413,7 @@ export function Museum({ questions }: { questions: Question[] }) {
                 {loud ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
               </svg>
             </button>
-        <button
+        {!film && <button
           className="chip notebook-button"
           onClick={() => {
             effect("page");
@@ -407,12 +424,12 @@ export function Museum({ questions }: { questions: Question[] }) {
           <span className="score" key={evidence(state)}>
             {evidence(state)}<span className="unseen"> points of</span> evidence
           </span>
-        </button>
+        </button>}
           </div>
         )}
       </header>
 
-      {started && (
+      {started && !film && (
         <nav aria-label="Things to look at" className={here ? "markers away" : "markers"} inert={here !== null}>
           {AREAS[state.area].places.map((id) => (
             <button
@@ -438,21 +455,24 @@ export function Museum({ questions }: { questions: Question[] }) {
         </nav>
       )}
 
-      {started && !here && tip === state.area && !walking && (
+      {started && !film && !here && tip === state.area && !walking && (
         <div className="tip">
-          <p className="intro"><Words id={OPENING[tip]} text={LINES[OPENING[tip]]!.text} /></p>
+          <p className="intro"><Words id={opening(tip)} text={LINES[opening(tip)]!.text} /></p>
           <p>Tap the floor to walk, or tap a marker to look closer or talk.
           <span className="keys"> The arrow keys work too.</span></p>
         </div>
       )}
 
-      {!started && (
+      {film && <Film done={begin} />}
+
+      {!started && !film && (
         <div className={status === "ready" ? "cover open" : "cover"} role="status">
           <p className="cover-title">The Stolen Trophy</p>
           {status === "ready" ? (
             <>
               <p className="hook">One night. One missing cup. Everybody is hiding something.</p>
-              <button ref={start} className="begin" onClick={begin}>{evidence(state) > 0 ? "Carry on" : "Start the case"}</button>
+              <button ref={start} className="begin" onClick={evidence(state) > 0 ? () => begin() : watch}>{evidence(state) > 0 ? "Carry on" : "Start the case"}</button>
+              {evidence(state) > 0 && <button className="again" onClick={watch}>Watch the opening</button>}
               <p className="hint">Best with the sound on</p>
             </>
           ) : status === "loading" ? (

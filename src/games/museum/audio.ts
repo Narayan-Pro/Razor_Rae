@@ -202,7 +202,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -258,6 +258,26 @@ export function effect(name: Effect) {
     noise(520, at + 0.6, 0.09, 0.8, 1.5);
     note(78, at + 0.6, 0.35, 0.5, "triangle", 42);
     for (let i = 0; i < 14; i++) note(112 + Math.sin(i * 0.9) * 22 + i * 4, at + 0.85 + i * 0.07, 0.07, 0.045, "sawtooth", 100 + i * 4);
+  } else if (name === "floodlights") {
+    // The big lamps clunk on, one bank after another, and the empty stands answer.
+    [0, 0.42, 0.8].forEach((late, i) => {
+      for (const [echo, share] of [[0, 1], [0.16, 0.3], [0.33, 0.12]] as const) {
+        noise(420 - i * 40, at + late + echo, 0.09, 0.5 * share, 1.2);
+        note(74 - i * 6, at + late + echo, 0.3, 0.4 * share, "triangle", 44);
+      }
+    });
+  } else if (name === "shimmer") chime([1174.7, 1480, 1760, 2349.3], 0.12, 0.06);
+  else if (name === "footsteps") {
+    // Slow steps across the wooden floor, coming closer.
+    for (let i = 0; i < 6; i++) {
+      const loud = 0.4 + i * 0.12;
+      note(i % 2 ? 128 : 112, at + 1.7 + i * 0.62, 0.08, 0.3 * loud, "sine", 56);
+      noise(i % 2 ? 950 : 800, at + 1.7 + i * 0.62, 0.04, 0.26 * loud, 1.1);
+    }
+  } else if (name === "sting") {
+    note(55, at, 1.5, 0.5, "triangle", 36);
+    note(82.4, at, 1.3, 0.22, "sine", 77.8);
+    noise(260, at, 0.7, 0.35, 0.7, 0.02);
   } else if (name === "skip") noise(1200, at, 0.22, 0.25, 0.8, 0.09);
   else if (name === "admit") chime([293.7, 440, 587.3, 698.5], 0.11, 0.12);
   else if (name === "locked") {

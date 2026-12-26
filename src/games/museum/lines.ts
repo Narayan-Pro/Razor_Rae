@@ -24,6 +24,19 @@ function suspectLines(who: SuspectId): Record<string, Line> {
   ]);
 }
 
+/** The pictures that open the story, in order, and what Rae says over each one. */
+export const FILM_SCENES = ["ground", "cup", "rae", "visitor", "empty", "five"] as const;
+export type FilmScene = (typeof FILM_SCENES)[number];
+const FILM: Record<string, Line> = {
+  "film-ground": rae("Tomorrow night, every seat in this stadium will be full. It’s the final, and the whole country will be watching."),
+  "film-cup": rae("This is what they’re playing for. The gold cup, with every winner’s name on it."),
+  "film-rae": rae("I’m Rae. My teammates call me Razor, because I don’t miss much."),
+  "film-visitor": rae("But tonight, just before midnight, somebody walked into the museum in the dark."),
+  "film-empty": rae("And by the time I got there, the cup was gone."),
+  "film-five": rae("Five people were still in the stadium. At least one of them knows where it is."),
+  "film-end": rae("I’ve got until the toss to find it. I’ll start with that empty case."),
+};
+
 const STORY: Record<string, Line> = {
   intro: rae("It’s the night before the final, and the cup has vanished. I’ve got until the toss to find it. Somebody in this stadium knows something."),
   ...clueLines("museum"),
@@ -102,7 +115,7 @@ const SUITE: Record<string, Line> = {
   "suite-end": rae("So I’ve found the stolen cup, and it’s only a copy. The real one is still out there, and I’ve got until the toss to find it."),
 };
 
-export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE };
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -119,8 +132,8 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "story" | "tunnel" | "dressing" | "press" | "suite" | NumbersId | SafeId | keyof typeof FAMILIES;
-export const PACK_IDS = ["story", "tunnel", "dressing", "press", "suite", ...Object.keys(NUMBERS), ...SAFE_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | NumbersId | SafeId | keyof typeof FAMILIES;
+export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", ...Object.keys(NUMBERS), ...SAFE_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
 const SAFE_PACKS = new Map(SAFE_IDS.flatMap((topic) => Object.keys(safeLines(topic)).map((id) => [id, topic] as const)));
 const NUMBER_PACKS = Object.keys(NUMBERS) as NumbersId[];
@@ -128,6 +141,7 @@ const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?
 
 /** Which download holds the recording of a line or a question. */
 export function packOf(id: string): PackId {
+  if (id in FILM) return "film";
   if (id in TUNNEL) return "tunnel";
   if (id in DRESSING) return "dressing";
   if (id in PRESS) return "press";

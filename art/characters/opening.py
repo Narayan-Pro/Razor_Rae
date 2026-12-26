@@ -1,0 +1,193 @@
+# Draws the pictures for the opening: the empty stadium, the cup, Rae, the visitor, the empty case and the five suspects.
+# python opening.py ground|rae|cup|visitor|empty|five wide|tall height samples   ->   op_<name>_<shape>.png and its depth, opd_...png
+import sys,os,traceback
+A_=sys.argv[:]; name,shape,HH,NN=A_[1],A_[2],int(A_[3]),int(A_[4]); TALL=shape=="tall"
+FILES=os.environ.get("FILES","../../src/games/museum/files/"); import json
+if name in("ground","rae"):
+    from scene import *
+    s=reset()
+    src=open("render_places.py").read(); a=src.index("def tex("); exec(src[a:src.index('if mode=="bowl"')].replace("A(img)","D.images.load(os.path.abspath(img))"))
+else:
+    sys.argv=["x","look"]; src=open("room.py").read(); src=src[:src.index('if job=="look"')]; exec(src)
+import random
+PARTS={"skin":(.5,.5),"outfit":(.92,1),"shoes":(.5,0),"eyes":(.12,0),"teeth":(.35,0),"brows":(.8,0),"lashes":(.8,0),"hair":(.75,0)}
+def lights(k,keep=lambda o:False):
+    for o in D.objects:
+        if o.type=="LIGHT" and not keep(o): o.data.energy*=k
+def spot(loc,tgt,p,ang,col,soft=.05,blend=.6):
+    q=D.lights.new("sp","SPOT");q.energy=p;q.spot_size=math.radians(ang);q.spot_blend=blend;q.color=lin(col)[:3];q.shadow_soft_size=soft;o=D.objects.new("sp",q);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat("-Z","Y").to_euler();return o
+def person(who,clip,t,loc,turn,face=None,shadow=False):
+    """One of the game's people, in one of their own poses. turn is in degrees, 0 looks at the camera."""
+    before=set(D.objects); bpy.ops.import_scene.gltf(filepath=FILES+who+".glb"); new=[o for o in D.objects if o not in before]
+    rig=next(o for o in new if o.type=="ARMATURE"); act=next(a for a in D.actions if a.name.split("_")[0].split(".")[0]==clip and a.name not in USED)
+    for a in D.actions: USED.add(a.name)
+    rig.animation_data_create(); [rig.animation_data.nla_tracks.remove(x) for x in list(rig.animation_data.nla_tracks)]; rig.animation_data.action=act; rig.animation_data.action_slot=act.slots[0]
+    FRAMES.append((rig,act,t))
+    top=[o for o in new if o.parent is None or o.parent not in new]; e=D.objects.new(who,None); bpy.context.collection.objects.link(e)
+    for o in top: o.parent=e
+    e.location=loc; e.rotation_euler[2]=math.radians(turn)
+    for o in new:
+        if o.type!="MESH": continue
+        part=o.name.split(".")[0]; o.data.materials.clear()
+        if part not in PARTS and part not in("glasses","headset"): bpy.data.objects.remove(o); continue
+        if part in("glasses","headset"): o.data.materials.append(mat(part,"4a3a28" if part=="glasses" else "1b1d20",.4,metal=.7 if part=="glasses" else 0)); continue
+        pic=next((p for d in(who,"rae") for x in("webp","jpg") for p in[f"{FILES}{d}/{'whites' if part=='outfit' and d=='rae' else part}.{x}"] if os.path.exists(p)),None); rough,bump=PARTS[part]
+        m=D.materials.new(who+part); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=rough; i=n.new("ShaderNodeTexImage"); i.image=D.images.load(os.path.abspath(pic)); i.image.alpha_mode="CHANNEL_PACKED"; c=i.outputs[0]
+        if who=="rae" and part=="hair": x=n.new("ShaderNodeMix"); x.data_type="RGBA"; x.blend_type="MULTIPLY"; x.inputs[0].default_value=1; x.inputs[7].default_value=lin("9c8c80"); l.new(c,x.inputs[6]); c=x.outputs[2]
+        l.new(c,b.inputs["Base Color"])
+        if part in("hair","brows","lashes","eyes"): l.new(i.outputs[1],b.inputs["Alpha"])
+        nm=pic.rsplit(".",1)[0]+"_n.jpg"
+        if bump and os.path.exists(nm): j=n.new("ShaderNodeTexImage"); j.image=D.images.load(os.path.abspath(nm)); j.image.colorspace_settings.name="Non-Color"; k=n.new("ShaderNodeNormalMap"); k.inputs[0].default_value=bump*.8; l.new(j.outputs[0],k.inputs[1]); l.new(k.outputs[0],b.inputs["Normal"])
+        o.data.materials.append(m)
+        if o.data.shape_keys: 
+            if o.data.shape_keys.animation_data: o.data.shape_keys.animation_data_clear()
+            for k,v in(face or {}).items():
+                if k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value=v
+    return e
+USED=set(); FRAMES=[]
+def board():
+    ink=mat("boardink","f3d48a",.6)
+    def words(t,x,z,size,al="CENTER"): bpy.ops.object.text_add(location=(x,Y1-.045,z),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body=t; o.data.size=size; o.data.align_x=al; o.data.materials.append(ink)
+    bpy.ops.object.text_add(location=(cx,cy-.3245,.672),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="The Cup"; o.data.size=.066; o.data.align_x="CENTER"; o.data.materials.append(mat("engraved","2a1406",.6))
+    words("IPL winners",2.35,2.68,.18)
+    for i in range(9): words(str(i+1),1.80,2.50-i*.135,.09,"RIGHT"); cube((2.36,Y1-.042,2.53-i*.135),(.46,.002,.012),mat("boardline","8a6430",.7),0)
+def freeze():
+    # everyone holds their own moment, so shift each recording to the same frame
+    for rig,act,t in FRAMES:
+        f=act.frame_range[0]+(act.frame_range[1]-act.frame_range[0])*t; tr=rig.animation_data.nla_tracks.new(); st=tr.strips.new("p",100,act); st.action_slot=act.slots[0]; st.action_frame_start=f; st.action_frame_end=f+.5; st.frame_start=100; st.frame_end=101; rig.animation_data.action=None
+    s.frame_set(100)
+def lathe(outline,m,loc):
+    import bmesh; n=64; V=[]; F=[]
+    for r,h in outline: V+=[(loc[0]+r*math.cos(a),loc[1]+r*math.sin(a),loc[2]+h) for a in np.linspace(0,2*math.pi,n,endpoint=False)]
+    for i in range(len(outline)-1): F+=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for j in range(n)]
+    me=D.meshes.new("cup"); me.from_pydata(V,[],F); me.shade_smooth(); me.materials.append(m); o=D.objects.new("cup",me); bpy.context.collection.objects.link(o); return o
+def cup(x,y,z):
+    g=mat("cupgold","ffcf62",.24,metal=1); lathe([(0,.12),(.085,.12),(.088,.135),(.04,.155),(.02,.185),(.03,.2),(.018,.215),(.022,.245),(.06,.275),(.095,.335),(.11,.42),(.122,.47),(.127,.475),(.118,.47),(.104,.42),(0,.29)],g,(x,y,z))
+    for w in(-1,1):
+        c=D.curves.new("h","CURVE"); c.dimensions="3D"; c.bevel_depth=.009; c.bevel_resolution=5; sp=c.splines.new("NURBS"); P=[(.108,.44),(.17,.462),(.198,.39),(.15,.325),(.084,.312)]; sp.points.add(4); sp.use_endpoint_u=True; sp.order_u=3
+        for p,(r,h) in zip(sp.points,P): p.co=(x+w*r,y,z+h,1)
+        o=D.objects.new("h",c); bpy.context.collection.objects.link(o); c.materials.append(g)
+    cyl((x,y,z+.06),.13,.12,mat("cupbase","24130b",.3),r2=.115)
+    for h in(.03,.06,.09): cyl((x,y,z+h),.1285-h*.11,.018,g,r2=.1275-h*.11)
+def case(door=None):
+    gl=D.materials.new("glass"); gl.use_nodes=True; n=gl.node_tree.nodes; l=gl.node_tree.links; t=n.new("ShaderNodeBsdfTransparent"); gs=n.new("ShaderNodeBsdfGlossy"); gs.inputs["Roughness"].default_value=.02; f=n.new("ShaderNodeFresnel"); f.inputs[0].default_value=1.35; x=n.new("ShaderNodeMixShader"); mu=n.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=.22; l.new(f.outputs[0],mu.inputs[0]); l.new(mu.outputs[0],x.inputs[0]); l.new(t.outputs[0],x.inputs[1]); l.new(gs.outputs[0],x.inputs[2]); l.new(x.outputs[0],n["Material Output"].inputs[0])
+    hf,z0,z1=.32,1.01,1.80; m=(z0+z1)/2; h=(z1-z0)/2
+    P=[((cx,cy+hf,m),(hf,.002,h),0),((cx-hf,cy,m),(.002,hf,h),0),((cx+hf,cy,m),(.002,hf,h),0),((cx,cy,z1),(hf,hf,.002),0)]
+    if door is None: P.append(((cx,cy-hf,m),(hf,.002,h),0))
+    else: a=math.radians(door); P.append(((cx-hf+math.cos(a)*hf,cy-hf-math.sin(a)*hf,m),(hf,.002,h),-a))
+    for c,q,r in P: o=cube(c,q,gl,0); o.rotation_euler[2]=r; o.name="glass"
+    for a in(-1,1):
+        for b in(-1,1): cube((cx+a*hf,cy+b*hf,m),(.008,.008,h),gold,.002)
+        cube((cx,cy+a*hf,z1),(hf,.009,.009),gold,.002); cube((cx+a*hf,cy,z1),(.009,hf,.009),gold,.002)
+def gone(name): [D.objects.remove(o) for o in list(D.objects) if any(m and m.name==name for m in(getattr(o.data,"materials",None) or []))]
+def tidy():
+    gone("dust"); gone("mud")
+    for o in list(D.objects):
+        if o.type=="CURVE" and o.name.startswith("r"):
+            if max(p.co.x for q in o.data.splines for p in q.points)>0: D.objects.remove(o)
+        elif o.type=="MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name=="gold" and (o.matrix_world.translation-Vector((1.9,-.75,.05))).length<.8 and o.matrix_world.translation.z<.3: D.objects.remove(o)
+def view(loc,tgt,lens,fstop=None):
+    cam(loc,tgt,lens,fstop); c=s.camera.data; c.sensor_fit="VERTICAL"; c.sensor_height=24
+def stadium():
+    R=random.Random(3); bg("0b1730",.55)
+    w=s.world.node_tree; n=w.nodes; l=w.links; t=n.new("ShaderNodeTexCoord"); x=n.new("ShaderNodeSeparateXYZ"); r=n.new("ShaderNodeValToRGB"); e=r.color_ramp.elements; e[0].color=lin("35507c"); e[1].position=.55; e[1].color=lin("060b18"); l.new(t.outputs["Generated"],x.inputs[0]); l.new(x.outputs[2],r.inputs[0]); l.new(r.outputs[0],n["Background"].inputs[0])
+    m=D.materials.new("turf"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; t=n.new("ShaderNodeTexCoord"); w=n.new("ShaderNodeTexWave"); w.inputs["Scale"].default_value=.055; w.bands_direction="Y"; r=n.new("ShaderNodeValToRGB"); r.color_ramp.interpolation="EASE"; e=r.color_ramp.elements; e[0].color=lin("3f7a2c"); e[1].color=lin("5c9a3d"); e[0].position=.42; e[1].position=.58
+    f=n.new("ShaderNodeTexNoise"); f.inputs["Scale"].default_value=3; f.inputs["Detail"].default_value=12; mx=n.new("ShaderNodeMix"); mx.data_type="RGBA"; mx.blend_type="OVERLAY"; mx.inputs[0].default_value=.45; l.new(t.outputs["Object"],f.inputs[0]); l.new(t.outputs["Object"],w.inputs[0]); l.new(w.outputs[1],r.inputs[0]); l.new(r.outputs[0],mx.inputs[6]); l.new(f.outputs[0],mx.inputs[7]); l.new(mx.outputs[2],n["Principled BSDF"].inputs[0]); n["Principled BSDF"].inputs["Roughness"].default_value=.95
+    plane((0,0,0),190,190,m); plane((0,0,.01),3.05,20.1,mat("pitch","c9ac78",.95,bump=("noise",26,.006))); wh=mat("chalk","ffffff",.9)
+    for sg in(-1,1):
+        plane((0,sg*8.84,.02),3.6,.07,wh); plane((0,sg*10.06,.02),2.64,.07,wh)
+        for q in(-.115,0,.115): cyl((q,sg*10.06,.36),.022,.72,mat("stump","f0cf92",.4))
+    bpy.ops.mesh.primitive_torus_add(major_radius=66,minor_radius=.16,major_segments=220,location=(0,0,.1)); bpy.context.object.data.materials.append(wh)
+    # two decks of seats, row by row, with stairs between the blocks
+    seat=[mat("seatA","1f6a63",.55),mat("seatB","c9953b",.55),mat("seatC","23486b",.55)]; con=mat("concr","50555c",.9); B=[[],[],[]]; NS=360
+    def rows(r0,z0,k,dr,dz):
+        V=[];F=[]
+        for i in range(k):
+            r1=r0+i*dr; z=z0+i*dz; a_=np.linspace(0,2*math.pi,181)[:-1]; b0=len(V)
+            for rr,zz in((r1,z-dz),(r1,z),(r1+dr,z)): V+=[(rr*math.cos(a),rr*math.sin(a),zz) for a in a_]
+            for q in range(2): F+=[(b0+q*180+j,b0+q*180+(j+1)%180,b0+q*180+180+(j+1)%180,b0+q*180+180+j) for j in range(180)]
+            for j in range(NS):
+                if j%15==0: continue
+                a=j/NS*2*math.pi; blk=j//15; B[1 if blk%6==2 and i%k>k*.35 else 2 if blk%3==1 else 0].append((r1+dr*.55,a,z,r1*math.pi/NS*.80))
+        me=D.meshes.new("deck"); me.from_pydata(V,[],F); me.materials.append(con); bpy.context.collection.objects.link(D.objects.new("deck",me))
+    rows(72,1.6,17,.95,.55); rows(86,14.5,19,.95,.72)
+    for q,L in enumerate(B):
+        V=[];F=[]
+        for r1,a,z,hw in L:
+            c,sn=math.cos(a),math.sin(a); b0=len(V)
+            for dr_,dz_ in((-.26,.42),(.20,.42),(.32,.95)): V+=[((r1+dr_)*c-u*hw*sn,(r1+dr_)*sn+u*hw*c,z+dz_) for u in(-1,1)]
+            F+=[(b0,b0+1,b0+3,b0+2),(b0+2,b0+3,b0+5,b0+4)]
+        me=D.meshes.new("seats"); me.from_pydata(V,[],F); me.materials.append(seat[q]); bpy.context.collection.objects.link(D.objects.new("seats",me))
+    def ring(P,m,seg=120):
+        V=[];F=[]; k=len(P)
+        for r1,z in P: V+=[(r1*math.cos(a),r1*math.sin(a),z) for a in np.linspace(0,2*math.pi,seg,endpoint=False)]
+        for q in range(k-1): F+=[(q*seg+j,q*seg+(j+1)%seg,q*seg+seg+(j+1)%seg,q*seg+seg+j) for j in range(seg)]
+        me=D.meshes.new("ring"); me.from_pydata(V,[],F); me.materials.append(m); bpy.context.collection.objects.link(D.objects.new("ring",me))
+    ring([(71,0),(71,1.25),(71.4,1.25)],mat("hoard","12353a",.6)); ring([(85.6,11.2),(85.6,14.4),(86.2,14.4)],mat("fascia","d9d2bf",.6)); ring([(85.55,12.4),(85.55,12.75)],mat("strip","ffd890",1,emit=5)); ring([(103,8),(105,30)],con)
+    ring([(88,31.5),(106,33.5),(106,34.3),(88,32.0),(88,31.5)],mat("roof","d5d9dc",.5)); 
+    for j in range(40): a=j/40*2*math.pi+.04; c_,s_=math.cos(a),math.sin(a); cyl((101*c_,101*s_,31),.22,7,mat("post","9aa2a8",.5))
+    # four floodlight towers
+    lamp=mat("lamp","fff6dc",1,emit=60); st=mat("tower","5d666e",.5)
+    for a in(48,132,228,312):
+        c_,s_=math.cos(math.radians(a)),math.sin(math.radians(a)); q=Vector((112*c_,112*s_,58)); cyl((q.x,q.y,28),1.1,58,st,r2=.6); M=Matrix.Translation(q)@(Vector((0,0,0))-q).to_track_quat("Y","Z").to_matrix().to_4x4()
+        o=cube((0,0,0),(8.4,.3,4.4),st,0); o.matrix_world=M
+        for i in range(8):
+            for j in range(4): o=cube((0,0,0),(.78,.12,.78),lamp,0); o.matrix_world=M@Matrix.Translation(((i-3.5)*2.05,.45,(j-1.5)*2.1))
+        spot(q+Vector((-2*c_,-2*s_,0)),(0,0,0),470000,75,"f4f3ff",3,.5)
+    global gold
+def go():
+    if name=="ground": stadium(); view((-9,-99,27),(1,0,3.5),24) if not TALL else view((-3,-86.5,25),(0,0,15),14)
+    if name=="rae":
+        stadium(); person("rae","think",.35,(0,-40,0),-14,{"smile":.4}); area((2.2,-42.6,2.4),(0,-40,1.45),1.6,95,"ffe2ba"); spot((-2.5,-37.0,3.2),(0,-40,1.4),420,50,"dfe8ff",.3); lights(.55,lambda o:o.data.type=="AREA")
+        view((-.75,-42.5,1.50),(-.36,-40,1.47),43,1.4) if not TALL else view((-.1,-43.0,1.45),(0,-40,1.22),36,1.6)
+    if name=="cup":
+        tidy(); case(); cup(cx,cy,1.095); lights(.62); area((cx-1.5,cy-1.6,2.0),(cx,cy,1.4),1.1,75,"ffe9c4"); area((cx+1.5,cy-1.1,1.9),(cx,cy,1.4),.7,55,"fff1da"); area((cx+.2,cy+1.6,2.6),(cx,cy,1.4),.8,60,"cfdcff"); area((cx-.7,cy-3.0,1.7),(cx,cy,1.35),1.8,60,"fff0d2")
+        view((cx-.52,cy-2.15,1.52),(cx+.02,cy,1.40),36,2.8) if not TALL else view((cx-.5,cy-2.6,1.52),(cx,cy,1.26),36,2.8)
+    if name=="visitor":
+        tidy(); case(); cup(cx,cy,1.095); lights(.03); gone("shade")
+        for o in D.objects:
+            if o.type=="LIGHT" and o.data.type=="SUN": o.data.energy=1.1
+        # somebody who could be anybody
+        p=person("rae","think",.2,(cx+1.18,cy-.12,0),-84); black=mat("nobody","040506",1)
+        for o in p.children_recursive:
+            if o.type=="MESH":
+                if o.name.split(".")[0] in("brows","lashes"): D.objects.remove(o); continue
+                if o.name.split(".")[0]=="hair": b=o.data.materials[0].node_tree; [b.links.remove(q) for q in list(b.links) if q.to_socket.name=="Base Color"]; b.nodes["Principled BSDF"].inputs["Base Color"].default_value=(.002,.002,.002,1); continue
+                o.data.materials.clear(); o.data.materials.append(black)
+        # the tunnel door stands open behind them, with the light on
+        cube((X1-.10,.55,1.17),(.004,.55,1.17),mat("beyond","ffc987",1,emit=3.2),0)
+        q=area((X1-.13,.55,1.25),(0,.35,.9),1.2,230,"ffc078"); q.data.shape="RECTANGLE"; q.data.size=1.0; q.data.size_y=2.2; q.data.spread=2.2; q.visible_camera=False
+        area((-3,-3,3),(cx,cy,1),2.5,22,"6f93d8"); view((-2.3,-1.9,1.38),(2.0,.45,1.22),26) if not TALL else view((-2.35,-2.05,1.42),(1.35,.42,1.18),20)
+    if name=="empty":
+        case(118); lights(.8); person("rae","think",.5,(cx+1.0,cy-.10,0),-62,{"brows":.7,"open":.2})
+        view((cx-1.15,cy-2.75,1.62),(cx+.42,cy,1.30),30,4) if not TALL else view((cx-.95,cy-3.3,1.6),(cx+.42,cy,1.18),30,4)
+    if name=="five":
+        tidy(); lights(.16); gone("shade"); W_=[("curator","think",.4,8,{"brows":.7}),("captain","proud",.4,6,{"frown":.6}),("owner","proud",.4,0,{"frown":.7}),("commentator","think",.5,-6,{"smile":.4}),("groundsman","proud",.5,-8,{"frown":.8})]
+        L=[(-1.62,.1),(-.80,-.28),(.04,.12),(.86,-.28),(1.66,.1)] if not TALL else [(-.86,.62),(-.46,-.62),(.02,.30),(.52,-.50),(.98,.55)]
+        # an empty corner of the museum, with only the light above
+        for o in list(D.objects):
+            if o.type=="MESH" and o.location.y<1.9 and abs(o.location.x-cx)<2.9 and o.location.z>.012 and o.name not in("Plane",): D.objects.remove(o)
+        [D.objects.remove(o) for o in list(D.objects) if o.type=="CURVE"]
+        for (w,c,t,a,f),(x,y) in zip(W_,L): person(w,c,t,(x,y,0),a-x*8,f)
+        for i,x in enumerate((-1.65,-.82,.03,.86,1.68)): spot((x*1.02,-1.5,3.4),(x,.1,1.1),330,36,"ffe2b4",.08,.6)
+        for x in(-2.6,2.6): spot((x,2.2,2.9),(0,-.1,1.2),190,60,"9db8ff",.2)
+        area((0,-3.6,1.7),(0,0,1.1),2.6,75,"ffe9cf"); view((0,-4.9,1.42),(0,0,1.02),40) if not TALL else view((.04,-5.6,1.62),(.04,0,.96),29)
+        x,y=L[1]; cube_((x,y+.16,.43),(.55,.20,.05),lea,.03); [cube_((x+a,y+.16,.19),(.03,.17,.19),dw,.008) for a in(-.45,.45)]
+    if name not in("ground","rae"): board()
+    if FRAMES: freeze()
+    w,h=(HH*16//9,HH) if not TALL else (HH*9//16,HH)
+    if name=="five": s.view_settings.exposure=.2
+    render(f"op_{name}_{shape}.png",w,h,NN)
+    # how far away everything is, as grey: white is near
+    if NN<20 and "depth" not in A_: return
+    c=s.camera.location; near,far={"ground":(30,220),"rae":(3.0,90),"cup":(1.7,6),"visitor":(3,9),"empty":(2,8),"five":(4.2,8.5)}[name]
+    m=D.materials.new("far"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; k=n.new("ShaderNodeCameraData"); d=n.new("ShaderNodeMath"); d.operation="DIVIDE"; d.inputs[0].default_value=1; l.new(k.outputs["View Z Depth"],d.inputs[1]); r=n.new("ShaderNodeMapRange"); r.inputs[1].default_value=1/far; r.inputs[2].default_value=1/near; l.new(d.outputs[0],r.inputs[0]); e=n.new("ShaderNodeEmission"); l.new(r.outputs[0],e.inputs[0]); l.new(e.outputs[0],n["Material Output"].inputs[0])
+    for o in list(D.objects):
+        if o.name.startswith("glass"): D.objects.remove(o)
+        elif o.name.split(".")[0] in("lashes",): D.objects.remove(o)
+        elif o.type=="LIGHT": D.objects.remove(o)
+    bpy.context.view_layer.material_override=m; bg("000000",0); s.camera.data.dof.use_dof=False; s.cycles.use_denoising=False; s.cycles.max_bounces=0; s.view_settings.view_transform="Raw"; s.view_settings.look="None"; s.view_settings.exposure=0; [s.world.node_tree.links.remove(q) for q in list(s.world.node_tree.links) if q.to_node.name=="Background"]
+    render(f"opd_{name}_{shape}.png",w//2,h//2,4)
+try: go()
+except Exception: traceback.print_exc(); sys.stdout.flush()
+os._exit(0)

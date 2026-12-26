@@ -72,6 +72,7 @@ a {
 
 .hud {
   position: absolute;
+  z-index: 1;
   inset: max(12px, env(safe-area-inset-top)) var(--edge) auto;
   display: flex;
   justify-content: space-between;
@@ -331,6 +332,89 @@ a {
 
 .cover p {
   max-width: 32rem;
+}
+
+.again {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  color: var(--paper);
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+/* The opening: pictures that fill the screen, with the words along the bottom. */
+.film {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.film canvas,
+.film img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 12px;
+  padding: 90px var(--edge) max(18px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgb(3 8 7 / 0.72) 45%, rgb(3 8 7 / 0.94));
+}
+
+.caption > * {
+  width: min(46rem, 100%);
+  margin: 0 auto;
+}
+
+.caption .intro {
+  min-height: 2.5em;
+  font-size: clamp(1.3125rem, 2.4vw, 1.75rem);
+  text-wrap: balance;
+}
+
+.caption .row {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+.dots {
+  display: flex;
+  gap: 7px;
+  margin: 0 auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dots li {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgb(245 235 210 / 0.32);
+}
+
+.dots .on {
+  background: var(--brass);
+}
+
+.skip-film {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 0;
+  color: var(--paper);
+  background: none;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .cover-title {

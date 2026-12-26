@@ -1015,6 +1015,11 @@ export class Room {
   }
 
   /** Keeps Rae where they are, for a talk that a stray tap should not end. */
+  /** Stops drawing while something else covers the whole screen. */
+  rest(on: boolean) {
+    if (!this.gone) this.renderer.setAnimationLoop(on ? null : (now) => this.frame(now));
+  }
+
   hold(on: boolean) {
     this.held = on;
     if (on) this.keys.clear();

@@ -20,6 +20,10 @@ The dressing room is `dressing.py`, which borrows its tools from `tunnel.py`, th
 The press box is `press.py`, which borrows from `tunnel.py` too, then `python pack_room.py press`.
 The owner's suite is `suite.py`, which borrows from `tunnel.py` and `press.py`, then `python pack_room.py suite`. The door of the safe and the stolen cup are made in the game, in `room.ts`.
 
+The six pictures that open the story are drawn by `opening.py`, from the museum, a stadium of its own and the people in the game:
+`python opening.py ground wide 900 40`, then the same with `tall 1280 40`, for `ground`, `cup`, `rae`, `visitor`, `empty` and `five`.
+`python pack_film.py` then saves them into the game, each with a map of how near everything is, which the camera uses to drift through them.
+
 If furniture moves in `room.py`, `tunnel.py`, `dressing.py`, `press.py` or `suite.py`, move it in `src/games/museum/places.ts` too.
 
 Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
