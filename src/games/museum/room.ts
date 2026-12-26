@@ -151,6 +151,7 @@ export class Room {
     this.light();
     this.glass();
     this.night();
+    this.tunnel();
     this.signs(rows);
     this.dust();
 
@@ -264,6 +265,58 @@ export class Room {
     view.position.set(-6.1, 2, 0.4);
     view.rotation.y = Math.PI / 2;
     this.scene.add(view);
+  }
+
+  /** The way into the tunnel, hidden until the door is opened. The shut doors are part of the wall. */
+  private tunnel() {
+    const { texture } = wordsTexture(256, 512, (ink) => {
+      ink.fillStyle = "#070b0c";
+      ink.fillRect(0, 0, 256, 512);
+      const glow = ink.createRadialGradient(128, 262, 6, 128, 262, 190);
+      glow.addColorStop(0, "#d9e6ff");
+      glow.addColorStop(0.16, "#7f9fce");
+      glow.addColorStop(0.5, "#22344f");
+      glow.addColorStop(1, "#22344f00");
+      ink.fillStyle = glow;
+      ink.fillRect(0, 0, 256, 512);
+    });
+    const way = new THREE.Mesh(new THREE.PlaneGeometry(1.08, 2.36), new THREE.MeshBasicMaterial({ map: texture, toneMapped: false }));
+    way.position.set(5.085, 1.18, -0.55);
+    way.rotation.y = -Math.PI / 2;
+    this.doorway.add(way);
+    const green = new THREE.MeshStandardMaterial({ color: 0x1d5a52, roughness: 0.6 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 1, roughness: 0.3, envMapIntensity: 5 });
+    for (const side of [-1, 1]) {
+      const leaf = new THREE.Group();
+      leaf.position.set(5.08, 1.18, -0.55 + side * 0.54);
+      const add = (w: number, h: number, d: number, x: number, y: number, z: number, material: THREE.Material) => {
+        const part = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+        part.position.set(x, y, z);
+        leaf.add(part);
+      };
+      add(0.04, 2.34, 0.53, 0, 0, -side * 0.265, green);
+      for (const y of [-0.55, 0.45]) add(0.06, 0.78, 0.38, 0, y, -side * 0.265, green);
+      add(0.1, 0.24, 0.03, 0, 0, -side * 0.48, brass);
+      this.leaves.push({ leaf, side });
+      this.doorway.add(leaf);
+    }
+    this.scene.add(this.doorway);
+    this.swing(this.open);
+  }
+  private doorway = new THREE.Group();
+  private leaves: { leaf: THREE.Group; side: number }[] = [];
+  private open = 0;
+  private wantOpen = 0;
+
+  private swing(open: number) {
+    this.open = open;
+    this.doorway.visible = open > 0;
+    for (const { leaf, side } of this.leaves) leaf.rotation.y = side * open * 1.75;
+  }
+
+  /** Opens or shuts the tunnel door. */
+  setDoor(open: boolean) {
+    this.wantOpen = open ? 1 : 0;
   }
 
   /** Specks of dust in the moonlight. */
@@ -401,6 +454,10 @@ export class Room {
       }
     }
     const moved = Math.hypot(this.at.x - before.x, this.at.z - before.z);
+    if (this.open !== this.wantOpen) {
+      const step = this.calm ? 1 : dt * 1.1;
+      this.swing(THREE.MathUtils.clamp(this.wantOpen, this.open - step, this.open + step));
+    }
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
     this.rae.update(dt, moved);
@@ -434,6 +491,12 @@ export class Room {
     let want = way;
     if (want === null) {
       if (!this.here) return;
+      if (this.rae.mood === "cheer") {
+        // Good news is for sharing, so turn to the viewer.
+        this.rae.glance = { side: 0, down: 0 };
+        this.turnTo(Math.atan2(this.eye.x - this.at.x, this.eye.z - this.at.z), 6, dt);
+        return;
+      }
       const { look } = PLACES[this.here];
       const to = Math.atan2(look[0] - this.at.x, look[2] - this.at.z);
       // Stand half open to the viewer, so the face can be seen, and let the head do the rest.
@@ -443,8 +506,12 @@ export class Room {
       const down = Math.atan2(1.75 - look[1], Math.hypot(look[0] - this.at.x, look[2] - this.at.z));
       this.rae.glance = { side: THREE.MathUtils.clamp(side, -0.75, 0.75), down: THREE.MathUtils.clamp(down * 0.6, -0.15, 0.4) };
     }
+    this.turnTo(want, way === null ? 6 : 11, dt);
+  }
+
+  private turnTo(want: number, speed: number, dt: number) {
     const turn = THREE.MathUtils.euclideanModulo(want - this.heading + Math.PI, Math.PI * 2) - Math.PI;
-    this.heading += turn * (1 - Math.exp(-(way === null ? 6 : 11) * dt));
+    this.heading += turn * (1 - Math.exp(-speed * dt));
   }
 
   private place() {

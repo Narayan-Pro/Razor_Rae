@@ -122,6 +122,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     }
   }, [state]);
 
+  useEffect(() => room.current?.setDoor(state.finished), [state.finished, status]);
   useEffect(() => room.current?.showBoard(rowsFor(board, state)), [board, state.board, state.season]);
 
   // Tell the camera how much of the screen the panel hides, and move the keyboard focus into it.
