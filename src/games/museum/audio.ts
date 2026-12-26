@@ -1,0 +1,224 @@
+// The sounds of the museum: recorded voices, effects made in the browser, and a quiet night in the background.
+import { useEffect, useState } from "react";
+import { note, noise, wakeSound } from "../../shared/sound";
+import type { PackId, Speaker } from "./lines";
+
+type Pack = Record<string, { text: string; sound: string }>;
+const FILES: Record<PackId, () => Promise<{ default: Pack }>> = {
+  story: () => import("./voice/story.json"),
+  cup: () => import("./voice/cup.json"),
+  worlds: () => import("./voice/worlds.json"),
+  players: () => import("./voice/players.json"),
+};
+const loaded = new Map<PackId, Promise<Pack>>();
+
+/** Downloads a set of recordings once. A failed download is tried again next time, and the game plays on without it. */
+export function fetchVoices(id: PackId): Promise<Pack> {
+  let pack = loaded.get(id);
+  if (!pack) {
+    pack = FILES[id]().then((file) => file.default);
+    pack.catch(() => loaded.delete(id));
+    loaded.set(id, pack);
+  }
+  return pack;
+}
+
+export interface Cue {
+  who: Speaker;
+  id: string;
+  pack?: PackId;
+}
+
+let sound: ReturnType<typeof wakeSound> | undefined;
+let voices: GainNode;
+let night: GainNode;
+let meter: AnalyserNode;
+let wave: Uint8Array<ArrayBuffer>;
+let turn = 0;
+let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
+
+const NIGHT = 0.13;
+
+/** Call this from a button press. */
+export function startAudio() {
+  if (sound) return;
+  sound = wakeSound();
+  const { context, output } = sound;
+  voices = context.createGain();
+  voices.gain.value = 1;
+  meter = context.createAnalyser();
+  meter.fftSize = 512;
+  wave = new Uint8Array(meter.fftSize);
+  voices.connect(meter).connect(output);
+  night = context.createGain();
+  night.gain.value = 0;
+  night.gain.linearRampToValueAtTime(NIGHT, context.currentTime + 4);
+  night.connect(output);
+  void fetchVoices("story").catch(() => {});
+  playNight(context);
+}
+
+/** Two low notes that drift slowly, a little wind, and the tick of an old clock. */
+function playNight(context: AudioContext) {
+  const wind = context.createBufferSource();
+  const air = context.createBuffer(1, context.sampleRate * 6, context.sampleRate);
+  const samples = air.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < samples.length; i++) samples[i] = last = last * 0.985 + (Math.random() * 2 - 1) * 0.03;
+  // Melt the end into the beginning, so the loop has no click.
+  const melt = context.sampleRate;
+  for (let i = 0; i < melt; i++) samples[samples.length - melt + i] = samples[samples.length - melt + i]! * (1 - i / melt) + samples[i]! * (i / melt);
+  wind.buffer = air;
+  wind.loop = true;
+  wind.loopStart = 1;
+  const soft = context.createBiquadFilter();
+  soft.type = "lowpass";
+  soft.frequency.value = 420;
+  wind.connect(soft).connect(night);
+  wind.start();
+  for (const [pitch, wobble] of [[73.42, 0.07], [110, 0.05], [174.61, 0.031]] as const) {
+    const tone = context.createOscillator();
+    tone.frequency.value = pitch;
+    const level = context.createGain();
+    level.gain.value = 0.035;
+    const drift = context.createOscillator();
+    drift.frequency.value = wobble;
+    const depth = context.createGain();
+    depth.gain.value = 0.025;
+    drift.connect(depth).connect(level.gain);
+    tone.connect(level).connect(night);
+    tone.start();
+    drift.start();
+  }
+  let odd = false;
+  window.setInterval(() => {
+    if (document.hidden || context.state !== "running") return;
+    odd = !odd;
+    noise(odd ? 2300 : 1800, context.currentTime, 0.025, 0.05, 6);
+  }, 1000);
+}
+
+/** Says these lines one after another, instead of anything still being said. */
+export async function say(...cues: Cue[]) {
+  hush();
+  if (!sound) return;
+  const mine = turn;
+  const { context } = sound;
+  for (const cue of cues) {
+    let buffer: AudioBuffer;
+    try {
+      const line = (await fetchVoices(cue.pack ?? "story"))[cue.id];
+      if (!line) continue;
+      if (mine !== turn) return;
+      buffer = await context.decodeAudioData(Uint8Array.from(atob(line.sound), (letter) => letter.charCodeAt(0)).buffer);
+    } catch {
+      continue;
+    }
+    if (mine !== turn) return;
+    night.gain.setTargetAtTime(NIGHT * 0.45, context.currentTime, 0.15);
+    await new Promise<void>((done) => {
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.connect(voices);
+      source.onended = () => done();
+      source.start();
+      now = { cue, source, from: context.currentTime, length: buffer.duration };
+      tell();
+    });
+    if (mine !== turn) return;
+    now = null;
+    tell();
+  }
+  night.gain.setTargetAtTime(NIGHT, context.currentTime, 0.6);
+}
+
+export function hush() {
+  turn++;
+  if (!sound || !now) return;
+  const { source } = now;
+  now = null;
+  source.stop();
+  night.gain.setTargetAtTime(NIGHT, sound.context.currentTime, 0.6);
+  tell();
+}
+
+/** Who is speaking, and how loudly from 0 to 1, to move their mouth. */
+export function voice(): { who: Speaker; level: number } | null {
+  if (!now) return null;
+  meter.getByteTimeDomainData(wave);
+  let sum = 0;
+  for (const point of wave) sum += ((point - 128) / 128) ** 2;
+  return { who: now.cue.who, level: Math.min(1, Math.sqrt(sum / wave.length) * 5) };
+}
+
+const listeners = new Set<() => void>();
+const tell = () => listeners.forEach((listener) => listener());
+
+/** How much of a line has been said, from 0 to 1, or null when it is not being said. */
+export function useSpoken(id: string): number | null {
+  const [part, setPart] = useState<number | null>(null);
+  useEffect(() => {
+    let frame = 0;
+    const look = () => {
+      cancelAnimationFrame(frame);
+      if (now?.cue.id !== id) return setPart(null);
+      setPart(Math.min(1, (sound!.context.currentTime - now.from) / now.length));
+      frame = requestAnimationFrame(look);
+    };
+    listeners.add(look);
+    look();
+    return () => {
+      listeners.delete(look);
+      cancelAnimationFrame(frame);
+    };
+  }, [id]);
+  return part;
+}
+
+let foot = false;
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "step" | "rug";
+
+export function effect(name: Effect) {
+  if (!sound || sound.context.state !== "running") return;
+  const at = sound.context.currentTime;
+  const chime = (pitches: number[], gap: number, volume: number) =>
+    pitches.forEach((pitch, i) => {
+      note(pitch, at + i * gap, 0.7, volume, "sine");
+      note(pitch * 2.01, at + i * gap, 0.35, volume * 0.35, "sine");
+    });
+  if (name === "step" || name === "rug") {
+    foot = !foot;
+    const hard = name === "step";
+    note(foot ? 128 : 112, at, 0.07, hard ? 0.16 : 0.09, "sine", 58);
+    noise(hard ? (foot ? 950 : 820) : 330, at, hard ? 0.035 : 0.06, hard ? 0.13 : 0.1, 1.1);
+  } else if (name === "tap") note(620, at, 0.05, 0.16, "triangle", 430);
+  else if (name === "clue") chime([587.3, 740, 880], 0.09, 0.13);
+  else if (name === "page") {
+    noise(3200, at, 0.16, 0.4, 0.7, 0.05);
+    noise(1700, at + 0.1, 0.12, 0.26, 0.8, 0.03);
+  } else if (name === "right") {
+    // The crack of a bat, then a bright chime.
+    noise(1700, at, 0.05, 0.55, 1.5);
+    note(240, at, 0.09, 0.3, "triangle", 110);
+    chime([880, 1174.7], 0.08, 0.11);
+  } else if (name === "wrong") {
+    // The stumps rattle.
+    [0, 0.05, 0.11, 0.19].forEach((late, i) => {
+      noise(900 + i * 350, at + late, 0.05, 0.8, 5);
+      note(520 - i * 60, at + late, 0.06, 0.16, "square", 300);
+    });
+  } else if (name === "skip") noise(1200, at, 0.22, 0.25, 0.8, 0.09);
+  else if (name === "admit") chime([293.7, 440, 587.3, 698.5], 0.11, 0.12);
+  else if (name === "locked") {
+    [0, 0.09, 0.24].forEach((late) => {
+      noise(1500, at + late, 0.03, 0.4, 3);
+      note(150, at + late, 0.06, 0.25, "triangle", 90);
+    });
+  } else {
+    // The bolt slides back, then the old hinges creak.
+    noise(1300, at, 0.05, 0.5, 3);
+    note(120, at + 0.02, 0.12, 0.4, "triangle", 70);
+    for (let i = 0; i < 16; i++) note(190 + Math.sin(i * 1.1) * 45 + i * 9, at + 0.3 + i * 0.055, 0.05, 0.05, "sawtooth", 170 + i * 9);
+    note(70, at + 1.35, 0.35, 0.4, "sine", 45);
+  }
+}

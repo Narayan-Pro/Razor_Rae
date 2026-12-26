@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, SECRETS, startInterview, told, TOPICS, untilNext } from "./interview";
+import { packs, type PackId } from "./lines";
+import cup from "./voice/cup.json";
+import players from "./voice/players.json";
+import story from "./voice/story.json";
+import worlds from "./voice/worlds.json";
 import { FLOOR, PLACES, START } from "./places";
 import { boardRight, boardWorth, boardWrong, callSkip, choices, CLUES, doorOpens, evidence, findClue, newCase, questioned, readCase, RULES, SEASONS, winners } from "./plot";
 import { findPath, isFree, slide } from "./walk";
@@ -77,6 +82,19 @@ describe("questioning the curator", () => {
     expect(lists[0]).not.toContain("winner-2008");
     expect(lists[0]).not.toContain("winner-season-10");
     expect(lists[0]).toContain("winner-2018");
+  });
+});
+
+describe("the voices", () => {
+  const recorded: Record<PackId, Record<string, { text: string; sound: string }>> = { story, cup, worlds, players };
+  it("have a recording of every line, with the words that are on the screen", () => {
+    for (const [pack, lines] of Object.entries(packs(approved)) as [PackId, Record<string, { text: string }>][]) {
+      expect(Object.keys(recorded[pack])).toEqual(Object.keys(lines));
+      for (const [id, { text }] of Object.entries(lines)) {
+        expect(recorded[pack][id]!.text).toBe(text);
+        expect(recorded[pack][id]!.sound.length).toBeGreaterThan(1500);
+      }
+    }
   });
 });
 

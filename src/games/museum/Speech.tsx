@@ -1,0 +1,54 @@
+import { useEffect } from "react";
+import curatorFace from "./files/curator.jpg";
+import raeFace from "./files/rae.jpg";
+import skipFace from "./files/skip.jpg";
+import { hush, say, useSpoken, type Cue } from "./audio";
+import type { PackId, Speaker } from "./lines";
+import { STORY } from "./lines";
+
+const PEOPLE: Record<Speaker, { name: string; face: string }> = {
+  rae: { name: "Rae", face: raeFace },
+  curator: { name: "Mr Mehra", face: curatorFace },
+  skip: { name: "Skip", face: skipFace },
+};
+
+/** Lights up each word as it is said. The whole line can always be read. */
+export function Words({ id, text }: { id: string; text: string }) {
+  const part = useSpoken(id);
+  const words = text.split(" ");
+  let said = 0;
+  return words.map((word, i) => {
+    const start = said / text.length;
+    said += word.length + 1;
+    return (
+      <span key={i} className={part !== null && part < start ? "later" : undefined}>
+        {word}{i < words.length - 1 ? " " : ""}
+      </span>
+    );
+  });
+}
+
+export function Speech({ id, text = STORY[id]!.text, who = STORY[id]!.who }: { id: string; text?: string; who?: Speaker }) {
+  const speaking = useSpoken(id) !== null;
+  const { name, face } = PEOPLE[who];
+  return (
+    <div className={`says ${who}${speaking ? " speaking" : ""}`}>
+      <img src={face} alt="" width="60" height="60" />
+      <p className="speech"><span className="unseen">{name}: </span><Words id={id} text={text} /></p>
+    </div>
+  );
+}
+
+/** Says these lines as soon as they are on the screen, and stops when they leave it. */
+export function useSay(ids: string[], pack: PackId = "story") {
+  useEffect(() => {
+    void say(...ids.map((id): Cue => ({ id, pack, who: STORY[id]?.who ?? "rae" })));
+    return hush;
+  }, [ids.join(), pack]);
+}
+
+export function Speeches({ ids }: { ids: string[] }) {
+  useSay(ids);
+  return ids.map((id) => <Speech key={id} id={id} />);
+}
+

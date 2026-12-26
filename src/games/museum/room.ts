@@ -10,7 +10,7 @@ import roomUrl from "./files/room.glb?url";
 import wallsUrl from "./files/walls.jpg";
 import { CURATOR, FLOOR, PLACES, START } from "./places";
 import type { Face, PlaceId } from "./plot";
-import { loadLooks, MEHRA, Person, RAE, type Mood } from "./person";
+import { loadLooks, MEHRA, Person, RAE, STRIDE, type Mood } from "./person";
 import { findPath, slide, type Spot } from "./walk";
 
 export interface BoardRow {
@@ -31,6 +31,10 @@ interface Events {
   arrive(id: PlaceId): void;
   /** Rae has started to walk away. */
   leave(): void;
+  /** A foot has come down, on the rug or on the boards. */
+  step(rug: boolean): void;
+  /** Who is speaking right now, and how loudly. */
+  voice(): { who: string; level: number } | null;
   /** Where each marker goes on the screen now, in CSS pixels. Places out of sight wait at the edge. */
   markers(at: Map<PlaceId, MarkerSpot>): void;
 }
@@ -102,6 +106,8 @@ export class Room {
   private curator!: Person;
   /** While this is on, Rae stays put. */
   private held = false;
+  /** How far Rae has walked, in metres. */
+  private ground = 0;
   private board!: ReturnType<typeof wordsTexture>;
   private motes?: THREE.Points;
   private at: Spot = { ...START };
@@ -397,7 +403,6 @@ export class Room {
     this.here = null;
     this.rae.mood = "rest";
     this.rae.glance = { side: 0, down: 0 };
-    this.rae.hush();
     this.rae.setFace("smirk");
     this.events.leave();
   }
@@ -426,17 +431,14 @@ export class Room {
     this.depart();
   }
 
-  react(mood: Mood, face: Face, words = "") {
+  react(mood: Mood, face: Face) {
     this.rae.mood = mood;
     this.rae.setFace(face);
-    if (words) this.rae.talk(words);
   }
 
-  curatorReact(mood: Mood, face: Face, words = "") {
+  curatorReact(mood: Mood, face: Face) {
     this.curator.mood = mood;
     this.curator.setFace(face);
-    this.curator.hush();
-    if (words) this.curator.talk(words);
   }
 
   /** Keeps Rae where they are, for a talk that a stray tap should not end. */
@@ -499,6 +501,12 @@ export class Room {
     }
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
+    const steps = Math.floor(this.ground / (STRIDE / 2));
+    this.ground += moved;
+    if (Math.floor(this.ground / (STRIDE / 2)) > steps) this.events.step(this.at.x > -1.1 && this.at.x < 2 && this.at.z > -1.85 && this.at.z < 0.75);
+    const voice = this.events.voice();
+    this.rae.voice = voice?.who === "rae" ? voice.level : null;
+    this.curator.voice = voice?.who === "curator" ? voice.level : null;
     this.rae.update(dt, moved);
     this.watchRae();
     this.curator.update(dt, 0);

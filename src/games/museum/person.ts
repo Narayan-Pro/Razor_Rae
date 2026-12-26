@@ -104,7 +104,7 @@ const FACES: Record<Face, Partial<Record<Feature, number>>> = {
 };
 
 /** How far the walking recording travels in one full pair of steps, in metres. */
-const STRIDE = 1.738;
+export const STRIDE = 1.738;
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 
@@ -123,7 +123,6 @@ export class Person {
   private walked = 0;
   private time = 0;
   private face: Face = "smirk";
-  private talkUntil = 0;
   private blinkAt = 2;
   private q = new THREE.Quaternion();
   private r = new THREE.Quaternion();
@@ -171,20 +170,13 @@ export class Person {
     this.face = face;
   }
 
-  /** Moves the mouth for about as long as the line takes to say. */
-  talk(words: string) {
-    this.talkUntil = this.calm ? 0 : this.time + Math.min(3.2, 0.5 + words.length * 0.035);
-  }
-
-  hush() {
-    this.talkUntil = 0;
-  }
+  /** How loud this person's voice is right now, from 0 to 1, or null when they are not speaking. */
+  voice: number | null = null;
 
   update(dt: number, moved: number) {
     this.time += dt;
     const ease = (rate: number) => 1 - Math.exp(-rate * dt);
     const walking = moved > 0;
-    const talking = this.time < this.talkUntil;
     this.walked += moved;
 
     const wanted: Clip = walking ? "walk" : this.mood === "rest" ? "stand" : this.mood;
@@ -206,7 +198,7 @@ export class Person {
     this.group.updateMatrixWorld(true);
     this.look(this.neck, 0.4);
     this.look(this.head, 0.6);
-    this.feel(talking, ease);
+    this.feel(ease);
   }
 
   /** Turns one bone by a share of the glance, measured from the way the whole body faces. */
@@ -219,11 +211,11 @@ export class Person {
     bone.quaternion.premultiply(this.q).premultiply(this.r).premultiply(this.q.invert());
   }
 
-  private feel(talking: boolean, ease: (rate: number) => number) {
+  private feel(ease: (rate: number) => number) {
     const goal = { smile: 0, open: 0, brows: 0, frown: 0, blink: 0, ...FACES[this.face] };
     if (this.mood === "think" || this.mood === "crouch") goal.frown = this.face === "smirk" ? 0.45 : 0;
-    if (talking) {
-      goal.open = 0.12 + 0.34 * Math.max(0, Math.sin(this.time * 17) * 0.6 + Math.sin(this.time * 10.3) * 0.6);
+    if (this.voice !== null) {
+      goal.open = 0.05 + 0.5 * this.voice;
       goal.smile *= 0.6;
     }
     for (const name of FEATURES) this.shown[name] += (goal[name] - this.shown[name]) * ease(name === "open" ? 26 : 8);

@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
 import { matchAny } from "../../shared/matchName";
 import type { Question } from "../quiz/engine";
-import skipFace from "./files/skip.jpg";
+import { setSound, soundIsOn } from "../../shared/sound";
+import { effect, fetchVoices, hush, say, startAudio, voice } from "./audio";
 import { answerPoints, INTERVIEW, told } from "./interview";
 import { Interview, type Reaction } from "./Interview";
+import { boardFound, STORY } from "./lines";
+import { Speech, Speeches, useSay, Words } from "./Speech";
 import {
   BOARD_NOTE,
   boardRight,
@@ -62,6 +65,9 @@ export function Museum({ questions }: { questions: Question[] }) {
   const [here, setHere] = useState<PlaceId | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [moved, setMoved] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [loud, setLoud] = useState(soundIsOn);
+  const start = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const panel = useRef<HTMLElement>(null);
   const notebook = useRef<HTMLDialogElement>(null);
@@ -85,18 +91,25 @@ export function Museum({ questions }: { questions: Question[] }) {
               setMoved(true);
               const now = latest.current;
               if (isClue(id)) {
+                effect(now.clues.includes(id) ? "tap" : "clue");
                 setState(findClue(now, id));
-                made.react(id === "prints" ? "crouch" : "think", CLUES[id].face, CLUES[id].says);
+                made.react(id === "prints" ? "crouch" : "think", CLUES[id].face);
               } else if (id === "curator") {
-                made.react("rest", "smirk", now.curator ? "" : "Can I ask you something?");
+                made.react("rest", "smirk");
                 made.curatorReact("think", "worried");
-              } else if (id === "board") made.react("think", "smirk", "Somebody took one of the plates.");
+              } else if (id === "board") made.react("think", "smirk");
               else if (doorOpens(now)) {
+                if (!now.finished) effect("door");
                 setState({ ...now, finished: true });
                 made.react("proud", "grin");
-              } else made.react("rest", "oh", "It is locked.");
+              } else {
+                effect("locked");
+                made.react("rest", "oh");
+              }
             },
             leave: () => setHere(null),
+            step: (rug) => effect(rug ? "rug" : "step"),
+            voice,
             markers: (at) => {
               for (const [id, spot] of at) {
                 const button = markers.current.get(id);
@@ -109,6 +122,9 @@ export function Museum({ questions }: { questions: Question[] }) {
           calm,
         );
         room.current = made;
+        // Rae waits for the opening screen to close.
+        made.hold(true);
+        void fetchVoices("story").catch(() => {});
         await made.load(rowsFor(board, latest.current));
         if (!left) setStatus("ready");
       } catch (error) {
@@ -131,6 +147,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     }
   }, [state]);
 
+  useEffect(() => hush, []);
   useEffect(() => room.current?.setDoor(state.finished), [state.finished, status]);
   useEffect(() => room.current?.showBoard(rowsFor(board, state)), [board, state.board, state.season]);
 
@@ -169,9 +186,9 @@ export function Museum({ questions }: { questions: Question[] }) {
     talking.current = on;
     room.current?.hold(on);
   };
-  const curatorReacts = (how: Reaction, words = "") => {
+  const curatorReacts = (how: Reaction) => {
     const him: Record<Reaction, [Mood, Face]> = { start: ["think", "smirk"], right: ["think", "worried"], wrong: ["proud", "stern"], end: ["rest", "worried"] };
-    room.current?.curatorReact(...him[how], words);
+    room.current?.curatorReact(...him[how]);
     if (how === "right") room.current?.react("rest", "grin");
     else room.current?.react(how === "wrong" ? "think" : "rest", how === "end" ? "oh" : "smirk");
   };
@@ -181,6 +198,17 @@ export function Museum({ questions }: { questions: Question[] }) {
     room.current?.stepBack();
     if (from) requestAnimationFrame(() => markers.current.get(from)?.focus({ preventScroll: true }));
   };
+
+  // The first tap also lets the browser play sound.
+  const begin = () => {
+    startAudio();
+    room.current?.hold(false);
+    setStarted(true);
+    void say({ who: "rae", id: "intro" });
+  };
+  useEffect(() => {
+    if (status === "ready") start.current?.focus();
+  }, [status]);
 
   const startAgain = () => {
     notebook.current?.close();
@@ -197,15 +225,38 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       <header className="hud">
         <a className="chip" href="../">Home</a>
-        <button className="chip notebook-button" onClick={() => notebook.current?.showModal()} disabled={status !== "ready"}>
+        {started && (
+          <div className="chips">
+            <button
+              className="chip round"
+              aria-label={loud ? "Turn sound off" : "Turn sound on"}
+              onClick={() => {
+                setSound(!loud);
+                setLoud(!loud);
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5H4Z" />
+                {loud ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+              </svg>
+            </button>
+        <button
+          className="chip notebook-button"
+          onClick={() => {
+            effect("page");
+            notebook.current?.showModal();
+          }}
+        >
           Notebook
-          <span className="score">
+          <span className="score" key={evidence(state)}>
             {evidence(state)}<span className="unseen"> points of</span> evidence
           </span>
         </button>
+          </div>
+        )}
       </header>
 
-      {status === "ready" && (
+      {started && (
         <nav aria-label="Things to look at" className={here ? "markers away" : "markers"} inert={here !== null}>
           {PLACE_IDS.map((id) => (
             <button
@@ -217,6 +268,8 @@ export function Museum({ questions }: { questions: Question[] }) {
               className={found(id) ? "marker seen" : "marker"}
               onClick={() => {
                 setMoved(true);
+                effect("tap");
+                hush();
                 room.current?.visit(id);
               }}
             >
@@ -229,17 +282,24 @@ export function Museum({ questions }: { questions: Question[] }) {
         </nav>
       )}
 
-      {status === "ready" && !here && !moved && (
-        <p className="tip">
-          The cup has gone. Tap the floor to walk, or tap a marker to look closer or talk.
-          <span className="keys"> The arrow keys work too.</span>
-        </p>
+      {started && !here && !moved && (
+        <div className="tip">
+          <p className="intro"><Words id="intro" text={STORY.intro!.text} /></p>
+          <p>Tap the floor to walk, or tap a marker to look closer or talk.
+          <span className="keys"> The arrow keys work too.</span></p>
+        </div>
       )}
 
-      {status !== "ready" && (
-        <div className="cover" role="status">
+      {!started && (
+        <div className={status === "ready" ? "cover open" : "cover"} role="status">
           <p className="cover-title">The Stolen Trophy</p>
-          {status === "loading" ? (
+          {status === "ready" ? (
+            <>
+              <p className="hook">One night. One missing cup. Everybody is hiding something.</p>
+              <button ref={start} className="begin" onClick={begin}>{evidence(state) > 0 ? "Carry on" : "Start the case"}</button>
+              <p className="hint">Best with the sound on</p>
+            </>
+          ) : status === "loading" ? (
             <p>Opening the museum…</p>
           ) : (
             <p>
@@ -290,7 +350,7 @@ function ClueCard({ id, back }: { id: keyof typeof CLUES; back: () => void }) {
   return (
     <>
       <h2 id="panel-name">{CLUES[id].place}</h2>
-      <p className="speech">{CLUES[id].says}</p>
+      <Speeches ids={[`clue-${id}`]} />
       <p className="noted">In your notebook, worth {RULES.cluePoints} evidence</p>
       <div className="row">
         <button className="main-button" onClick={back}>Keep looking</button>
@@ -314,6 +374,8 @@ function Board(props: {
   const after = useRef<HTMLButtonElement>(null);
   const choicesBox = useRef<HTMLDivElement>(null);
   const done = state.board !== null;
+  const found = `board-found-${state.season}`;
+  useSay(done ? [found] : state.hinted ? ["board-hint"] : ["board-ask", question.id]);
   const wasDone = useRef(done);
 
   useEffect(() => {
@@ -327,9 +389,9 @@ function Board(props: {
     return (
       <>
         <h2 id="panel-name">Winners’ board</h2>
-        <p className="speech" role="status">
-          {question.answers.join(" or ")}, that’s it. And look, there was a note behind the board: “Tunnel, midnight. Bring the key.”
-        </p>
+        <div role="status">
+          <Speech id={found} {...boardFound(question)} />
+        </div>
         <p className="noted">In your notebook, worth {state.board} evidence</p>
         <div className="row">
           <button ref={after} className="main-button" onClick={back}>Keep looking</button>
@@ -343,8 +405,10 @@ function Board(props: {
     if (verdict === "unclear") return setMessage("That could be more than one team. Give the full name.");
     if (verdict === "wrong") {
       const next = boardWorth(boardWrong(state, guess));
+      effect("wrong");
       setMessage(`Not ${guess}. Try again, the plate is still worth ${next} evidence.`);
     }
+    if (verdict === "right") effect("right");
     setTyped("");
     answer(verdict === "right", guess);
   };
@@ -358,16 +422,11 @@ function Board(props: {
   return (
     <>
       <h2 id="panel-name">Winners’ board</h2>
-      <p className="speech">Somebody took one of the plates. If I know the team, I can work out why.</p>
-      <p className="question" id="board-question">{question.text}</p>
+      {!state.hinted && <Speech id="board-ask" />}
+      <p className="question" id="board-question"><Words id={question.id} text={question.text} /></p>
       {state.hinted ? (
         <>
-          <div className="helper">
-            <img src={skipFace} alt="" width="56" height="56" />
-            <p>
-              <strong>Skip</strong> Stay calm. It’s one of these three.
-            </p>
-          </div>
+          <Speech id="board-hint" />
           <div className="choices" ref={choicesBox} tabIndex={-1} role="group" aria-labelledby="board-question">
             {teams.map((team) => (
               <button
@@ -419,7 +478,7 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
     return (
       <>
         <h2 id="panel-name">Tunnel door</h2>
-        <p className="speech">It’s locked. I need a better case before anyone gives me the key.</p>
+        <Speeches ids={["door-shut"]} />
         <p className="noted">
           {evidence(state)} of the {RULES.doorNeeds} evidence you need
         </p>
@@ -433,7 +492,7 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
   return (
     <>
       <h2 id="panel-name">The tunnel is open</h2>
-      <p className="speech">Boots, a key and a midnight meeting. Somebody at this ground knows where the cup went.</p>
+      <Speeches ids={["door-open"]} />
       <p className="total">
         <strong>{evidence(state)}</strong> of {MOST} evidence
       </p>

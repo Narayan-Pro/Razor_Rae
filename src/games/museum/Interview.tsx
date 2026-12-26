@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "re
 import { useClock } from "../../shared/clock";
 import { matchAny } from "../../shared/matchName";
 import { answerRight, answerWrong, count, currentQuestion, isOver, RULES as QUIZ, skip, type Question, type Round } from "../quiz/engine";
+import { effect, fetchVoices, hush, say } from "./audio";
+import { NO, YES } from "./lines";
+import { Speeches, Words } from "./Speech";
 import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, told, TOPICS, untilNext, type TopicId } from "./interview";
 import { SEASONS, type Case } from "./plot";
 
@@ -12,7 +15,7 @@ interface Props {
   state: Case;
   back: () => void;
   /** Lets the curator and Rae react in the room. */
-  react: (how: Reaction, words?: string) => void;
+  react: (how: Reaction) => void;
   /** Stops Rae from wandering off in the middle. */
   hold: (on: boolean) => void;
   finish: (topic: TopicId, right: number) => void;
@@ -36,9 +39,7 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
       <>
         <h2 id="panel-name">Mr Mehra, the curator</h2>
         <div role="status" className="admits">
-          {secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => (
-            <p className="speech" key={secret.after}>“{secret.says}”</p>
-          ))}
+          <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `secret-${secret.after}`)} />
         </div>
         <p className="noted">
           {done.right} right {done.right === 1 ? "answer" : "answers"}, worth {points} evidence.
@@ -55,10 +56,12 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
     return (
       <Questions
         first={asking.round}
+        topic={asking.topic}
         react={react}
         finish={(right) => {
           hold(false);
-          react("end", told(right).at(-1)!.says);
+          effect("admit");
+          react("end");
           finish(asking.topic, right);
         }}
       />
@@ -68,22 +71,22 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
   return (
     <>
       <h2 id="panel-name">Mr Mehra, the curator</h2>
-      <p className="speech">
-        {state.clues.includes("case") ? "“The glass isn’t broken? How odd. I’m sure I locked it.”" : "“A terrible business. I locked that case myself, at eleven.”"}
-      </p>
-      <p>
-        Get him talking about cricket. Each right answer is worth {INTERVIEW.pointsPerAnswer} evidence, and more of them make him let
-        things slip. You have {seconds(state.clues.length)} seconds
-        {state.clues.length > 0 ? `, with ${state.clues.length * INTERVIEW.secondsPerClue} extra for your clues` : ". Each clue you find first adds 5 more"}.
-      </p>
+      <Speeches ids={[state.clues.includes("case") ? "curator-glass" : "curator-hello", "curator-how"]} />
+      <ul className="facts">
+        <li><strong>{seconds(state.clues.length)}</strong> seconds</li>
+        <li><strong>{INTERVIEW.pointsPerAnswer}</strong> evidence per right answer</li>
+        <li><strong>+{state.clues.length > 0 ? state.clues.length * INTERVIEW.secondsPerClue : INTERVIEW.secondsPerClue}</strong> seconds {state.clues.length > 0 ? "from your clues" : "per clue you find first"}</li>
+      </ul>
       <p className="question" id="topic-name">What will you talk about?</p>
-      <div className="choices" role="group" aria-labelledby="topic-name">
+      <div className="choices topics" role="group" aria-labelledby="topic-name">
         {TOPICS.map((topic) => (
           <button
             key={topic.id}
             className="choice topic"
             onClick={() => {
               hold(true);
+              effect("tap");
+              void fetchVoices(topic.id).catch(() => {});
               react("start");
               setAsking({ topic: topic.id, round: startInterview(questionsFor(topic.id, questions, SEASONS), state.clues.length, Date.now()) });
             }}
@@ -100,12 +103,14 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
   );
 }
 
-function Questions({ first, react, finish }: { first: Round; react: Props["react"]; finish: (right: number) => void }) {
+function Questions({ first, topic, react, finish }: { first: Round; topic: TopicId; react: Props["react"]; finish: (right: number) => void }) {
   const [round, setRound] = useState(first);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState("");
   const field = useRef<HTMLInputElement>(null);
   const ended = useRef(false);
+  const asked = useRef<string | null>(null);
+  const reply = useRef<string | null>(null);
   const { now, left } = useClock(round.endsAt);
   const right = count(round, "right");
   const next = untilNext(right);
@@ -114,6 +119,16 @@ function Questions({ first, react, finish }: { first: Round; react: Props["react
 
   // Done straight after the tap, because phones only open the keyboard then.
   useLayoutEffect(() => field.current?.focus({ preventScroll: true }), []);
+  // His answer to the last one, and then the next question.
+  useEffect(() => {
+    if (!question || over || asked.current === question.id) return;
+    asked.current = question.id;
+    const next = { who: "rae", id: question.id, pack: topic } as const;
+    if (reply.current) void say({ who: "curator", id: reply.current }, next);
+    else void say(next);
+    reply.current = null;
+  }, [question, over]);
+  useEffect(() => hush, []);
   const end = () => {
     if (ended.current) return;
     ended.current = true;
@@ -135,10 +150,14 @@ function Questions({ first, react, finish }: { first: Round; react: Props["react
       setRound(answerRight(round, at));
       setMessage(`Yes, ${question.answers[0]}.`);
       react("right");
+      effect(told(right + 1).length > told(right).length ? "admit" : "right");
+      reply.current = `yes-${right % YES.length}`;
     } else {
       setRound(answerWrong(round, guess, at));
       setMessage(`Not ${guess}. Try again or skip.`);
       react("wrong");
+      effect("wrong");
+      void say({ who: "curator", id: `no-${round.misses.length % NO.length}` });
     }
     setTyped("");
   };
@@ -154,7 +173,7 @@ function Questions({ first, react, finish }: { first: Round; react: Props["react
           <span key={i} className={[i < right ? "got" : "", told(i + 1).length > told(i).length ? "slip" : ""].join(" ")} />
         ))}
       </div>
-      <p className="question" id="interview-question" aria-live="polite">{question.text}</p>
+      <p className="question" id="interview-question" aria-live="polite"><Words id={question.id} text={question.text} /></p>
       <form className="answer" onSubmit={submit}>
         <input
           ref={field}
@@ -177,6 +196,7 @@ function Questions({ first, react, finish }: { first: Round; react: Props["react
         <button
           className="quiet-button"
           onClick={() => {
+            effect("skip");
             setRound(skip(round, Date.now()));
             setMessage(`It was ${question.answers.join(" or ")}.`);
             setTyped("");

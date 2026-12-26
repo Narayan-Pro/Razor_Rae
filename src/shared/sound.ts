@@ -31,7 +31,7 @@ function fade(volume: number, at: number, rise: number, fall: number): GainNode 
 }
 
 /** A plain note. With "slideTo" it drops in pitch, like a drum. */
-function note(freq: number, at: number, length: number, volume: number, type: OscillatorType, slideTo?: number) {
+export function note(freq: number, at: number, length: number, volume: number, type: OscillatorType, slideTo?: number) {
   const osc = context!.createOscillator();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, at);
@@ -42,7 +42,7 @@ function note(freq: number, at: number, length: number, volume: number, type: Os
 }
 
 /** Filtered noise: claps, the crack of the bat and the roar of the crowd. */
-function noise(freq: number, at: number, length: number, volume: number, width = 1, rise = 0.003) {
+export function noise(freq: number, at: number, length: number, volume: number, width = 1, rise = 0.003) {
   const source = context!.createBufferSource();
   const filter = context!.createBiquadFilter();
   source.buffer = hiss;
@@ -102,8 +102,8 @@ async function playTune() {
   playing = { source, gain };
 }
 
-/** Starts the music. Browsers only allow sound after a tap, so call this from a button press. */
-export function startMusic() {
+/** Gets the sound ready. Browsers only allow sound after a tap, so call this from a button press. */
+export function wakeSound(): { context: AudioContext; output: GainNode } {
   if (!context) {
     context = new AudioContext();
     output = context.createGain();
@@ -118,6 +118,12 @@ export function startMusic() {
     });
   }
   void context.resume();
+  return { context, output };
+}
+
+/** Starts the music. Call this from a button press too. */
+export function startMusic() {
+  wakeSound();
   void playTune();
 }
 

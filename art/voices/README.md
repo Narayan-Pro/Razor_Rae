@@ -1,0 +1,16 @@
+# The voices
+
+Every spoken line in the museum is recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx),
+a free voice model (Apache 2.0). They are made-up voices, not copies of anyone. Rae is `am_michael`,
+Mr Mehra is `bm_george` and Skip is `am_puck`.
+
+The effects and the night in the background are made in the browser, in `src/games/museum/audio.ts`.
+
+## Recording again after changing a line
+
+1. Install `kokoro-onnx` and `soundfile`, and have `ffmpeg`. Download `kokoro-v1.0.onnx` and `voices-v1.0.bin`
+   from the `model-files-v1.0` release of kokoro-onnx.
+2. From the repository's folder: `node art/voices/list.mjs lines.json`
+3. `mkdir clips`, then `python art/voices/record.py lines.json kokoro-v1.0.onnx voices-v1.0.bin clips 0 1`.
+   Lines that are already in `clips` are skipped.
+4. `python art/voices/record.py lines.json pack clips src/games/museum/voice`
