@@ -21,3 +21,7 @@ Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase
 
 Needs Python 3.11 with `bpy==4.5.18`, `scikit-image`, `numpy` and `pillow`.
 `render_places.py` also needs free (CC0) files from polyhaven.com in an `as/` folder: `rooitou_park` (4k HDR, saved as `field.hdr`) and `herringbone_parquet` (2k), plus landscape pictures for the frames. Those landscapes were cut from two more CC0 panoramas there, `rooitou_park` and `bryanston_park_sunrise`.
+
+## Note
+
+The cartoon Rae made by the scripts in this folder is no longer in the game. The realistic one is made in [`human/`](human/README.md).

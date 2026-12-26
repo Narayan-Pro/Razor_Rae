@@ -9,7 +9,7 @@ import roomUrl from "./files/room.glb?url";
 import wallsUrl from "./files/walls.jpg";
 import { FLOOR, PLACES, START } from "./places";
 import type { Face, PlaceId } from "./plot";
-import { Rae, type Mood } from "./rae";
+import { loadLooks, Rae, type Mood } from "./rae";
 import { findPath, slide, type Spot } from "./walk";
 
 export interface BoardRow {
@@ -132,12 +132,13 @@ export class Room {
   async load(rows: BoardRow[]) {
     const models = new GLTFLoader();
     const pictures = new THREE.TextureLoader();
-    const [room, rae, floor, walls, props] = await Promise.all([
+    const [room, rae, looks, floor, walls, props] = await Promise.all([
       models.loadAsync(roomUrl),
       models.loadAsync(raeUrl),
+      loadLooks(),
       ...[floorUrl, wallsUrl, propsUrl].map((url) => pictures.loadAsync(url)),
-      document.fonts.load(`700 40px ${FONT}`),
-      document.fonts.load(`800 40px ${FONT}`),
+      // The signs can fall back to another font, so a font that fails must not stop the game.
+      ...[700, 800].map((weight) => document.fonts.load(`${weight} 40px ${FONT}`).catch(() => [])),
     ]);
     if (this.gone) return;
     for (const [name, map] of Object.entries({ floor, walls, props }) as [string, THREE.Texture][]) {
@@ -155,7 +156,7 @@ export class Room {
     this.signs(rows);
     this.dust();
 
-    this.rae = new Rae(rae, this.calm);
+    this.rae = new Rae(rae, looks, this.calm);
     this.scene.add(this.rae.group);
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.17, 0.21, 40).rotateX(-Math.PI / 2),
@@ -491,7 +492,7 @@ export class Room {
     let want = way;
     if (want === null) {
       if (!this.here) return;
-      if (this.rae.mood === "cheer") {
+      if (this.rae.mood === "cheer" || this.rae.mood === "proud") {
         // Good news is for sharing, so turn to the viewer.
         this.rae.glance = { side: 0, down: 0 };
         this.turnTo(Math.atan2(this.eye.x - this.at.x, this.eye.z - this.at.z), 6, dt);

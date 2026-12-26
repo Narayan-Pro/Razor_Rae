@@ -1,0 +1,15 @@
+from hero import *
+try:
+    setup(); b,o,rig=make(textures="paint" in sys.argv); clips(rig)
+    for ob in [b,*o.values()]:
+        ob.data.materials.clear()
+        for g in list(ob.vertex_groups):
+            if g.name not in rig.data.bones: ob.vertex_groups.remove(g)
+        while len(ob.data.uv_layers)>1: ob.data.uv_layers.remove(ob.data.uv_layers[-1])
+        ob.select_set(True)
+    rig.animation_data.action=None; rig.select_set(True)
+    for p in rig.pose.bones: p.rotation_quaternion=(1,0,0,0); p.location=(0,0,0)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath("raw.glb"),use_selection=True,export_animation_mode="ACTIONS",export_morph=True,export_morph_normal=False,export_morph_animation=False,export_skins=True,export_influence_nb=4,export_tangents=False,export_materials="NONE",export_force_sampling=False,export_optimize_animation_size=True,export_apply=False,export_yup=True)
+    print("exported",time.time()-T)
+except Exception: traceback.print_exc()
+done()

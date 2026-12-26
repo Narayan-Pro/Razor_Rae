@@ -1,0 +1,27 @@
+# The realistic Rae
+
+`src/games/museum/files/rae.glb` and the pictures in `src/games/museum/files/rae/` are made here.
+Rae is an invented person, not a likeness of a real player.
+
+## Where it all comes from
+
+| What | Source | Terms |
+| --- | --- | --- |
+| Body, face shapes, expressions | [MPFB2](https://github.com/makehumancommunity/mpfb2) `data/` | Assets CC0 |
+| Skin, clothes, shoes, hair, eyes, teeth | `makehuman-data` 1.1.1 from the Ubuntu archive | See below |
+| Movements | [CMU motion capture](https://github.com/una-dinosauria/cmu-mocap), clips 08_01, 77_08, 79_69 and 111_28 | Free to use, commercially too |
+
+The 2017 MakeHuman package labels its files AGPLv3, with an exception that puts exported models under CC0.
+MakeHuman's current `LICENSE.md` says its bundled assets, clothes and skins included, are released under CC0.
+We ship only an exported, reworked model and pictures, never the package's own files.
+
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
+## Making it again
+
+1. Install Blender 4.5 as the `bpy` Python package, and MPFB2 as an extension in its `user_default` folder.
+2. In a working folder next to `human/` (holding `mpfb2/` and the unpacked package as `deb/`), put these scripts,
+   a `bvh/` folder with the four clips, and empty `out/` and `blend/` folders.
+3. `python unpack.py`, then `python export.py paint`. This writes `raw.glb` and the pictures in `out/`.
+4. `gltf-transform resample raw.glb a.glb`, then `gltf-transform quantize a.glb rae.glb`.

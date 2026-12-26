@@ -24,7 +24,7 @@ export const PLACES: Record<PlaceId, Place> = {
   book: { marker: [-3.95, 1.25, -1.1], stand: { x: -2.72, z: -0.85 }, look: [-3.95, 0.8, -1.15], camera: [-3.15, 2.1, 1.6], aim: [-3.28, 1.2, -1] },
   balls: { marker: [-2.55, 1.45, -2.3], stand: { x: -1.75, z: -1.55 }, look: [-2.6, 1, -2.36], camera: [-1.9, 1.85, 1], aim: [-2.2, 1.3, -2.2] },
   board: { marker: [2.35, 2.1, -2.6], stand: { x: 1.15, z: -1.95 }, look: [2.35, 1.9, -2.75], camera: [2.05, 1.95, 0.75], aim: [2.05, 1.95, -2.75] },
-  door: { marker: [5, 1.75, -0.55], stand: { x: 4.4, z: -0.4 }, look: [5.2, 1.5, -0.55], camera: [2.7, 1.9, 1.9], aim: [4.75, 1.45, -0.6] },
+  door: { marker: [5, 1.75, -0.55], stand: { x: 4.05, z: -0.45 }, look: [5.2, 1.5, -0.55], camera: [2.7, 1.9, 1.9], aim: [4.75, 1.45, -0.6] },
 };
 
 export const FLOOR: Floor = {

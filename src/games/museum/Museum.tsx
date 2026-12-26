@@ -84,7 +84,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               } else if (id === "board") made.react("think", "smirk", "Somebody took one of the plates.");
               else if (doorOpens(now)) {
                 setState({ ...now, finished: true });
-                made.react("cheer", "grin");
+                made.react("proud", "grin");
               } else made.react("rest", "oh", "It is locked.");
             },
             leave: () => setHere(null),
