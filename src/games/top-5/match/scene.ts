@@ -4,17 +4,17 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import type { Heading } from "../engine";
-import { leatherBall } from "./ball";
+import { leatherBall } from "../../../shared/three/ball";
 import groundDepth from "./files/ground-depth.jpg";
 import groundPhoto from "./files/ground.jpg";
-import leather from "./files/leather.jpg";
+import leather from "../../../shared/three/files/leather.jpg";
 import light from "./files/light.hdr?url";
 import { BrokenGlass } from "./glass";
 import { inkOn } from "./ink";
 import { picturesOf, sparePicture } from "./photos";
-import { between, calm, easeBoth, Moves, paint, slowDown, standBack, write, type Room } from "./tools";
+import { between, calm, easeBoth, Moves, paint, slowDown, standBack, write, type Room } from "../../../shared/three/tools";
 
-export type { Room } from "./tools";
+export type { Room } from "../../../shared/three/tools";
 
 /** The opening of one screen. The player is taller than it, so the head comes out at the top. */
 const WIDTH = 1.5, HEIGHT = 2.02, PLAYER_WIDTH = 1.59, PLAYER_HEIGHT = 2.5;

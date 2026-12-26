@@ -56,7 +56,7 @@ export function Top5({ headings }: { headings: Heading[] }) {
 
 function HowToPlay({ onPlay }: { onPlay: () => void }) {
   return (
-    <section className="intro">
+    <section className="intro glass">
       <h1>Top 5</h1>
       <p className="lead">
         You get one record. Name the five players at the top of it, in any order, and each one goes to the right

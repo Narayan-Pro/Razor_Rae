@@ -68,7 +68,7 @@ export function SimpleResult({ round, onPlay }: { round: Round; onPlay: () => vo
   const lives = livesLeft(round);
 
   return (
-    <section className="result">
+    <section className="result glass">
       <h1 className="result-title">{all ? "You got the top 5" : round.gaveUp ? "Round over" : "Out of lives"}</h1>
       <p className="final-score"><span className="big-number">{score(round)}</span><span className="unit">points</span></p>
       <p className="tally">

@@ -36,7 +36,7 @@ export function NameThemAll({ conditions }: { conditions: Condition[] }) {
 
 function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
   return (
-    <section className="intro">
+    <section className="intro glass">
       <h1>Name Them All</h1>
       <p className="lead">
         You get one condition. Name as many players who fit it as you can in {RULES.roundMs / 1000} seconds, in any
@@ -135,7 +135,7 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   const all = found.length === condition.players.length;
 
   return (
-    <section className="result">
+    <section className="result glass">
       <h1>{all ? "You named them all" : isBest ? "New best for this list" : "Time’s up"}</h1>
       <p className="final-score"><span className="big-number">{score(round)}</span><span className="unit">points</span></p>
       <p className="tally">

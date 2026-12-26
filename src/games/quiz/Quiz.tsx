@@ -46,7 +46,7 @@ export function Quiz({ questions }: { questions: Question[] }) {
 
 function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
   return (
-    <section className="intro">
+    <section className="intro glass">
       <h1>One-Minute Quiz</h1>
       <p className="lead">
         Type as many answers as you can before the clock runs out. A surname is usually enough, and small
@@ -187,7 +187,7 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   }, []);
 
   return (
-    <section className="result">
+    <section className="result glass">
       <h1>{isBest ? "New best score" : "Time’s up"}</h1>
       <p className="final-score"><span className="big-number">{round.score}</span><span className="unit">points</span></p>
       {!isBest && oldBest > 0 && <p className="best">Your best is {oldBest}</p>}

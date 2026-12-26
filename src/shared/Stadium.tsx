@@ -1,5 +1,7 @@
-// The stadium that every game is played in: a big screen, the crowd, floodlights, a pitch, a bat and stumps.
+// The stadium that every game is played in. The ground, the bat and the stumps are in 3D behind the page
+// (three/arena.ts). The flat drawings here show only while 3D is loading, or when a device cannot draw it.
 import type { ReactNode, RefObject } from "react";
+import { theArena } from "./backdrop";
 import "./game.css";
 
 const CROWD = ["crowd-a", "crowd-b", "crowd-c", "crowd-d", "crowd-e"];
@@ -70,6 +72,7 @@ export function Stadium({ stage, screen, answer, under }: Parts) {
       </div>
       <div className="field">
         <div className="stadium-middle">{under}</div>
+        <div className="arena-view arena-play" />
         <Pitch />
       </div>
       <svg className="ball" viewBox="0 0 40 40" aria-hidden="true">
@@ -96,6 +99,11 @@ function ballAt(x: number, y: number, at: number, size = 1): Keyframe {
 /** A right answer: the bat hits the ball out of the ground. */
 export function hitSix(stage: Element | null) {
   if (!stage || lessMotion()) return;
+  const arena = theArena();
+  if (arena) {
+    arena.six();
+    return;
+  }
   const bat = centre(stage, ".bat");
   const middle = stage.clientWidth * 0.3;
   stage.querySelector(".bat")!.animate(
@@ -123,6 +131,11 @@ export function hitSix(stage: Element | null) {
 /** A wrong answer: the ball beats the bat and the stumps go flying. */
 export function bowled(stage: Element | null) {
   if (!stage || lessMotion()) return;
+  const arena = theArena();
+  if (arena) {
+    arena.bowled();
+    return;
+  }
   const stumps = centre(stage, ".stumps");
   const timing = { duration: 900, delay: 320, easing: "ease-out" };
   stage.querySelector(".bat")!.animate(

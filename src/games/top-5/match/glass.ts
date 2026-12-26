@@ -1,6 +1,6 @@
 // Pieces of broken glass, kept ready and thrown when a screen breaks.
 import * as THREE from "three";
-import { between } from "./tools";
+import { between } from "../../../shared/three/tools";
 
 const PIECES = 130;
 const SECONDS = 1.8;
