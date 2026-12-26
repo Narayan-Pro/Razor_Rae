@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } 
 import { matchAny } from "../../shared/matchName";
 import type { Question } from "../quiz/engine";
 import skipFace from "./files/skip.jpg";
+import { answerPoints, INTERVIEW, told } from "./interview";
+import { Interview, type Reaction } from "./Interview";
 import {
   BOARD_NOTE,
   boardRight,
@@ -15,16 +17,20 @@ import {
   findClue,
   isClue,
   newCase,
+  questioned,
   readCase,
   RULES,
   winners,
   type Case,
+  type Face,
   type PlaceId,
 } from "./plot";
+import type { Mood } from "./person";
 import type { BoardRow, Room } from "./room";
 
 const SAVE = "museum-test";
 const NAMES: Record<PlaceId, string> = {
+  curator: "The curator",
   case: CLUES.case.place,
   prints: CLUES.prints.place,
   book: CLUES.book.place,
@@ -33,7 +39,7 @@ const NAMES: Record<PlaceId, string> = {
   door: "Tunnel door",
 };
 const PLACE_IDS = Object.keys(NAMES) as PlaceId[];
-const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints;
+const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + INTERVIEW.mostAnswers * INTERVIEW.pointsPerAnswer;
 
 function load(): Case {
   try {
@@ -81,6 +87,9 @@ export function Museum({ questions }: { questions: Question[] }) {
               if (isClue(id)) {
                 setState(findClue(now, id));
                 made.react(id === "prints" ? "crouch" : "think", CLUES[id].face, CLUES[id].says);
+              } else if (id === "curator") {
+                made.react("rest", "smirk", now.curator ? "" : "Can I ask you something?");
+                made.curatorReact("think", "worried");
               } else if (id === "board") made.react("think", "smirk", "Somebody took one of the plates.");
               else if (doorOpens(now)) {
                 setState({ ...now, finished: true });
@@ -142,6 +151,31 @@ export function Museum({ questions }: { questions: Question[] }) {
     return () => watch.disconnect();
   }, [here]);
 
+  // Lift the panel above a phone's on-screen keyboard.
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const fit = () => document.documentElement.style.setProperty("--keyboard", `${Math.max(0, Math.round(innerHeight - view.height - view.offsetTop))}px`);
+    view.addEventListener("resize", fit);
+    view.addEventListener("scroll", fit);
+    return () => {
+      view.removeEventListener("resize", fit);
+      view.removeEventListener("scroll", fit);
+    };
+  }, []);
+
+  const talking = useRef(false);
+  const hold = (on: boolean) => {
+    talking.current = on;
+    room.current?.hold(on);
+  };
+  const curatorReacts = (how: Reaction, words = "") => {
+    const him: Record<Reaction, [Mood, Face]> = { start: ["think", "smirk"], right: ["think", "worried"], wrong: ["proud", "stern"], end: ["rest", "worried"] };
+    room.current?.curatorReact(...him[how], words);
+    if (how === "right") room.current?.react("rest", "grin");
+    else room.current?.react(how === "wrong" ? "think" : "rest", how === "end" ? "oh" : "smirk");
+  };
+
   const goBack = () => {
     const from = here;
     room.current?.stepBack();
@@ -154,10 +188,10 @@ export function Museum({ questions }: { questions: Question[] }) {
     room.current?.stepBack();
   };
 
-  const found = (id: PlaceId) => (id === "board" ? state.board !== null : id === "door" ? state.finished : state.clues.includes(id));
+  const found = (id: PlaceId) => (id === "curator" ? state.curator !== null : id === "board" ? state.board !== null : id === "door" ? state.finished : state.clues.includes(id));
 
   return (
-    <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !notebook.current?.open && goBack()}>
+    <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !talking.current && !notebook.current?.open && goBack()}>
       <h1 className="unseen">The Stolen Trophy: the museum</h1>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
 
@@ -187,7 +221,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {found(id) ? <path d="m6 12.5 4 4 8-9" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
+                {found(id) ? <path d="m6 12.5 4 4 8-9" /> : id === "curator" ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
               </svg>
               <span>{NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
             </button>
@@ -197,7 +231,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       {status === "ready" && !here && !moved && (
         <p className="tip">
-          The cup has gone. Tap the floor to walk, or tap a marker to take a closer look.
+          The cup has gone. Tap the floor to walk, or tap a marker to look closer or talk.
           <span className="keys"> The arrow keys work too.</span>
         </p>
       )}
@@ -219,6 +253,16 @@ export function Museum({ questions }: { questions: Question[] }) {
       {here && (
         <section className="panel" ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
           {isClue(here) && <ClueCard id={here} back={goBack} />}
+          {here === "curator" && (
+            <Interview
+              questions={questions}
+              state={state}
+              back={goBack}
+              react={curatorReacts}
+              hold={hold}
+              finish={(topic, right) => setState((now) => questioned(now, topic, right))}
+            />
+          )}
           {here === "board" && (
             <Board
               question={board[state.season - 1]!}
@@ -395,6 +439,7 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
       </p>
       <p className="noted">
         {missed > 0 ? `You can still find ${missed} more ${missed === 1 ? "clue" : "clues"} in here. ` : "You found every clue. "}
+        {!state.curator && "You haven’t questioned the curator yet. "}
         This is the end of the museum test.
       </p>
       <div className="row">
@@ -406,7 +451,13 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
 }
 
 function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElement | null>; state: Case; again: () => void }) {
-  const notes = [...state.clues.map((id) => ({ text: CLUES[id].note, points: RULES.cluePoints })), ...(state.board === null ? [] : [{ text: BOARD_NOTE, points: state.board }])];
+  const right = state.curator?.right ?? 0;
+  const notes = [
+    ...state.clues.map((id) => ({ text: CLUES[id].note, points: RULES.cluePoints })),
+    ...(state.board === null ? [] : [{ text: BOARD_NOTE, points: state.board }]),
+    // What he admitted, with the points for the answers it took.
+    ...(state.curator ? told(right).map(({ note, after }, i, all) => ({ text: note, points: answerPoints(all[i + 1]?.after ?? right) - answerPoints(after) })) : []),
+  ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>
       <div className="page">

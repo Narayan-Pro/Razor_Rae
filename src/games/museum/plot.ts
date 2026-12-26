@@ -1,8 +1,9 @@
 // The story and scoring of the museum, kept apart from the 3D so they can be tested.
 import type { Question } from "../quiz/engine";
+import { answerPoints, TOPICS, type TopicId } from "./interview";
 
-export type PlaceId = "case" | "prints" | "book" | "balls" | "board" | "door";
-export type Face = "smirk" | "oh" | "grin";
+export type PlaceId = "curator" | "case" | "prints" | "book" | "balls" | "board" | "door";
+export type Face = "smirk" | "oh" | "grin" | "worried" | "stern";
 
 /** Change these numbers to change the balance. A wrong answer never ends the game or sends the player back. */
 export const RULES = {
@@ -25,11 +26,11 @@ export interface Clue {
   face: Face;
 }
 
-export const CLUES: Record<Exclude<PlaceId, "board" | "door">, Clue> = {
+export const CLUES: Record<Exclude<PlaceId, "board" | "door" | "curator">, Clue> = {
   case: {
     place: "Empty case",
-    note: "The case was opened with a key.",
-    says: "The cup’s gone, but the glass isn’t broken. Whoever did this had a key.",
+    note: "The glass isn’t broken. Did the thief have a key?",
+    says: "The cup’s gone, but the glass isn’t broken. Did somebody have a key?",
     face: "oh",
   },
   prints: {
@@ -62,13 +63,15 @@ export interface Case {
   hinted: boolean;
   /** Points from the board, once it is answered. */
   board: number | null;
+  /** How the talk with the curator went, once it is over. */
+  curator: { topic: TopicId; right: number } | null;
   finished: boolean;
 }
 
 export const SEASONS = 10;
 
 export function newCase(random: () => number = Math.random): Case {
-  return { clues: [], season: 1 + Math.floor(random() * SEASONS), misses: [], hinted: false, board: null, finished: false };
+  return { clues: [], season: 1 + Math.floor(random() * SEASONS), misses: [], hinted: false, board: null, curator: null, finished: false };
 }
 
 export const isClue = (id: PlaceId): id is keyof typeof CLUES => id in CLUES;
@@ -94,7 +97,12 @@ export function boardRight(state: Case): Case {
 export const callSkip = (state: Case): Case => (state.board === null ? { ...state, hinted: true } : state);
 
 export function evidence(state: Case): number {
-  return state.clues.length * RULES.cluePoints + (state.board ?? 0);
+  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + answerPoints(state.curator?.right ?? 0);
+}
+
+/** The first talk is the one that counts. */
+export function questioned(state: Case, topic: TopicId, right: number): Case {
+  return state.curator ? state : { ...state, curator: { topic, right } };
 }
 
 export const doorOpens = (state: Case): boolean => evidence(state) >= RULES.doorNeeds;
@@ -122,10 +130,12 @@ export function readCase(saved: string | null): Case | null {
     const value = JSON.parse(saved ?? "null") as Partial<Case> | null;
     if (!value || !Array.isArray(value.clues) || !Array.isArray(value.misses)) return null;
     const { season, board } = value;
+    const talk = value.curator;
+    const curator = talk && TOPICS.some(({ id }) => id === talk.topic) && Number.isInteger(talk.right) && talk.right >= 0 ? { topic: talk.topic, right: talk.right } : null;
     if (!Number.isInteger(season) || season! < 1 || season! > SEASONS) return null;
     if (board !== null && typeof board !== "number") return null;
     const clues = [...new Set(value.clues)].filter((id) => typeof id === "string" && id in CLUES);
-    return { clues, season: season!, misses: value.misses.map(String), hinted: value.hinted === true, board, finished: value.finished === true };
+    return { clues, season: season!, misses: value.misses.map(String), hinted: value.hinted === true, board, curator, finished: value.finished === true };
   } catch {
     return null;
   }

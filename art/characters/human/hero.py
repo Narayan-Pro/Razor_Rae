@@ -33,14 +33,15 @@ def morph(ob,D):
     for f,d in D.items(): k=ob.shape_key_add(name=f,from_mix=False); k.data.foreach_set("co",(co.reshape(-1,3)+d[:n]).ravel())
 def keep(ob,fn):
     bm=bmesh.new(); bm.from_mesh(ob.data); dead=[v for v in bm.verts if not fn(v,bm)]; bmesh.ops.delete(bm,geom=dead,context="VERTS"); bm.to_mesh(ob.data); bm.free()
-def make(brow="eyebrow012",hair="short01",textures=True,**more):
+def make(brow="eyebrow012",hair="short01",textures=True,painter=None,down=27,**more):
     b,o=build(hair=hair,brow=brow,**more); rig=b.parent; rig.name="rig"
     D=deltas(len(b.data.vertices))
     lips=np.zeros(len(b.data.vertices)); li=b.vertex_groups["lips"].index
     for v in b.data.vertices:
         for g in v.groups:
             if g.group==li: lips[v.index]=g.weight
-    if textures:
+    if painter: painter(b,o,lips)
+    elif textures:
         uv,t,co,vi=tri(b); inb=b.vertex_groups["body"].index; ok=np.array([any(g.group==inb for g in v.groups) for v in b.data.vertices]); t=t[ok[vi[t]].all(-1)]
         paint.skin("assets/skins/textures/young_lightskinned_male_diffuse3.png",uv,t,co[vi],lips[vi])
         uv,t,co,vi=tri(o["outfit"]); paint.whites(uv,t,co[vi]); paint.rest(brow,hair)
@@ -61,7 +62,7 @@ def make(brow="eyebrow012",hair="short01",textures=True,**more):
     def put(ob,m): ob.data.materials.clear(); ob.data.materials.append(m)
     put(b,mat("skin",tex=I("skin.jpg"),normal=I("skin_n.jpg"),nstr=.5,rough=.5,sss=.1)); put(o["outfit"],mat("whites",tex=I("whites.jpg"),normal=I("whites_n.jpg"),rough=.9)); put(o["shoes"],mat("shoes",tex=I("shoes.jpg"),rough=.6)); put(o["eyes"],mat("eyes",tex="blend/eyes.png",alpha=True,rough=.08)); put(o["teeth"],mat("teeth",tex=I("teeth.jpg"),rough=.3))
     for k in("brows","lashes","hair"): put(o[k],mat(k,tex="blend/"+k+".png",alpha=True,rough=.75))
-    lower_arms(b,o,rig)
+    lower_arms(b,o,rig,down)
     return b,o,rig
 def lower_arms(b,o,rig,down=27):
     """Makes 'arms nearly down' the model's own shape, so hanging arms do not swell the shoulders."""

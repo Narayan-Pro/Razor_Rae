@@ -54,15 +54,15 @@ def whites(uv,tris,pos):
     c=c*(1-s_[...,None])+green*(v/.8)[...,None]*s_[...,None]
     Image.fromarray((np.clip(c,0,1)*255).astype("uint8")).save("out/whites.jpg",quality=88)
     Image.open(A+"normal.png").convert("RGB").resize((1024,1024),Image.LANCZOS).save("out/whites_n.jpg",quality=88)
-def cut(src,n,z):
+def cut(src,n,z,colour=None):
     a=np.asarray(Image.open(src).convert("RGBA")).astype(float)/255; al=a[...,3:]; c=a[...,:3]*al; w=al.copy()
     def B(q,r):
         for ax in(0,1):
             c=np.cumsum(np.pad(q,[(r+1,r) if i==ax else (0,0) for i in range(3)],mode='edge'),axis=ax); n=c.shape[ax]; q=(np.take(c,range(2*r+1,n),ax)-np.take(c,range(0,n-2*r-1),ax))/(2*r+1)
         return q
     f=B(c,6)/(B(w,6)+1e-4); mean=c.sum((0,1))/al.sum(); f=np.where(B(w,6)>.02,f,mean); rgb=np.where(al>.6,a[...,:3],f)
-    if n=="hair": g=rgb@[.3,.59,.11]; g=g/ (g*al[...,0]).sum()*al.sum(); g=np.clip(g,0,2.6)**1.9; rgb=g[...,None]*np.array([.062,.036,.021])
-    if n in("brows","lashes"): rgb=rgb*0+np.array([.035,.02,.013] if n=="brows" else [.03,.02,.02])
+    if n=="hair": g=rgb@[.3,.59,.11]; g=g/ (g*al[...,0]).sum()*al.sum(); g=np.clip(g,0,2.6)**1.9; rgb=g[...,None]*np.array(colour or [.062,.036,.021])
+    if n in("brows","lashes"): rgb=rgb*0+np.array(colour or ([.035,.02,.013] if n=="brows" else [.03,.02,.02]))
     o=np.concatenate([rgb**(1/2.2) if n in("hair","brows","lashes") else rgb,al],-1); im=Image.fromarray((np.clip(o,0,1)*255).astype("uint8")).resize((z,z),Image.LANCZOS); im.save(f"out/{n}.webp",quality=88,exact=True); im.save(f"blend/{n}.png")
 def rest(brow,hair):
     A="assets/"

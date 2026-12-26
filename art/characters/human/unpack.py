@@ -1,7 +1,7 @@
 # Takes the free MakeHuman clothes, hair and skins out of the unpacked package, as files the MPFB add-on can load.
 import numpy as np,glob,os,shutil,sys
 D="../human/deb/usr/share/makehuman/data/"; O="assets/"
-W=["clothes/male_casualsuit01","clothes/male_casualsuit06","clothes/shoes05","clothes/shoes06","hair/short01","hair/short02","hair/short04","eyes/high-poly","eyebrows/eyebrow001","eyebrows/eyebrow006","eyebrows/eyebrow010","eyebrows/eyebrow012","eyelashes/eyelashes01","teeth/teeth_base"]
+W=["clothes/male_casualsuit01","clothes/male_casualsuit06","clothes/shoes05","clothes/male_elegantsuit01","clothes/shoes01","clothes/shoes03","hair/short03","clothes/shoes06","hair/short01","hair/short02","hair/short04","eyes/high-poly","eyebrows/eyebrow001","eyebrows/eyebrow006","eyebrows/eyebrow010","eyebrows/eyebrow012","eyelashes/eyelashes01","teeth/teeth_base"]
 for w in W:
     os.makedirs(O+w,exist_ok=True)
     for f in glob.glob(D+w+"/*"):

@@ -1,7 +1,14 @@
-// Rae: a realistic person, moved by recorded human motion. Blends the clips, turns the head, blinks and talks.
+// The realistic people, moved by recorded human motion. Blends the clips, turns the head, blinks and talks.
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Face } from "./plot";
+import curatorBrowsUrl from "./files/curator/brows.webp?url";
+import curatorHairUrl from "./files/curator/hair.webp?url";
+import suitUrl from "./files/curator/outfit.jpg?url";
+import suitFoldsUrl from "./files/curator/outfit_n.jpg?url";
+import curatorShoesUrl from "./files/curator/shoes.jpg?url";
+import curatorSkinUrl from "./files/curator/skin.jpg?url";
+import curatorLinesUrl from "./files/curator/skin_n.jpg?url";
 import browsUrl from "./files/rae/brows.webp?url";
 import eyesUrl from "./files/rae/eyes.webp?url";
 import hairUrl from "./files/rae/hair.webp?url";
@@ -13,8 +20,18 @@ import teethUrl from "./files/rae/teeth.jpg?url";
 import whitesUrl from "./files/rae/whites.jpg?url";
 import whitesFoldsUrl from "./files/rae/whites_n.jpg?url";
 
-/** The parts of the model and what each is made of. */
-const LOOKS: Record<string, { map: string; bumps?: string; bumpiness?: number; roughness: number; cutOut?: number; tint?: number }> = {
+interface Look {
+  map?: string;
+  bumps?: string;
+  bumpiness?: number;
+  roughness: number;
+  metalness?: number;
+  cutOut?: number;
+  tint?: number;
+}
+
+/** The parts of each model and what they are made of. */
+export const RAE: Record<string, Look> = {
   skin: { map: skinUrl, bumps: skinBumpsUrl, bumpiness: 0.45, roughness: 0.56 },
   outfit: { map: whitesUrl, bumps: whitesFoldsUrl, bumpiness: 1, roughness: 0.92 },
   shoes: { map: shoesUrl, roughness: 0.6 },
@@ -24,9 +41,20 @@ const LOOKS: Record<string, { map: string; bumps?: string; bumpiness?: number; r
   lashes: { map: lashesUrl, roughness: 0.8, cutOut: 0.35 },
   hair: { map: hairUrl, roughness: 0.78, cutOut: 0.55, tint: 0x9c8c80 },
 };
+export const MEHRA: Record<string, Look> = {
+  skin: { map: curatorSkinUrl, bumps: curatorLinesUrl, bumpiness: 0.6, roughness: 0.6 },
+  outfit: { map: suitUrl, bumps: suitFoldsUrl, bumpiness: 0.7, roughness: 0.95 },
+  shoes: { map: curatorShoesUrl, roughness: 0.45 },
+  eyes: RAE.eyes!,
+  teeth: RAE.teeth!,
+  brows: { map: curatorBrowsUrl, roughness: 0.8, cutOut: 0.35 },
+  lashes: RAE.lashes!,
+  hair: { map: curatorHairUrl, roughness: 0.8, cutOut: 0.55 },
+  glasses: { roughness: 0.35, metalness: 0.8, tint: 0x4a3a28 },
+};
 export type Looks = Map<string, THREE.MeshStandardMaterial>;
 
-export async function loadLooks(): Promise<Looks> {
+export async function loadLooks(parts: Record<string, Look>): Promise<Looks> {
   const pictures = new THREE.TextureLoader();
   const load = async (url: string, colour: boolean) => {
     const picture = await pictures.loadAsync(url);
@@ -37,9 +65,9 @@ export async function loadLooks(): Promise<Looks> {
   };
   return new Map(
     await Promise.all(
-      Object.entries(LOOKS).map(async ([part, look]) => {
-        const [map, normalMap] = await Promise.all([load(look.map, true), look.bumps ? load(look.bumps, false) : null]);
-        const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: look.roughness, color: look.tint ?? 0xffffff });
+      Object.entries(parts).map(async ([part, look]) => {
+        const [map, normalMap] = await Promise.all([look.map ? load(look.map, true) : null, look.bumps ? load(look.bumps, false) : null]);
+        const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: look.roughness, metalness: look.metalness ?? 0, color: look.tint ?? 0xffffff });
         if (look.bumpiness) material.normalScale.setScalar(look.bumpiness);
         if (look.cutOut) Object.assign(material, { alphaTest: look.cutOut, alphaToCoverage: true });
         if (part === "hair" || part === "outfit" || part === "lashes") material.side = THREE.DoubleSide;
@@ -71,6 +99,8 @@ const FACES: Record<Face, Partial<Record<Feature, number>>> = {
   smirk: { smile: 0.22 },
   oh: { open: 0.28, brows: 0.85 },
   grin: { smile: 1, open: 0.16, brows: 0.25 },
+  worried: { brows: 0.7, open: 0.08 },
+  stern: { frown: 0.8 },
 };
 
 /** How far the walking recording travels in one full pair of steps, in metres. */
@@ -78,7 +108,7 @@ const STRIDE = 1.738;
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
 
-export class Rae {
+export class Person {
   readonly group = new THREE.Group();
   mood: Mood = "rest";
   /** Radians to turn the head, from straight ahead. */
@@ -99,6 +129,7 @@ export class Rae {
   private r = new THREE.Quaternion();
   private p = new THREE.Quaternion();
 
+  /** Not everyone knows every movement, but everyone can stand. */
   constructor(gltf: GLTF, looks: Looks, private calm: boolean) {
     this.group.add(gltf.scene);
     const meshes: THREE.SkinnedMesh[] = [];
@@ -109,7 +140,7 @@ export class Rae {
       const look = looks.get(mesh.name);
       if (!look) throw new Error(`Nothing says what ${mesh.name} looks like`);
       mesh.material = look;
-      mesh.castShadow = !["brows", "lashes", "eyes", "teeth"].includes(mesh.name);
+      mesh.castShadow = !["brows", "lashes", "eyes", "teeth", "glasses"].includes(mesh.name);
       mesh.receiveShadow = mesh.name === "skin" || mesh.name === "outfit";
       mesh.frustumCulled = false;
       if (mesh.morphTargetDictionary) this.faces.push(mesh);
@@ -125,7 +156,8 @@ export class Rae {
     this.mixer = new THREE.AnimationMixer(gltf.scene);
     for (const name of CLIPS) {
       const clip = THREE.AnimationClip.findByName(gltf.animations, name);
-      if (!clip) throw new Error(`The model has no movement called ${name}`);
+      if (!clip && name === "stand") throw new Error("The model cannot stand");
+      if (!clip) continue;
       const action = this.mixer.clipAction(clip).play();
       if (name === "walk") action.timeScale = 0;
       else if (calm) action.timeScale = 0;
@@ -155,7 +187,8 @@ export class Rae {
     const talking = this.time < this.talkUntil;
     this.walked += moved;
 
-    const now: Clip = walking ? "walk" : this.mood === "rest" ? "stand" : this.mood;
+    const wanted: Clip = walking ? "walk" : this.mood === "rest" ? "stand" : this.mood;
+    const now = this.clips.has(wanted) ? wanted : "stand";
     let sum = 0;
     for (const [name, clip] of this.clips) {
       clip.share += ((name === now ? 1 : 0) - clip.share) * ease(walking ? 11 : 5);
@@ -164,8 +197,8 @@ export class Rae {
     }
     for (const { action, share } of this.clips.values()) action.setEffectiveWeight(share / sum);
     // The legs follow the ground covered, so the feet do not slide.
-    const walk = this.clips.get("walk")!.action;
-    walk.time = ((this.walked / STRIDE) % 1) * walk.getClip().duration;
+    const walk = this.clips.get("walk")?.action;
+    if (walk) walk.time = ((this.walked / STRIDE) % 1) * walk.getClip().duration;
     this.mixer.update(dt);
 
     this.looking.side += ((walking ? 0 : this.glance.side) - this.looking.side) * ease(5);

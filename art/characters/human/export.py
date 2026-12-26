@@ -1,6 +1,8 @@
 from hero import *
 try:
-    setup(); b,o,rig=make(textures="paint" in sys.argv); clips(rig)
+    setup(); paints="paint" in sys.argv
+    if "curator" in sys.argv: from curator import make_curator,curator_clips; b,o,rig=make_curator(textures=paints); curator_clips(rig)
+    else: b,o,rig=make(textures=paints); clips(rig)
     for ob in [b,*o.values()]:
         ob.data.materials.clear()
         for g in list(ob.vertex_groups):

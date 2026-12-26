@@ -16,7 +16,7 @@ def mat(name,col=None,tex=None,normal=None,rough=.6,alpha=False,nstr=1,sss=0):
         t=n.new("ShaderNodeTexImage"); t.image=bpy.data.images.load(os.path.abspath(normal)); t.image.colorspace_settings.name="Non-Color"; q=n.new("ShaderNodeNormalMap"); q.inputs[0].default_value=nstr; l.new(t.outputs[0],q.inputs[1]); l.new(q.outputs[0],b.inputs["Normal"])
     if sss: b.inputs["Subsurface Weight"].default_value=sss; b.inputs["Subsurface Radius"].default_value=(.012,.005,.003); b.inputs["Subsurface Scale"].default_value=1
     return m
-def build(skin="young_lightskinned_male_diffuse3",hair="short02",brow="eyebrow001",outfit="male_casualsuit01",rig="game_engine",eye="brown_eye",macro={},face=FACE):
+def build(skin="young_lightskinned_male_diffuse3",hair="short02",brow="eyebrow001",outfit="male_casualsuit01",rig="game_engine",eye="brown_eye",shoes="shoes05",macro={},face=FACE):
     from bl_ext.user_default.mpfb.services.humanservice import HumanService as H
     from bl_ext.user_default.mpfb.services.targetservice import TargetService as TS
     bpy.ops.wm.read_factory_settings(use_empty=True) if False else [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]
@@ -32,7 +32,7 @@ def build(skin="young_lightskinned_male_diffuse3",hair="short02",brow="eyebrow00
     def add(key,path,kind): o[key]=H.add_mhclo_asset(A+path,b,asset_type=kind,subdiv_levels=0,material_type="NONE")
     add("eyes","eyes/high-poly/high-poly.mhclo","Eyes"); add("brows",f"eyebrows/{brow}/{brow}.mhclo","Eyebrows"); add("lashes","eyelashes/eyelashes01/eyelashes01.mhclo","Eyelashes"); add("teeth","teeth/teeth_base/teeth_base.mhclo","Teeth")
     if hair: add("hair",f"hair/{hair}/{hair}.mhclo","Hair")
-    add("outfit",f"clothes/{outfit}/{outfit}.mhclo","Clothes"); add("shoes","clothes/shoes05/shoes05.mhclo","Clothes")
+    add("outfit",f"clothes/{outfit}/{outfit}.mhclo","Clothes"); add("shoes",f"clothes/{shoes}/{shoes}.mhclo","Clothes")
     def put(ob,m): ob.data.materials.clear(); ob.data.materials.append(m)
     put(b,mat("skin",tex=f"assets/skins/textures/{skin}.png",rough=.5,sss=.12))
     put(o["eyes"],mat("eyes",tex=f"assets/eyes/materials/{eye}.png",rough=.08,alpha=True)); put(o["teeth"],mat("teeth",tex="assets/teeth/materials/teeth.png",rough=.3))
@@ -40,7 +40,7 @@ def build(skin="young_lightskinned_male_diffuse3",hair="short02",brow="eyebrow00
     if hair: put(o["hair"],mat("hair",tex=f"assets/hair/{hair}/{hair}_diffuse.png",alpha=True,rough=.55))
     C="assets/clothes/"
     if outfit=="male_casualsuit01": put(o["outfit"],mat("whites",tex="whites.png",normal=C+"male_casualsuit01/male_casualsuit01_normal.png",rough=.85))
-    put(o["shoes"],mat("shoes",tex=C+"shoes05/shoes05_diffuse.png",rough=.6))
+    put(o["shoes"],mat("shoes",tex=C+f"{shoes}/{shoes}_diffuse.png",rough=.6))
     return b,o
 def studio(w=500,h=700,samples=24):
     s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.device="CPU"; s.cycles.samples=samples; s.cycles.use_denoising=True; s.render.resolution_x=w; s.render.resolution_y=h; s.render.resolution_percentage=100

@@ -2,14 +2,15 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import curatorUrl from "./files/curator.glb?url";
 import floorUrl from "./files/floor.jpg";
 import propsUrl from "./files/props.jpg";
 import raeUrl from "./files/rae.glb?url";
 import roomUrl from "./files/room.glb?url";
 import wallsUrl from "./files/walls.jpg";
-import { FLOOR, PLACES, START } from "./places";
+import { CURATOR, FLOOR, PLACES, START } from "./places";
 import type { Face, PlaceId } from "./plot";
-import { loadLooks, Rae, type Mood } from "./rae";
+import { loadLooks, MEHRA, Person, RAE, type Mood } from "./person";
 import { findPath, slide, type Spot } from "./walk";
 
 export interface BoardRow {
@@ -97,7 +98,10 @@ export class Room {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
-  private rae!: Rae;
+  private rae!: Person;
+  private curator!: Person;
+  /** While this is on, Rae stays put. */
+  private held = false;
   private board!: ReturnType<typeof wordsTexture>;
   private motes?: THREE.Points;
   private at: Spot = { ...START };
@@ -132,10 +136,12 @@ export class Room {
   async load(rows: BoardRow[]) {
     const models = new GLTFLoader();
     const pictures = new THREE.TextureLoader();
-    const [room, rae, looks, floor, walls, props] = await Promise.all([
+    const [room, rae, looks, curator, curatorLooks, floor, walls, props] = await Promise.all([
       models.loadAsync(roomUrl),
       models.loadAsync(raeUrl),
-      loadLooks(),
+      loadLooks(RAE),
+      models.loadAsync(curatorUrl),
+      loadLooks(MEHRA),
       ...[floorUrl, wallsUrl, propsUrl].map((url) => pictures.loadAsync(url)),
       // The signs can fall back to another font, so a font that fails must not stop the game.
       ...[700, 800].map((weight) => document.fonts.load(`${weight} 40px ${FONT}`).catch(() => [])),
@@ -156,8 +162,13 @@ export class Room {
     this.signs(rows);
     this.dust();
 
-    this.rae = new Rae(rae, looks, this.calm);
-    this.scene.add(this.rae.group);
+    this.rae = new Person(rae, looks, this.calm);
+    this.curator = new Person(curator, curatorLooks, this.calm);
+    this.curator.group.position.set(CURATOR.x, 0, CURATOR.z);
+    this.curator.group.rotation.y = CURATOR.heading;
+    this.curator.mood = "think";
+    this.curator.setFace("worried");
+    this.scene.add(this.rae.group, this.curator.group, this.shadowUnder(CURATOR));
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.17, 0.21, 40).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0, toneMapped: false, depthWrite: false }),
@@ -340,6 +351,20 @@ export class Room {
     this.scene.add(this.motes);
   }
 
+  /** A soft shadow for someone who stands still, because the lamp's own shadows only reach the things near Rae. */
+  private shadowUnder({ x, z }: Spot) {
+    const { texture } = wordsTexture(64, 64, (ink) => {
+      const dark = ink.createRadialGradient(32, 32, 2, 32, 32, 31);
+      dark.addColorStop(0, "rgb(0 0 0 / 0.6)");
+      dark.addColorStop(1, "rgb(0 0 0 / 0)");
+      ink.fillStyle = dark;
+      ink.fillRect(0, 0, 64, 64);
+    });
+    const spot = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, toneMapped: false }));
+    spot.position.set(x, 0.019, z);
+    return spot;
+  }
+
   private listen() {
     const on = <K extends keyof WindowEventMap>(name: K, run: (event: WindowEventMap[K]) => void) => {
       window.addEventListener(name, run);
@@ -349,14 +374,14 @@ export class Room {
     on("keydown", (event) => {
       const way = move[event.code];
       const typing = (event.target as HTMLElement).closest?.("input, dialog");
-      if (!way || typing || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!way || typing || this.held || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       this.keys.add(way);
     });
     on("keyup", (event) => this.keys.delete(move[event.code] ?? ""));
     on("blur", () => this.keys.clear());
     const press = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0 || this.held) return;
       const box = this.canvas.getBoundingClientRect();
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, 1 - ((event.clientY - box.top) / box.height) * 2), this.camera);
@@ -405,6 +430,19 @@ export class Room {
     this.rae.mood = mood;
     this.rae.setFace(face);
     if (words) this.rae.talk(words);
+  }
+
+  curatorReact(mood: Mood, face: Face, words = "") {
+    this.curator.mood = mood;
+    this.curator.setFace(face);
+    this.curator.hush();
+    if (words) this.curator.talk(words);
+  }
+
+  /** Keeps Rae where they are, for a talk that a stray tap should not end. */
+  hold(on: boolean) {
+    this.held = on;
+    if (on) this.keys.clear();
   }
 
   showBoard(rows: BoardRow[]) {
@@ -462,6 +500,8 @@ export class Room {
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
     this.rae.update(dt, moved);
+    this.watchRae();
+    this.curator.update(dt, 0);
     this.moveCamera(this.calm ? 1 : 1 - Math.exp(-(this.here ? 3.2 : 4.5) * dt));
     const ring = this.ring.material as THREE.MeshBasicMaterial;
     ring.opacity = Math.max(0, ring.opacity - dt * (this.path.length ? 0.35 : 3));
@@ -508,6 +548,12 @@ export class Room {
       this.rae.glance = { side: THREE.MathUtils.clamp(side, -0.75, 0.75), down: THREE.MathUtils.clamp(down * 0.6, -0.15, 0.4) };
     }
     this.turnTo(want, way === null ? 6 : 11, dt);
+  }
+
+  /** The curator keeps an eye on Rae. */
+  private watchRae() {
+    const to = Math.atan2(this.at.x - CURATOR.x, this.at.z - CURATOR.z) - CURATOR.heading;
+    this.curator.glance = { side: THREE.MathUtils.clamp(to, -0.8, 0.8), down: 0 };
   }
 
   private turnTo(want: number, speed: number, dt: number) {

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
+import { INTERVIEW, questionsFor, seconds, SECRETS, startInterview, told, TOPICS, untilNext } from "./interview";
 import { FLOOR, PLACES, START } from "./places";
-import { boardRight, boardWorth, boardWrong, callSkip, choices, CLUES, doorOpens, evidence, findClue, newCase, readCase, RULES, SEASONS, winners } from "./plot";
+import { boardRight, boardWorth, boardWrong, callSkip, choices, CLUES, doorOpens, evidence, findClue, newCase, questioned, readCase, RULES, SEASONS, winners } from "./plot";
 import { findPath, isFree, slide } from "./walk";
 
 const ids = Object.keys(CLUES) as (keyof typeof CLUES)[];
@@ -51,10 +52,43 @@ describe("the winners' board", () => {
   });
 });
 
+describe("questioning the curator", () => {
+  it("pays one point for each right answer, up to ten, and only once", () => {
+    expect(evidence(questioned(newCase(), "cup", 4))).toBe(4);
+    expect(evidence(questioned(newCase(), "cup", 30))).toBe(INTERVIEW.mostAnswers);
+    const done = questioned(newCase(), "cup", 4);
+    expect(questioned(done, "worlds", 9)).toBe(done);
+  });
+  it("always tells you something, and more for more right answers", () => {
+    expect(told(0)).toHaveLength(1);
+    expect(told(INTERVIEW.mostAnswers)).toHaveLength(SECRETS.length);
+    expect(untilNext(0)).toBe(2);
+    expect(untilNext(INTERVIEW.mostAnswers)).toBeNull();
+  });
+  it("gives more time for clues found first", () => {
+    const round = startInterview(approved, 4, 1000);
+    expect(round.endsAt).toBe(1000 + 80_000);
+    expect(seconds(0)).toBe(60);
+  });
+  it("has plenty of questions on every topic, none shared and none answered on the wall", () => {
+    const lists = TOPICS.map(({ id }) => questionsFor(id, approved, SEASONS).map((question) => question.id));
+    for (const list of lists) expect(list.length).toBeGreaterThan(30);
+    expect(new Set(lists.flat()).size).toBe(lists.flat().length);
+    expect(lists[0]).not.toContain("winner-2008");
+    expect(lists[0]).not.toContain("winner-season-10");
+    expect(lists[0]).toContain("winner-2018");
+  });
+});
+
 describe("a saved game", () => {
   it("comes back the same", () => {
-    const state = boardWrong(findClue(newCase(), "book"), "Mumbai");
+    const state = questioned(boardWrong(findClue(newCase(), "book"), "Mumbai"), "players", 3);
     expect(readCase(JSON.stringify(state))).toEqual(state);
+  });
+  it("still opens if it was saved before the curator came", () => {
+    const { curator, ...old } = findClue(newCase(), "case");
+    expect(curator).toBeNull();
+    expect(readCase(JSON.stringify(old))).toEqual({ ...old, curator: null });
   });
   it("is ignored when it is missing or damaged", () => {
     for (const bad of [null, "", "{", "[]", "{}", '{"clues":[],"misses":[],"season":99,"board":null}']) expect(readCase(bad)).toBeNull();
