@@ -233,6 +233,13 @@ describe("the stolen cup", () => {
 });
 
 describe("the voices", () => {
+  it("say everything a suspect can admit or answer", () => {
+    for (const who of SUSPECT_IDS) {
+      const { secrets, yes, no } = SUSPECTS[who];
+      const ids = [...secrets.map((secret) => `secret-${secret.after}`), ...yes.map((_, i) => `yes-${i}`), ...no.map((_, i) => `no-${i}`), "nothing", "caught"];
+      for (const id of ids) if (who !== "curator" || !["nothing", "caught"].includes(id)) expect(LINES[`${who}-${id}`]?.who, `${who}-${id}`).toBe(who);
+    }
+  });
   const files = import.meta.glob<Record<string, { text: string; sound: string }>>("./voice/*.json", { eager: true, import: "default" });
   const recorded = Object.fromEntries(Object.entries(files).map(([path, pack]) => [path.slice(8, -5), pack])) as Record<PackId, Record<string, { text: string; sound: string }>>;
   it("have no recordings left over", () => expect(Object.keys(recorded).sort()).toEqual(Object.keys(packs(approved)).sort()));

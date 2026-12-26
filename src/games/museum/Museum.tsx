@@ -636,7 +636,7 @@ function Proofs({ state, lie, accuse }: { state: Case; lie: LieId; accuse: (id: 
         ))}
       </div>
       <p className="verdict" role="status">
-        {misses.length > 0 && `“${LINES[`${LIES[lie].who}-nothing`]!.text}” Try another clue. `}Worth {lieWorth(state, lie)} evidence and {LIES[lie].spare ? "one wrong call that won’t count" : `${LIES[lie].seconds} more seconds`}
+        {misses.length > 0 && `“${LINES[`${LIES[lie].who}-nothing`]!.text}” Try another clue. `}Worth {lieWorth(state, lie)} evidence and {LIES[lie].spare ? `one wrong ${lie === "news" ? "call" : "name"} that won’t count` : `${LIES[lie].seconds} more seconds`}
       </p>
     </>
   );

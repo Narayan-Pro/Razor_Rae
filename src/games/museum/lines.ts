@@ -95,6 +95,7 @@ const SUITE: Record<string, Line> = {
   "owner-dare": { who: "owner", text: "It won’t help you. That lock only opens for five names, and I choose the list." },
   "owner-how": rae("Five lamps, five names. Get them all, and I’ll see what’s in there."),
   "owner-enough": { who: "owner", text: "Enough! I’ll open it myself." },
+  ...suspectLines("owner"),
   "safe-shut": rae("Five lamps on the door, and no keyhole. I’ll have to get the owner talking."),
   "cup-look": rae("So this is the stolen cup. It’s light, and the gold is only paint. And one of these winners is wrong. Which one?"),
   "cup-no": rae("No, that one’s right. It must be another."),

@@ -6,6 +6,12 @@ exec(Q_[Q_.index('T_=Matrix.Translation'):Q_.index("# ---- floor: carpet")])
 paper=mat("paper","f4efe0",.95); inkm=mat("inkm","38404a",.9); lampm=mat("lampm","ffe2ae",.4,emit=7); black=mat("blk","191b1e",.4); velvet=mat("velvet","6d1f2b",.9)
 green_=mat("wallg","1f4a40",.75,bump=("noise",50,.002)); green2=mat("wallg2","25564a",.75,bump=("noise",50,.002)); wal=mat("walnut","6a3d22",.38,bump=("noise",9,.002)); wal2=mat("walnut2","47270f",.4,bump=("noise",9,.002)); par=mat("parq","8a5a34",.4,bump=("noise",14,.002)); par2=mat("parq2","7a4c2a",.4,bump=("noise",14,.002)); par3=mat("parq3","986540",.4,bump=("noise",14,.002))
 rugm=mat("rugm","7a2430",.98,bump=("noise",200,.004)); rugn=mat("rugn","1f2f47",.98,bump=("noise",200,.004)); rugg=mat("rugg","d2ab63",.98); lea=mat("lea","6b3220",.42,bump=("noise",60,.003)); lea2=mat("lea2","27483f",.42,bump=("noise",60,.003)); safem=mat("safem","39424b",.38); safei=mat("safei","5c1d26",.95); curt=mat("curt","8a2b36",.9,bump=("noise",90,.002)); shade_=mat("shadeg","1d6a4c",.3,emit=.35); lampsh=mat("lampsh","f0d9a8",.8,emit=1.5); red_=mat("stampr","b3281c",.8)
+def flat(L,m,wall=False):
+    # only the side that is seen, so that the picture has more room for it
+    V=[];F=[]
+    for (x,y,z),(a,b,c),t in L:
+        n=len(V); q=[Vector((sx*a,0,sz*c)) if wall else Vector((sx*a,sz*b,c)) for sx,sz in((-1,-1),(1,-1),(1,1),(-1,1))]; V+=[tuple(Vector((x,y,z))+(t@p if t else p)) for p in q]; F.append((n,n+1,n+2,n+3))
+    return surf(V,F,m,smooth=False)
 # ---- floor: a herringbone of dark wood, and a fine rug
 G("floor"); plane_((0,(Y0+Y1)/2,-.002),X1-X0,Y1-Y0,par2); A=([],[],[]); w=.10; l=.40
 for k in range(-90,91):
@@ -13,22 +19,22 @@ for k in range(-90,91):
         for x,y,h in((k+8*n+2,k+.5,(2,.5)),(k+.5,k-5+8*n,(.5,2))):   # one block across, one along
             x*=w; y*=w; p=((x-y)*.7071,(x+y)*.7071-.3)
             if X0-.1<p[0]<X1+.1 and Y0-.1<p[1]<Y1-.02: A[R.randrange(3)].append(((*p,.001),(h[0]*w-.0012,h[1]*w-.0012,.002),Rot(math.pi/4,3,"Z")))
-for q,m in zip(A,(par,par2,par3)): boxes(q,m)
+for q,m in zip(A,(par,par2,par3)): flat(q,m)
 def rug(cx,cy,hx,hy):
     cube_((cx,cy,.008),(hx,hy,.006),rugn,.003); cube_((cx,cy,.0105),(hx-.10,hy-.10,.0045),rugm,0)
-    for i,(d,t) in enumerate(((.045,.008),(.10,.010),(.20,.005))):
-        for sg in(-1,1): cube_((cx,cy+sg*(hy-d),.0152),(hx-d,t/2+.002,.0008),rugg,0); cube_((cx+sg*(hx-d),cy,.0152),(t/2+.002,hy-d,.0008),rugg,0)
+    for d,t in((.10,.034),(.215,.030)):
+        for sg in(-1,1): flat([((cx,cy+sg*(hy-d),.0155),(hx-d+t/2,t/2,.0008),None)],rugg); flat([((cx+sg*(hx-d),cy,.0155),(t/2,hy-d-t/2,.0008),None)],rugg)
     D_=[]
     for i in range(int(hx*2/.24)-2): 
-        for sg in(-1,1): D_.append(((cx-hx+.30+i*.24,cy+sg*(hy-.15),.0152),(.022,.022,.0008),Rot(math.pi/4,3,"Z")))
+        for sg in(-1,1): D_.append(((cx-hx+.36+i*.24,cy+sg*(hy-.157),.0155),(.021,.021,.0008),Rot(math.pi/4,3,"Z")))
     for i in range(int(hx*2/.42)-1): D_.append(((cx-hx+.42+i*.42,cy,.0152),(.075,.075,.0008),Rot(math.pi/4,3,"Z")))
-    boxes(D_,rugg); boxes([((x,y,.0162),(.045,.045,.0008),t) for (x,y,z),(a,b,c),t in D_ if a>.05],rugn)
+    flat(D_,rugg); flat([((x,y,.0162),(.045,.045,.0008),t) for (x,y,z),(a,b,c),t in D_ if a>.05],rugn)
 rug(.45,.05,2.05,1.02)
 # ---- walls: green paper over walnut panels
 G("walls"); W0,W1,S0,S1=-4.0,-1.45,.98,2.50; SX,SZ,SR=.62,1.42,.33     # the window, and the middle of the safe
 def back(a,b,z0,z1,m=green_): cube_(((a+b)/2,Y1+.06,(z0+z1)/2),((b-a)/2,.06,(z1-z0)/2),m,0)
 back(X0-.1,W0,0,HT); back(W0,W1,0,S0); back(W0,W1,S1,HT); back(W1,SX-SR-.04,0,HT); back(SX+SR+.04,X1+.1,0,HT); back(SX-SR-.04,SX+SR+.04,0,SZ-SR-.04); back(SX-SR-.04,SX+SR+.04,SZ+SR+.04,HT)
-boxes([((x,Y1-.001,1.98),(.045,.002,.97),None) for x in np.arange(X0+.12,X1,.26) if not(W0-.1<x<W1+.1) and abs(x-SX)>.5],green2)
+flat([((x,Y1-.003,1.98),(.045,.002,.97),None) for x in np.arange(X0+.12,X1,.26) if not(W0-.1<x<W1+.1) and abs(x-SX)>.5],green2,True)
 def panels(a,b):
     cube_(((a+b)/2,Y1-.010,.49),((b-a)/2,.012,.49),wal,0); cube_(((a+b)/2,Y1-.026,.985),((b-a)/2,.028,.022),wal2,.006); cube_(((a+b)/2,Y1-.022,.06),((b-a)/2,.026,.06),wal2,.006); n=max(1,round((b-a)/.62)); w=(b-a)/n
     for i in range(n): cube_((a+w*(i+.5),Y1-.026,.52),(w/2-.07,.010,.33),wal2,.006); cube_((a+w*(i+.5),Y1-.034,.52),(w/2-.095,.010,.305),wal,.008)
@@ -38,7 +44,7 @@ cube_((0,Y1-.03,HT-.05),(5,.05,.05),wal2,.01)
 for z in(S0,S1): cube_(((W0+W1)/2,Y1+.01,z),((W1-W0)/2+.06,.07,.035),wal2,.006)
 for x in(W0,(W0+W1)/2,W1): cube_((x,Y1+.01,(S0+S1)/2),(.034,.06,(S1-S0)/2),wal2,.006)
 cyl_(((W0+W1)/2,Y1-.12,2.68),.018,W1-W0+.9,brass,(1,0,0)); [ball_((x,Y1-.12,2.68),.036,brass) for x in(W0-.46,W1+.46)]
-for a,b in((W0-.42,W0+.16),(W1-.16,W1+.42)): sheet(lambda u,v:(a+(b-a)*((u-.5)*(1-.34*math.exp(-((v-.62)/.16)**2))+.5),Y1-.115-.032*math.sin(u*math.pi*10),2.66-2.60*v),90,14,curt); cube_(((a+b)/2,Y1-.115,1.05),((b-a)*.34,.048,.022),rugg,.008)
+for a,b in((W0-.42,W0+.16),(W1-.16,W1+.42)): sheet(lambda u,v:(a+(b-a)*((u-.5)*(1-.34*math.exp(-((v-.38)/.16)**2))+.5),Y1-.115-.032*math.sin(u*math.pi*10),2.66-2.60*(1-v)),90,14,curt); cube_(((a+b)/2,Y1-.115,1.05),((b-a)*.34,.048,.022),rugg,.008)
 # left: the door back. Right: a wall with framed photographs
 for y,h in((-2.0,.6),(1.5,.5)): cube_((X0-.05,y,HT/2),(.05,h,HT/2),green_,0)
 cube_((X0-.05,-.2,2.56),(.05,1.2,.39),green_,0); cube_((X0-.03,-1.03,1.2),(.045,.37,1.2),green_,0); cube_((X0-.03,.63,1.2),(.045,.37,1.2),green_,0)
