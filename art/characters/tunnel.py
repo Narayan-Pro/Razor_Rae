@@ -41,7 +41,7 @@ for k in range(13):
         o=cube_((x+dy*.98,y+dy*.1,.0135),(.011,.050-.25*abs(dy),.001),mud,0); o.rotation_euler[2]=.1
 # ---- walls: painted brick, green below and cream above
 G("walls")
-for a,b,z0,z1 in((X0-.1,1.35,0,HT),(3.35,X1+.1,0,HT),(1.35,3.35,2.36,HT)): cube_(((a+b)/2,Y1+.10,(z0+z1)/2),((b-a)/2,.075,(z1-z0)/2),grout,0)
+for a,b,z0,z1 in((X0-.1,-5.225,0,HT),(-5.225,-4.275,2.1,HT),(-4.275,1.35,0,HT),(3.35,X1+.1,0,HT),(1.35,3.35,2.36,HT)): cube_(((a+b)/2,Y1+.10,(z0+z1)/2),((b-a)/2,.075,(z1-z0)/2),grout,0)
 def boxes(L,m,back=True):
     # many small boxes as one mesh, because adding them one by one is very slow
     V=[];F=[]
@@ -61,10 +61,16 @@ def bricks(x0,x1,z0,z1,m,skip=()):
                 if b-a>.03: L.append((((a+b)/2,Y1+.012,z),((b-a)/2-.005,.018+R.uniform(0,.0035),bh/2-.005),None))
             x+=bw
     boxes(L,m,False)
-hole=[(1.35,3.35,0,2.36)]
+hole=[(1.35,3.35,0,2.36),(-5.225,-4.275,0,2.1)]
 bricks(X0,X1,.12,1.29,paintg,hole); bricks(X0,X1,1.35,HT,paintc,hole)
-cube_(((X0+1.35)/2,Y1-.012,1.32),((1.35-X0)/2,.022,.03),dark,0); cube_(((X1+3.35)/2,Y1-.012,1.32),((X1-3.35)/2,.022,.03),dark,0)
-cube_(((X0+1.35)/2,Y1-.01,.06),((1.35-X0)/2,.025,.06),dark,0); cube_(((X1+3.35)/2,Y1-.01,.06),((X1-3.35)/2,.025,.06),dark,0)
+for a,b in((X0,-5.225),(-4.275,1.35)): cube_(((a+b)/2,Y1-.012,1.32),((b-a)/2,.022,.03),dark,0); cube_(((a+b)/2,Y1-.01,.06),((b-a)/2,.025,.06),dark,0)
+cube_(((X1+3.35)/2,Y1-.012,1.32),((X1-3.35)/2,.022,.03),dark,0)
+cube_(((X1+3.35)/2,Y1-.01,.06),((X1-3.35)/2,.025,.06),dark,0)
+# the dressing room door: teal panels, a frosted window with the light on behind it, and a brass handle
+for x in(-5.225,-4.275): cube_((x,Y1-.005,1.06),(.05,.05,1.06),wood2,.006)
+cube_((-4.75,Y1-.005,2.13),(.525,.05,.05),wood2,.006); cube_((-4.75,Y1+.07,1.04),(.43,.03,1.04),mat("door3","1d5a52",.5),.004); cube_((-4.75,Y1+.05,.012),(.43,.08,.012),steel,0)
+cube_((-4.75,Y1+.035,1.60),(.27,.012,.27),wood2,.006); cube_((-4.75,Y1+.028,1.60),(.23,.012,.23),mat("frost","ffe3b0",.5,emit=2.2),0); cube_((-4.75,Y1+.015,1.60),(.008,.008,.23),wood2,0); cube_((-4.75,Y1+.035,.62),(.28,.012,.40),mat("door4","174b44",.5),.01)
+cube_((-4.42,Y1+.03,1.04),(.03,.012,.10),brass,.004); cyl_((-4.44,Y1-.005,1.05),.011,.12,brass,(1,0,0)); cube_((-4.75,Y1-.03,2.30),(.46,.015,.095),cream,.006)
 # the grass store: a deep doorway with shelves
 D_=1.25
 for x in(1.35,3.35): cube_((x+(-.05 if x<2 else .05),Y1+D_/2,1.18),(.05,D_/2,1.18),paintc,0)
@@ -88,7 +94,7 @@ for x in np.arange(X0+.9,X1,1.9): cube_((x,Y1-.45,HT-.06),(.09,.45,.09),conc2,0)
 for z,r_,m in((2.62,.045,rust),(2.74,.03,steel),(2.50,.022,rust)):
     cyl_(((X0+X1)/2,Y1-.10,z),r_,X1-X0,m,(1,0,0))
     for x in np.arange(X0+.7,X1,1.3): cube_((x,Y1-.06,z),(.018,.06,r_+.012),dark,0)
-lamps=[-4.5,-1.05,.42,4.2]
+lamps=[-3.35,-1.05,.42,4.2]
 glow=mat("lampglow","ffe9c0",.4,emit=9)
 for x in lamps:
     cube_((x,Y1-.10,2.24),(.17,.05,.085),dark,.012); cube_((x,Y1-.155,2.24),(.135,.02,.055),glow,.01)
@@ -210,7 +216,7 @@ marker(at(3.25,Y1-.42,0,math.radians(-70)))
 cyl_((1.02,Y1-.30,.14),.13,.28,steel); ring((1.02,Y1-.30,.28),.132,.007,steel); 
 for i in range(5): cyl_((5.0,-1.95,.05+i*.035),.10-.0*i,.03,mat("cone","d4541a",.6))
 # posters
-for x,w,h,m in((-5.2,.24,.34,cream),(-1.75,.30,.22,cream)): cube_((x,Y1-.022,1.86),(w,.010,h),m,.004); 
+for x,w,h,m in((4.72,.24,.34,cream),(-1.75,.30,.22,cream)): cube_((x,Y1-.022,1.86),(w,.010,h),m,.004); 
 # ---- light
 def pt(loc,p,col,r=.06): q=D.lights.new("p","POINT");q.energy=p;q.color=lin(col)[:3];q.shadow_soft_size=r;o=D.objects.new("p",q);bpy.context.collection.objects.link(o);o.location=loc
 for x in lamps: pt((x,Y1-.42,2.20),34,"ffcf8c",.09)

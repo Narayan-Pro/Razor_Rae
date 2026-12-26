@@ -2,9 +2,9 @@
 import type { Question } from "../quiz/engine";
 import { answerPoints, INTERVIEW, SUSPECT_IDS, SUSPECTS, told, type SuspectId, type TopicId } from "./interview";
 
-export type AreaId = "museum" | "tunnel";
-export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow";
-export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch";
+export type AreaId = "museum" | "tunnel" | "dressing";
+export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin";
+export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit";
 export type Face = "smirk" | "oh" | "grin" | "worried" | "stern";
 
 /** Change these numbers to change the balance. A wrong answer never ends the game or sends the player back. */
@@ -17,12 +17,9 @@ export const RULES = {
   boardLeast: 4,
   /** Evidence needed to open the tunnel. An excellent board is enough alone, and so is an average one plus the clues. */
   doorNeeds: 10,
-  /** For picking the clue that proves the groundsman is lying. */
-  liePoints: 4,
+  /** Taken off for each wrong clue held up against a lie, which always pays at least the smallest amount. */
   lieWrongCost: 1,
   lieLeast: 1,
-  /** More time to question him, once he has been caught out. */
-  lieSeconds: 15,
 };
 
 export interface Clue {
@@ -77,11 +74,30 @@ export const CLUES: Record<ClueId, Clue> = {
     says: "There’s a round dent in the straw, just the size of the cup. So that’s how it left.",
     face: "oh",
   },
+  ice: {
+    place: "Ice bucket",
+    note: "Fresh ice and a bandage. Somebody is treating a bad ankle in the dressing room.",
+    says: "Fresh ice, and a bandage. Somebody’s treating a bad ankle in here.",
+    face: "smirk",
+  },
+  locker: {
+    place: "Captain’s locker",
+    note: "The captain’s boots aren’t in his locker. They’re the muddy pair in the tunnel.",
+    says: "Everybody’s boots are in their lockers, except the captain’s. His are the muddy pair in the tunnel.",
+    face: "oh",
+  },
+  bin: {
+    place: "Rubbish bin",
+    note: "A note in the bin: “Move the cup tonight, or everyone hears about your ankle.”",
+    says: "“Move the cup tonight, or everyone hears about your ankle.” So the captain’s being threatened.",
+    face: "oh",
+  },
 };
 
 export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
   museum: { clues: ["case", "prints", "book", "balls"], places: ["curator", "case", "prints", "book", "balls", "board", "door"] },
-  tunnel: { clues: ["keys", "boots", "barrow"], places: ["groundsman", "keys", "boots", "barrow", "pitch", "back"] },
+  tunnel: { clues: ["keys", "boots", "barrow"], places: ["groundsman", "keys", "boots", "barrow", "dressing", "pitch", "back"] },
+  dressing: { clues: ["ice", "locker", "bin"], places: ["captain", "ice", "locker", "bin", "exit"] },
 };
 
 export const BOARD_NOTE = "A note behind the winners’ board: “Tunnel, midnight. Bring the key.”";
@@ -103,13 +119,66 @@ export interface Case {
   /** How the talk with each suspect went, once it is over. */
   curator: Talk | null;
   groundsman: Talk | null;
-  /** The groundsman's lie: the clues that did not prove it, and the points once one did. */
-  lie: { misses: ProofId[]; points: number | null };
+  captain: Talk | null;
+  /** Each lie: the clues that did not prove it, and the points once one did. */
+  lies: Record<LieId, { misses: ProofId[]; points: number | null }>;
   /** Quiz questions that have come up, so that they do not come up again. */
   asked: string[];
   /** The tunnel door has been opened. */
   finished: boolean;
 }
+
+type ProofId = ClueId | "board" | "borrowed";
+export type LieId = "key" | "room" | "fit" | "alone";
+
+export interface Lie {
+  who: SuspectId;
+  /** Only these notes show that it is a lie. */
+  proofs: ProofId[];
+  /** Notes that can be offered beside the proof. Any that could also seem to prove it must be left out. */
+  others: ProofId[];
+  points: number;
+  /** More time to question them, once they have been caught out. */
+  seconds: number;
+  note: string;
+}
+
+export const LIES: Record<LieId, Lie> = {
+  key: {
+    who: "groundsman",
+    proofs: ["keys", "borrowed"],
+    others: ["boots", "board", "prints", "barrow", "case", "balls", "book"],
+    points: 4,
+    seconds: 15,
+    note: "The groundsman lied. He had the tunnel key all along.",
+  },
+  room: {
+    who: "captain",
+    proofs: ["locker"],
+    others: ["ice", "balls", "book", "case"],
+    points: 2,
+    seconds: 5,
+    note: "The captain lied. He left the dressing room tonight.",
+  },
+  fit: {
+    who: "captain",
+    proofs: ["ice"],
+    others: ["barrow", "book", "locker", "case", "balls"],
+    points: 2,
+    seconds: 5,
+    note: "The captain lied. He’s hurt, and he’s hiding it.",
+  },
+  alone: {
+    who: "captain",
+    proofs: ["bin"],
+    others: ["locker", "case", "barrow", "ice", "balls", "book"],
+    points: 2,
+    seconds: 5,
+    note: "The captain lied. Somebody told him to move the cup.",
+  },
+};
+const LIE_IDS = Object.keys(LIES) as LieId[];
+export const liesOf = (who: SuspectId) => LIE_IDS.filter((id) => LIES[id].who === who);
 
 export const SEASONS = 10;
 
@@ -123,10 +192,15 @@ export function newCase(random: () => number = Math.random): Case {
     board: null,
     curator: null,
     groundsman: null,
-    lie: { misses: [], points: null },
+    captain: null,
+    lies: noLies(),
     asked: [],
     finished: false,
   };
+}
+
+function noLies(): Case["lies"] {
+  return Object.fromEntries(LIE_IDS.map((id) => [id, { misses: [], points: null }])) as unknown as Case["lies"];
 }
 
 export const isClue = (id: string): id is ClueId => id in CLUES;
@@ -153,11 +227,11 @@ export const callSkip = (state: Case): Case => (state.board === null ? { ...stat
 
 export function evidence(state: Case): number {
   const talks = SUSPECT_IDS.reduce((sum, who) => sum + answerPoints(state[who]?.right ?? 0), 0);
-  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.lie.points ?? 0) + talks;
+  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
 }
 
 /** The most evidence there is to find so far. */
-export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.liePoints + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
+export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
 
 export const cluesIn = (state: Case, area: AreaId): number => state.clues.filter((id) => AREAS[area].clues.includes(id)).length;
 
@@ -166,28 +240,32 @@ export function questioned(state: Case, who: SuspectId, topic: TopicId, right: n
   return state[who] ? state : { ...state, [who]: { topic, right }, asked: [...new Set([...state.asked, ...asked])] };
 }
 
-// The groundsman says that he never touched the key. Only these two notes show that he did.
-type ProofId = ClueId | "board" | "borrowed";
-const PROOFS: ProofId[] = ["keys", "borrowed"];
-
-/** Clues to hold up against his lie: one that proves it, if Rae has one, and up to three that do not. */
-export function accusations(state: Case): { id: ProofId; note: string; proves: boolean }[] {
+/** Clues to hold up against a lie: one that proves it, if Rae has one, and up to three that do not. */
+export function accusations(state: Case, lie: LieId): { id: ProofId; note: string; proves: boolean }[] {
   const has: { id: ProofId; note: string }[] = state.clues.map((id) => ({ id, note: CLUES[id].note }));
   if (state.board !== null) has.push({ id: "board", note: BOARD_NOTE });
   const borrowed = SUSPECTS.curator.secrets[2]!;
   if (state.curator && told("curator", state.curator.right).includes(borrowed)) has.push({ id: "borrowed", note: borrowed.note });
-  const proof = PROOFS.map((id) => has.find((one) => one.id === id)).find(Boolean);
-  const others = ["boots", "board", "prints", "barrow", "case", "balls", "book"].flatMap((id) => has.filter((one) => one.id === id)).slice(0, 3);
+  const proof = LIES[lie].proofs.map((id) => has.find((one) => one.id === id)).find(Boolean);
+  const others = LIES[lie].others.flatMap((id) => has.filter((one) => one.id === id)).slice(0, 3);
   return [...(proof ? [{ ...proof, proves: true }] : []), ...others.map((one) => ({ ...one, proves: false }))].sort((a, b) => a.note.localeCompare(b.note));
 }
 
-export const lieWorth = (state: Case): number => Math.max(RULES.lieLeast, RULES.liePoints - state.lie.misses.length * RULES.lieWrongCost);
+export const lieWorth = (state: Case, lie: LieId): number => Math.max(RULES.lieLeast, LIES[lie].points - state.lies[lie].misses.length * RULES.lieWrongCost);
 
-export function accuse(state: Case, id: ProofId): Case {
-  if (state.lie.points !== null || state.lie.misses.includes(id)) return state;
-  const proves = accusations(state).some((one) => one.id === id && one.proves);
-  return { ...state, lie: proves ? { ...state.lie, points: lieWorth(state) } : { ...state.lie, misses: [...state.lie.misses, id] } };
+export function accuse(state: Case, lie: LieId, id: ProofId): Case {
+  const { misses, points } = state.lies[lie];
+  if (points !== null || misses.includes(id)) return state;
+  const proves = accusations(state, lie).some((one) => one.id === id && one.proves);
+  return { ...state, lies: { ...state.lies, [lie]: proves ? { misses, points: lieWorth(state, lie) } : { misses: [...misses, id], points } } };
 }
+
+/** More seconds for questioning somebody, for the lies they have been caught in. */
+export const caughtSeconds = (state: Case, who: SuspectId): number =>
+  liesOf(who).reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : LIES[id].seconds), 0);
+
+/** The groundsman is the one who points Rae to the dressing room. */
+export const dressingOpens = (state: Case): boolean => state.groundsman !== null;
 
 export const doorOpens = (state: Case): boolean => evidence(state) >= RULES.doorNeeds;
 
@@ -211,9 +289,10 @@ export function choices(board: readonly Question[], season: number): string[] {
 /** Reads a saved game, or gives nothing if it is missing or damaged. */
 export function readCase(saved: string | null): Case | null {
   try {
-    const value = JSON.parse(saved ?? "null") as Partial<Case> | null;
+    // Games saved before the captain came had one lie, the groundsman's.
+    const value = JSON.parse(saved ?? "null") as (Partial<Case> & { lie?: Case["lies"][LieId] }) | null;
     if (!value || !Array.isArray(value.clues) || !Array.isArray(value.misses)) return null;
-    const { season, board, lie } = value;
+    const { season, board } = value;
     if (!Number.isInteger(season) || season! < 1 || season! > SEASONS) return null;
     if (board !== null && typeof board !== "number") return null;
     const talk = (who: SuspectId): Talk | null => {
@@ -222,16 +301,24 @@ export function readCase(saved: string | null): Case | null {
     };
     const words = (list: unknown) => (Array.isArray(list) ? list.map(String) : []);
     const finished = value.finished === true;
+    const [groundsman, captain] = [talk("groundsman"), talk("captain")];
+    const lies = noLies();
+    for (const id of LIE_IDS) {
+      const was = value.lies?.[id] ?? (id === "key" ? value.lie : undefined);
+      lies[id] = { misses: words(was?.misses) as ProofId[], points: typeof was?.points === "number" ? was.points : null };
+    }
+    const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman)) ? value.area : "museum";
     return {
-      area: finished && value.area === "tunnel" ? "tunnel" : "museum",
+      area,
       clues: [...new Set(value.clues)].filter((id) => typeof id === "string" && id in CLUES),
       season: season!,
       misses: value.misses.map(String),
       hinted: value.hinted === true,
       board,
       curator: talk("curator"),
-      groundsman: talk("groundsman"),
-      lie: { misses: words(lie?.misses) as ProofId[], points: typeof lie?.points === "number" ? lie.points : null },
+      groundsman,
+      captain,
+      lies,
       asked: words(value.asked),
       finished,
     };

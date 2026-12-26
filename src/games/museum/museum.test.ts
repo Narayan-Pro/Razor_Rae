@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
-import { packs, type PackId } from "./lines";
-import { BY_THE_DOOR, FLOORS, PLACES, STARTS } from "./places";
-import { accusations, accuse, AREAS, boardRight, boardWorth, boardWrong, callSkip, choices, CLUES, doorOpens, evidence, findClue, MOST, newCase, questioned, readCase, RULES, SEASONS, winners, type AreaId, type ClueId } from "./plot";
+import { CLAIMS, LINES, packs, type PackId } from "./lines";
+import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
+import { accusations, accuse, AREAS, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, questioned, readCase, RULES, SEASONS, winners, type AreaId, type ClueId, type LieId } from "./plot";
 import { findPath, isFree, slide } from "./walk";
 
 const areaIds = Object.keys(AREAS) as AreaId[];
@@ -18,8 +18,9 @@ describe("evidence", () => {
 
   it("adds up to the most there is, when everything goes well", () => {
     let state = boardRight((Object.keys(CLUES) as ClueId[]).reduce(findClue, newCase()));
-    state = accuse(questioned(state, "curator", "cup", 10), "keys");
-    expect(evidence(questioned(state, "groundsman", "hits", 10))).toBe(MOST);
+    for (const lie of Object.keys(LIES) as LieId[]) state = accuse(state, lie, LIES[lie].proofs[0]!);
+    for (const who of SUSPECT_IDS) state = questioned(state, who, SUSPECTS[who].topics[0]!.id, 10);
+    expect(evidence(state)).toBe(MOST);
   });
 
   it("counts each clue once", () => {
@@ -85,7 +86,7 @@ describe("questioning a suspect", () => {
     const round = startInterview(approved, seconds(4), 1000);
     expect(round.endsAt).toBe(1000 + 80_000);
     expect(seconds(0)).toBe(60);
-    expect(seconds(3, RULES.lieSeconds)).toBe(90);
+    expect(seconds(3, LIES.key.seconds)).toBe(90);
   });
   it("has plenty of questions on every topic, none shared within a suspect and none answered on the wall", () => {
     for (const who of SUSPECT_IDS) {
@@ -101,10 +102,16 @@ describe("questioning a suspect", () => {
   it("does not ask the same question twice, and still has enough to ask", () => {
     for (const first of topicsOf("curator")) {
       const asked = questionsFor(first, approved, SEASONS).slice(0, 25).map((question) => question.id);
-      for (const next of topicsOf("groundsman")) {
-        const left = questionsFor(next, approved, SEASONS, asked);
+      for (const second of topicsOf("groundsman")) {
+        const left = questionsFor(second, approved, SEASONS, asked);
         expect(left.length).toBeGreaterThanOrEqual(INTERVIEW.fewest);
         for (const question of left) expect(asked).not.toContain(question.id);
+        const both = [...asked, ...left.slice(0, 25).map((question) => question.id)];
+        for (const third of topicsOf("captain")) {
+          const rest = questionsFor(third, approved, SEASONS, both);
+          expect(rest.length).toBeGreaterThanOrEqual(INTERVIEW.fewest);
+          for (const question of rest) expect(both).not.toContain(question.id);
+        }
       }
     }
     const everything = approved.map((question) => question.id);
@@ -115,27 +122,61 @@ describe("questioning a suspect", () => {
 describe("the groundsman's lie", () => {
   it("cannot be proved without the right clue", () => {
     const state = boardRight(allClues());
-    expect(accusations(state).some((one) => one.proves)).toBe(false);
-    for (const { id } of accusations(state)) expect(accuse(state, id).lie.points).toBeNull();
+    expect(accusations(state, "key").some((one) => one.proves)).toBe(false);
+    for (const { id } of accusations(state, "key")) expect(accuse(state, "key", id).lies.key.points).toBeNull();
   });
   it("is proved by the key book, or by what the curator said, with one proof among four clues", () => {
     const book = findClue(allClues(), "keys");
     const heard = questioned(allClues(), "curator", "cup", 5);
     for (const state of [book, heard, questioned(book, "curator", "cup", 9)]) {
-      const clues = accusations(state);
+      const clues = accusations(state, "key");
       expect(clues).toHaveLength(4);
       expect(clues.filter((one) => one.proves)).toHaveLength(1);
-      expect(accuse(state, clues.find((one) => one.proves)!.id).lie.points).toBe(RULES.liePoints);
+      expect(accuse(state, "key", clues.find((one) => one.proves)!.id).lies.key.points).toBe(LIES.key.points);
     }
-    expect(accusations(questioned(allClues(), "curator", "cup", 4)).some((one) => one.proves)).toBe(false);
+    expect(accusations(questioned(allClues(), "curator", "cup", 4), "key").some((one) => one.proves)).toBe(false);
   });
   it("pays less for each wrong clue, but always something, and only once", () => {
     let state = findClue(allClues(), "keys");
-    for (const { id, proves } of accusations(state)) if (!proves) state = accuse(state, id);
-    expect(state.lie.misses).toHaveLength(3);
-    state = accuse(state, "keys");
-    expect(state.lie.points).toBe(RULES.lieLeast);
-    expect(accuse(state, "keys")).toBe(state);
+    for (const { id, proves } of accusations(state, "key")) if (!proves) state = accuse(state, "key", id);
+    expect(state.lies.key.misses).toHaveLength(3);
+    state = accuse(state, "key", "keys");
+    expect(state.lies.key.points).toBe(RULES.lieLeast);
+    expect(accuse(state, "key", "keys")).toBe(state);
+  });
+});
+
+describe("the captain's lies", () => {
+  const dressed = (state = allClues()) => AREAS.dressing.clues.reduce(findClue, state);
+  it("have a line, an answer when he is caught, and a clue of their own in the dressing room", () => {
+    expect(CLAIMS).toEqual(liesOf("captain"));
+    for (const lie of CLAIMS) for (const id of [`captain-${lie}`, `captain-${lie}-caught`]) expect(LINES[id]!.who).toBe("captain");
+    expect(CLAIMS.flatMap((lie) => LIES[lie].proofs).sort()).toEqual([...AREAS.dressing.clues].sort());
+  });
+  it("are each proved by one clue among four, and cannot be proved without it", () => {
+    for (const lie of CLAIMS) {
+      expect(accusations(allClues(), lie).some((one) => one.proves)).toBe(false);
+      const clues = accusations(dressed(), lie);
+      expect(clues).toHaveLength(4);
+      expect(clues.filter((one) => one.proves).map((one) => one.id)).toEqual(LIES[lie].proofs);
+    }
+  });
+  it("never offer a clue as wrong when it could be right", () => {
+    const everything = questioned(boardRight(dressed(allClues("tunnel"))), "curator", "cup", 10);
+    const offered = (lie: LieId) => accusations(everything, lie).filter((one) => !one.proves).map((one) => one.id);
+    for (const id of ["boots", "prints", "bin"]) for (const lie of ["room", "fit"] as const) expect(offered(lie)).not.toContain(id);
+    expect(offered("alone")).not.toContain("board");
+  });
+  it("can be caught one by one, for evidence and time", () => {
+    let state = dressed();
+    const before = evidence(state);
+    state = accuse(state, "fit", "locker");
+    expect(state.lies.fit).toEqual({ misses: ["locker"], points: null });
+    state = accuse(accuse(state, "fit", "ice"), "alone", "bin");
+    expect(evidence(state) - before).toBe(1 + 2);
+    expect(caughtSeconds(state, "captain")).toBe(10);
+    expect(caughtSeconds(state, "groundsman")).toBe(0);
+    expect(state.lies.room.points).toBeNull();
   });
 });
 
@@ -158,14 +199,29 @@ describe("a saved game", () => {
   it("comes back the same", () => {
     let state = questioned(boardWrong(findClue(newCase(), "book"), "Mumbai"), "curator", "players", 3, ["team-runs-1"]);
     expect(readCase(JSON.stringify(state))).toEqual(state);
-    state = questioned(accuse(findClue({ ...state, area: "tunnel", finished: true }, "keys"), "keys"), "groundsman", "finals", 6);
+    state = questioned(accuse(findClue({ ...state, area: "tunnel", finished: true }, "keys"), "key", "keys"), "groundsman", "finals", 6);
+    expect(readCase(JSON.stringify(state))).toEqual(state);
+    state = questioned(accuse(findClue({ ...state, area: "dressing" }, "bin"), "alone", "bin"), "captain", "runs", 7);
     expect(readCase(JSON.stringify(state))).toEqual(state);
   });
-  it("still opens if it was saved before the curator or the groundsman came", () => {
-    const { curator, groundsman, lie, area, asked, ...old } = findClue(newCase(), "case");
-    const now = { ...old, curator, groundsman, lie, area, asked };
+  it("still opens if it was saved before the curator, the groundsman or the captain came", () => {
+    const { curator, groundsman, captain, lies, area, asked, ...old } = findClue(newCase(), "case");
+    const now = { ...old, curator, groundsman, captain, lies, area, asked };
     expect(readCase(JSON.stringify(old))).toEqual(now);
     expect(readCase(JSON.stringify({ ...old, curator: { topic: "cup", right: 5 } }))).toEqual({ ...now, curator: { topic: "cup", right: 5 } });
+  });
+  it("keeps the groundsman's lie from before the captain came", () => {
+    const { captain, lies, ...old } = { ...newCase(), area: "tunnel" as const, finished: true };
+    const now = readCase(JSON.stringify({ ...old, lie: { misses: ["boots"], points: 3 } }))!;
+    expect(now.lies.key).toEqual({ misses: ["boots"], points: 3 });
+    expect(now.lies.room).toEqual(lies.room);
+    expect(now.area).toBe("tunnel");
+  });
+  it("only starts in the dressing room if the groundsman has talked", () => {
+    const inside = { ...newCase(), area: "dressing" as const, finished: true };
+    expect(dressingOpens(inside)).toBe(false);
+    expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
+    expect(readCase(JSON.stringify(questioned(inside, "groundsman", "hits", 0)))!.area).toBe("dressing");
   });
   it("never starts in the tunnel before the door is open", () => {
     expect(readCase(JSON.stringify({ ...newCase(), area: "tunnel" }))!.area).toBe("museum");
@@ -179,7 +235,7 @@ describe("walking", () => {
   it("can reach every place from every other place without going through anything", () => {
     for (const area of areaIds) {
       const floor = FLOORS[area];
-      const stops = [STARTS[area], ...(area === "museum" ? [BY_THE_DOOR] : []), ...AREAS[area].places.map((id) => PLACES[id].stand)].map(({ x, z }) => ({ x, z }));
+      const stops = [STARTS[area], ...Object.values(RETURNS[area] ?? {}), ...AREAS[area].places.map((id) => PLACES[id].stand)].map(({ x, z }) => ({ x, z }));
       for (const from of stops) {
         expect(isFree(floor, from)).toBe(true);
         for (const to of stops) {

@@ -524,6 +524,16 @@ a {
   outline: none;
 }
 
+.step {
+  margin: 0;
+  font-size: 1rem;
+  color: #5c4632;
+}
+
+.step span {
+  font-style: italic;
+}
+
 .proofs {
   grid-template-columns: 1fr 1fr;
 }

@@ -24,7 +24,7 @@ class Mover:
                 if np.dot(np.cross(ax,d),inward)<0: ax=-ax
                 m=s.head[f"middle_02_{sd}"]-s.head[f"middle_01_{sd}"]; s.shut[f"{f}_01_{sd}"]=between(d,d/np.linalg.norm(d)*.3+m/np.linalg.norm(m)*.7)
                 for i,a in((1,16),(2,26),(3,18)): s.curl[f"{f}_0{i}_{sd}"]=(ax,np.radians(a+{"index":-5,"middle":0,"ring":4,"pinky":6}[f]))
-    def clip(s,name,file,frames,loop=0,inplace=False,level=True,flat=False,tuck=0,twist=0,apart=0,fps=FPS):
+    def clip(s,name,file,frames,loop=0,inplace=False,level=True,flat=False,tuck=0,twist=0,apart=0,fps=FPS,seat=None):
         b=Bvh(f"bvh/{file}.bvh",4); i=b.i; T=b.R[0]; align={}
         for n,m in MAP.items():
             stem=n[:-2]
@@ -64,6 +64,16 @@ class Mover:
         if inplace: lin=np.linspace(0,1,n)[:,None]; dist=np.linalg.norm((pos[-1]-pos[0])[[0,2]]); mid=pos-lin*(pos[-1]-pos[0])*[1,0,1]; pos=mid-mid.mean(0)*[1,0,1]
         else: dist=0; pos=pos-pos.mean(0)*[1,0,1]
         pos=pos@B.T
+        if seat:  # sitting: the hips stay on the bench and both feet stay on the floor
+            up,feet=seat; pos=(pos-pos.mean(0))*.6+[0,0,up]; H=W["pelvis"]@s.rest["pelvis"].T; unit=lambda v:v/np.linalg.norm(v,axis=-1,keepdims=True)
+            def frame(d,h): h=unit(h-d*np.sum(d*h,-1,keepdims=True)); return np.stack([d,h,np.cross(d,h)],-1)
+            for sd,g in(("l",1),("r",-1)):
+                hip_,knee,ank=(s.head[f"{q}_{sd}"] for q in("thigh","calf","foot")); a,c=np.linalg.norm(knee-hip_),np.linalg.norm(ank-knee)
+                x,y,out=feet[sd]; A=np.array([x,y,ank[2]]); h=pos+np.einsum("nab,b->na",H,hip_-s.head["pelvis"]); v=A-h; L=np.minimum(np.linalg.norm(v,axis=1,keepdims=True),(a+c)*.995); v=unit(v)
+                t=(a*a+L*L-c*c)/(2*a*L); pole=np.array([g*.22,-.6,.8]); pole=unit(pole-v*np.sum(v*pole,1,keepdims=True)); k=h+v*a*t+pole*a*np.sqrt(np.maximum(0,1-t*t)); d1=unit(k-h); d2=unit(h+v*L-k); hinge=np.cross(d1,d2)
+                x0=np.array([1.,0,0]); 
+                for q,d0,d in(("thigh",knee-hip_,d1),("calf",ank-knee,d2)): d0=unit(d0); W[f"{q}_{sd}"]=frame(d,hinge)@frame(d0,x0).T@s.rest[f"{q}_{sd}"]
+                for q in("foot","ball"): W[f"{q}_{sd}"]=np.broadcast_to(turn("Z",g*np.radians(out))@s.rest[f"{q}_{sd}"],(n,3,3))
         # local rotations
         par={x.name:(x.parent.name if x.parent else None) for x in s.bones}; world={}; Q={}
         for x in s.bones:

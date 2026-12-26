@@ -1,8 +1,8 @@
 // Questioning a suspect: the One-Minute Quiz, played as a conversation. Kept apart from the screen so it can be tested.
 import { buildDeck, startRound, type Question, type Round } from "../quiz/engine";
 
-export type SuspectId = "curator" | "groundsman";
-export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals";
+export type SuspectId = "curator" | "groundsman" | "captain";
+export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars";
 
 /** Change these numbers to change the balance. A wrong answer only costs time. */
 export const INTERVIEW = {
@@ -72,6 +72,23 @@ export const SUSPECTS: Record<SuspectId, Suspect> = {
     ],
     yes: ["That’s right.", "Hm. Not bad.", "Yes. I was watching that day.", "Right again."],
     no: ["No.", "Not even close.", "Wrong.", "You should watch more cricket."],
+  },
+  captain: {
+    name: "Kabir Sethi",
+    job: "the captain",
+    topics: [
+      { id: "captains", name: "Lifting the cup", about: "Winning teams and their captains", fits: /^(winner|ipl-captain)-|-wc-winner/ },
+      { id: "runs", name: "Run machines", about: "Most runs, IPL and World Cups", fits: /^(orange-cap|team-runs)-|-wc-(top-)?runs/ },
+      { id: "stars", name: "World Cup heroes", about: "Best players, and famous nicknames", fits: /^nickname-|-wc-(best|final-motm)/ },
+    ],
+    secrets: [
+      { after: 0, says: "I’m resting. It’s a big day tomorrow.", note: "The captain says he was only resting." },
+      { after: 2, says: "Fine. My ankle’s gone. If anybody finds out, I miss the final.", note: "The captain’s ankle is badly hurt, and he’s been hiding it." },
+      { after: 5, says: "Somebody found out. He said, move the cup at midnight, or the whole world hears about it.", note: "Somebody forced the captain to move the cup at midnight." },
+      { after: 8, says: "I left it outside the press box. And I knew his voice. I’ve heard it on TV a hundred times.", note: "He left the cup outside the press box. He knew the man’s voice from TV." },
+    ],
+    yes: ["Yes. What a player.", "Good. You know the game.", "That’s the one.", "Right. I grew up on that."],
+    no: ["No chance.", "Not him. Not them.", "Come on, you know this.", "No. Think again."],
   },
 };
 

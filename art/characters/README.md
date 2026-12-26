@@ -16,8 +16,9 @@ For the museum page, the files go in `src/games/museum/files/`:
 4. `python pack_room.py` saves the room and its three pictures into the game.
 
 The players' tunnel is made the same way, with `tunnel.py` in place of `room.py`, then `python pack_room.py tunnel`.
+The dressing room is `dressing.py`, which borrows its tools from `tunnel.py`, then `python pack_room.py dressing`.
 
-If furniture moves in `room.py` or `tunnel.py`, move it in `src/games/museum/places.ts` too.
+If furniture moves in `room.py`, `tunnel.py` or `dressing.py`, move it in `src/games/museum/places.ts` too.
 
 Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
 

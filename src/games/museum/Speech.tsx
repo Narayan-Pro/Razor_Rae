@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import captainFace from "./files/captain.jpg";
 import curatorFace from "./files/curator.jpg";
 import groundsmanFace from "./files/groundsman.jpg";
 import raeFace from "./files/rae.jpg";
@@ -10,6 +11,7 @@ const PEOPLE: Record<Speaker, { name: string; face: string }> = {
   rae: { name: "Rae", face: raeFace },
   curator: { name: "Mr Mehra", face: curatorFace },
   groundsman: { name: "Mr Das", face: groundsmanFace },
+  captain: { name: "Kabir Sethi", face: captainFace },
   skip: { name: "Skip", face: skipFace },
 };
 

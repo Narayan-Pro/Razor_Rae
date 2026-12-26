@@ -2,7 +2,7 @@
 
 Every spoken line in the story is recorded ahead of time with [Kokoro](https://github.com/thewh1teagle/kokoro-onnx),
 a free voice model (Apache 2.0). They are made-up voices, not copies of anyone. Rae is `am_michael`,
-Mr Mehra is `bm_george`, Skip is `am_puck` and Mr Das, the groundsman, is `hm_omega`, played a little deeper.
+Mr Mehra is `bm_george`, Skip is `am_puck` and Mr Das, the groundsman, is `hm_omega`, played a little deeper. The captain is `hm_psi`.
 The lines are split into small files by subject, so that the game only downloads the ones it needs.
 
 The effects and the night in the background are made in the browser, in `src/games/museum/audio.ts`.

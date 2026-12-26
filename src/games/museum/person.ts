@@ -2,6 +2,13 @@
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Face } from "./plot";
+import captainBrowsUrl from "./files/captain/brows.webp?url";
+import captainHairUrl from "./files/captain/hair.webp?url";
+import kitUrl from "./files/captain/outfit.jpg?url";
+import kitFoldsUrl from "./files/captain/outfit_n.jpg?url";
+import captainShoesUrl from "./files/captain/shoes.jpg?url";
+import captainSkinUrl from "./files/captain/skin.jpg?url";
+import captainLinesUrl from "./files/captain/skin_n.jpg?url";
 import curatorBrowsUrl from "./files/curator/brows.webp?url";
 import curatorHairUrl from "./files/curator/hair.webp?url";
 import suitUrl from "./files/curator/outfit.jpg?url";
@@ -68,6 +75,16 @@ export const DAS: Record<string, Look> = {
   brows: { map: groundsmanBrowsUrl, roughness: 0.8, cutOut: 0.35 },
   lashes: RAE.lashes!,
   hair: { map: groundsmanHairUrl, roughness: 0.85, cutOut: 0.5 },
+};
+export const SETHI: Record<string, Look> = {
+  skin: { map: captainSkinUrl, bumps: captainLinesUrl, bumpiness: 0.5, roughness: 0.56 },
+  outfit: { map: kitUrl, bumps: kitFoldsUrl, bumpiness: 0.7, roughness: 0.9 },
+  shoes: { map: captainShoesUrl, roughness: 0.6 },
+  eyes: RAE.eyes!,
+  teeth: RAE.teeth!,
+  brows: { map: captainBrowsUrl, roughness: 0.8, cutOut: 0.35 },
+  lashes: RAE.lashes!,
+  hair: { map: captainHairUrl, roughness: 0.7, cutOut: 0.55 },
 };
 export type Looks = Map<string, THREE.MeshStandardMaterial>;
 

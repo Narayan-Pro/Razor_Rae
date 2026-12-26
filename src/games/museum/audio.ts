@@ -27,7 +27,7 @@ export interface Cue {
 let sound: ReturnType<typeof wakeSound> | undefined;
 let voices: GainNode;
 let night: GainNode;
-/** The hum of the lamps, which is only heard in the tunnel. */
+/** The hum of the lamps in the tunnel, or of the fridge in the dressing room. */
 let hum: GainNode;
 let area: AreaId = "museum";
 let meter: AnalyserNode;
@@ -36,7 +36,7 @@ let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
-const HUM = 0.07;
+const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035 };
 
 /** Call this from a button press. */
 export function startAudio() {
@@ -90,7 +90,7 @@ function playNight(context: AudioContext) {
     drift.start();
   }
   hum = context.createGain();
-  hum.gain.value = area === "tunnel" ? HUM : 0;
+  hum.gain.value = HUM[area];
   hum.connect(night);
   for (const [pitch, volume] of [[100, 0.5], [200, 0.3], [301, 0.12]] as const) {
     const tone = context.createOscillator();
@@ -103,9 +103,9 @@ function playNight(context: AudioContext) {
   let odd = false;
   window.setInterval(() => {
     if (document.hidden || context.state !== "running") return;
-    if (area === "tunnel") {
-      // Water drips somewhere, with an echo.
-      if (Math.random() < 0.3) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
+    if (area !== "museum") {
+      // Water drips somewhere, with an echo. In the dressing room it is one of the showers.
+      if (Math.random() < (area === "tunnel" ? 0.3 : 0.16)) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
       return;
     }
     odd = !odd;
@@ -113,10 +113,10 @@ function playNight(context: AudioContext) {
   }, 1000);
 }
 
-/** Changes the background from the clock in the museum to the drips in the tunnel, and back. */
+/** Changes the background for the place Rae is in: a clock in the museum, and drips and a hum in the others. */
 export function setArea(to: AreaId) {
   area = to;
-  if (sound) hum.gain.setTargetAtTime(to === "tunnel" ? HUM : 0, sound.context.currentTime, 0.4);
+  if (sound) hum.gain.setTargetAtTime(HUM[to], sound.context.currentTime, 0.4);
 }
 
 /** Says these lines one after another, instead of anything still being said. */
@@ -197,7 +197,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "boards" | "rug" | "concrete" | "mat";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -215,6 +215,11 @@ export function effect(name: Effect) {
       noise(foot ? 1500 : 1300, at + late, 0.045, 0.2 * loud * share, 0.9);
       note(foot ? 104 : 94, at + late, 0.06, 0.14 * loud * share, "sine", 52);
     }
+  } else if (name === "tile") {
+    foot = !foot;
+    noise(foot ? 2500 : 2200, at, 0.028, 0.17, 1.3);
+    note(foot ? 150 : 136, at, 0.05, 0.12, "sine", 74);
+    noise(1900, at + 0.09, 0.03, 0.03, 1);
   } else if (name === "boards" || name === "rug") {
     foot = !foot;
     const hard = name === "boards";

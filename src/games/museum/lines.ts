@@ -2,7 +2,7 @@
 // so after changing a line here, record it again. A test checks that the words and recordings agree.
 import type { Question } from "../quiz/engine";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
-import { AREAS, CLUES, SEASONS, winners, type AreaId } from "./plot";
+import { AREAS, CLUES, liesOf, SEASONS, winners, type AreaId } from "./plot";
 
 export type Speaker = "rae" | "skip" | SuspectId;
 export interface Line {
@@ -46,10 +46,32 @@ const TUNNEL: Record<string, Line> = {
   "groundsman-how": rae("He’s seen every match on this ground. If I know my cricket, he’ll talk."),
   ...suspectLines("groundsman"),
   "pitch-wait": rae("The pitch can wait. That groundsman is hiding something."),
-  "pitch-end": rae("The groundsman didn’t do this alone. Somebody else was down here tonight, and I’m going to find him."),
+  "dressing-shut": rae("The players’ dressing room. I’ll talk to the groundsman before I go in there."),
+  "pitch-next": rae("Nobody out there. But there’s a light on in the dressing room."),
 };
 
-export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL };
+const DRESSING: Record<string, Line> = {
+  "dressing-in": rae("The dressing room. The captain’s still awake, and he doesn’t want to get off that bench."),
+  ...clueLines("dressing"),
+  "captain-room": { who: "captain", text: "I haven’t left this room all night." },
+  "captain-fit": { who: "captain", text: "And I’ve never felt better. I’m ready for tomorrow." },
+  "captain-alone": { who: "captain", text: "And nobody’s asked me to do anything." },
+  "claim-ask": rae("Which clue proves that’s a lie?"),
+  "claim-none": rae("I can’t prove that’s a lie yet. There’s more to find in here."),
+  "captain-nothing": { who: "captain", text: "So what?" },
+  "captain-room-caught": { who: "captain", text: "All right. I went for a walk." },
+  "captain-fit-caught": { who: "captain", text: "Keep your voice down. It’s only a twist." },
+  "captain-alone-caught": { who: "captain", text: "Where did you find that?" },
+  "captain-how": rae("He lives for cricket. If I can keep up with him, he’ll tell me the truth."),
+  "captain-caught": { who: "captain", text: "You already know most of it, don’t you?" },
+  ...suspectLines("captain"),
+  "tunnel-again": rae("There’s still a light on out there, past the pitch."),
+  "pitch-end": rae("The captain’s scared of somebody. And at this time of night, there’s a light on in the press box. That’s where I’m going next."),
+};
+
+export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING };
+/** Every lie the captain tells has a line with its name, and another for when he is caught. */
+export const CLAIMS = liesOf("captain");
 
 /** The quiz questions are split up like this, so that a topic only downloads the recordings it needs. */
 const FAMILIES = {
@@ -64,14 +86,15 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "story" | "tunnel" | keyof typeof FAMILIES;
-export const PACK_IDS = ["story", "tunnel", ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "story" | "tunnel" | "dressing" | keyof typeof FAMILIES;
+export const PACK_IDS = ["story", "tunnel", "dressing", ...Object.keys(FAMILIES)] as PackId[];
 
 const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?? Infinity) <= SEASONS;
 
 /** Which download holds the recording of a line or a question. */
 export function packOf(id: string): PackId {
   if (id in TUNNEL) return "tunnel";
+  if (id in DRESSING) return "dressing";
   if (id in STORY || id.startsWith("board-found-") || onTheWall(id)) return "story";
   return (Object.keys(FAMILIES) as (keyof typeof FAMILIES)[]).find((name) => FAMILIES[name].test(id)) ?? "story";
 }

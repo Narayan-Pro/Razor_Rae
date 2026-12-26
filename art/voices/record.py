@@ -2,7 +2,7 @@
    python record.py lines.json kokoro.onnx voices.bin <work folder> <part> <parts>   records a share of the lines
    python record.py lines.json pack <work folder> <voice folder in src>             puts them into the game's files"""
 import sys,json,re,os,base64,subprocess,hashlib
-VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb")}
+VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb"),"captain":("hm_psi",.99,"en-gb")}
 DEEPER={"groundsman":.92}   # played a little slower, for a rougher, older voice
 ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 def two(n): return ONES[n] if n<20 else TENS[n//10]+(" "+ONES[n%10] if n%10 else "")

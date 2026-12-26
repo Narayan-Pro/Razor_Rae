@@ -1,6 +1,6 @@
 import bpy,numpy as np,os,json,struct,sys
-# "python pack_room.py" packs the museum, and "python pack_room.py tunnel" the tunnel.
-TUN="tunnel" in sys.argv; B="tbake_" if TUN else "bake_"; NAME="tunnel" if TUN else "room"; PRE="tunnel-" if TUN else ""
+# "python pack_room.py" packs the museum, "python pack_room.py tunnel" the tunnel and "python pack_room.py dressing" the dressing room.
+W=next((w for w in("tunnel","dressing") if w in sys.argv),""); B=W[:1]+"bake_"; NAME=W or "room"; PRE=W and W+"-"
 O="../../src/games/museum/files/"; os.makedirs(O,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=1; s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - Medium High Contrast"; s.view_settings.exposure=-1.15
 c=bpy.data.cameras.new("c"); o=bpy.data.objects.new("c",c); s.collection.objects.link(o); s.camera=o
