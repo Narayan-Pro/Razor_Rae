@@ -9,6 +9,13 @@ import kitFoldsUrl from "./files/captain/outfit_n.jpg?url";
 import captainShoesUrl from "./files/captain/shoes.jpg?url";
 import captainSkinUrl from "./files/captain/skin.jpg?url";
 import captainLinesUrl from "./files/captain/skin_n.jpg?url";
+import commentatorBrowsUrl from "./files/commentator/brows.webp?url";
+import commentatorHairUrl from "./files/commentator/hair.webp?url";
+import blazerUrl from "./files/commentator/outfit.jpg?url";
+import blazerFoldsUrl from "./files/commentator/outfit_n.jpg?url";
+import commentatorShoesUrl from "./files/commentator/shoes.jpg?url";
+import commentatorSkinUrl from "./files/commentator/skin.jpg?url";
+import commentatorLinesUrl from "./files/commentator/skin_n.jpg?url";
 import curatorBrowsUrl from "./files/curator/brows.webp?url";
 import curatorHairUrl from "./files/curator/hair.webp?url";
 import suitUrl from "./files/curator/outfit.jpg?url";
@@ -85,6 +92,17 @@ export const SETHI: Record<string, Look> = {
   brows: { map: captainBrowsUrl, roughness: 0.8, cutOut: 0.35 },
   lashes: RAE.lashes!,
   hair: { map: captainHairUrl, roughness: 0.7, cutOut: 0.55 },
+};
+export const WALIA: Record<string, Look> = {
+  skin: { map: commentatorSkinUrl, bumps: commentatorLinesUrl, bumpiness: 0.55, roughness: 0.58 },
+  outfit: { map: blazerUrl, bumps: blazerFoldsUrl, bumpiness: 0.7, roughness: 0.95 },
+  shoes: { map: commentatorShoesUrl, roughness: 0.45 },
+  eyes: RAE.eyes!,
+  teeth: RAE.teeth!,
+  brows: { map: commentatorBrowsUrl, roughness: 0.8, cutOut: 0.35 },
+  lashes: RAE.lashes!,
+  hair: { map: commentatorHairUrl, roughness: 0.75, cutOut: 0.55 },
+  headset: { roughness: 0.5, tint: 0x1b1d20 },
 };
 export type Looks = Map<string, THREE.MeshStandardMaterial>;
 

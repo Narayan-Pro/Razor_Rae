@@ -1,6 +1,7 @@
 // Everything that is said aloud, and by whom. The recordings are made from this list by art/voices,
 // so after changing a line here, record it again. A test checks that the words and recordings agree.
 import type { Question } from "../quiz/engine";
+import { NUMBERS, numberLines, type NumbersId } from "./higher";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
 import { AREAS, CLUES, liesOf, SEASONS, winners, type AreaId } from "./plot";
 
@@ -66,10 +67,24 @@ const DRESSING: Record<string, Line> = {
   "captain-caught": { who: "captain", text: "You already know most of it, don’t you?" },
   ...suspectLines("captain"),
   "tunnel-again": rae("There’s still a light on out there, past the pitch."),
-  "pitch-end": rae("The captain’s scared of somebody. And at this time of night, there’s a light on in the press box. That’s where I’m going next."),
 };
 
-export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING };
+const PRESS: Record<string, Line> = {
+  "press-in": rae("The press box, high above the pitch. And the most famous voice in cricket is still up here, working late."),
+  ...clueLines("press"),
+  "commentator-news": { who: "commentator", text: "The cup’s gone? Good heavens! That’s the first I’ve heard of it." },
+  "news-ask": rae("The first he’s heard of it? Which clue proves that’s a lie?"),
+  "news-none": rae("I don’t believe a word of it, but I can’t prove it yet. There must be something on that desk."),
+  "commentator-nothing": { who: "commentator", text: "And what does that prove?" },
+  "commentator-caught": { who: "commentator", text: "Ah. I do like to write my scripts early." },
+  "commentator-dare": { who: "commentator", text: "Nobody knows the numbers like I do. Higher or lower? Go on, try me." },
+  "commentator-how": rae("He can’t stand losing. If I keep getting them right, he’ll crack."),
+  ...suspectLines("commentator"),
+  "stairs-wait": rae("The owner’s private door. I’ll find out what the commentator knows before I knock."),
+  "stairs-end": rae("The owner’s suite. Whoever is behind this door has the last piece of the puzzle. That’s where I’m going next."),
+};
+
+export const LINES: Record<string, Line> = { ...STORY, ...TUNNEL, ...DRESSING, ...PRESS };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -86,15 +101,19 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "story" | "tunnel" | "dressing" | keyof typeof FAMILIES;
-export const PACK_IDS = ["story", "tunnel", "dressing", ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "story" | "tunnel" | "dressing" | "press" | NumbersId | keyof typeof FAMILIES;
+export const PACK_IDS = ["story", "tunnel", "dressing", "press", ...Object.keys(NUMBERS), ...Object.keys(FAMILIES)] as PackId[];
 
+const NUMBER_PACKS = Object.keys(NUMBERS) as NumbersId[];
 const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?? Infinity) <= SEASONS;
 
 /** Which download holds the recording of a line or a question. */
 export function packOf(id: string): PackId {
   if (id in TUNNEL) return "tunnel";
   if (id in DRESSING) return "dressing";
+  if (id in PRESS) return "press";
+  const numbers = NUMBER_PACKS.find((topic) => id.startsWith(`ask-${topic}-`) || NUMBERS[topic].some((stat) => id === `list-${stat}` || id.startsWith(`tell-${stat}-`)));
+  if (numbers) return numbers;
   if (id in STORY || id.startsWith("board-found-") || onTheWall(id)) return "story";
   return (Object.keys(FAMILIES) as (keyof typeof FAMILIES)[]).find((name) => FAMILIES[name].test(id)) ?? "story";
 }
@@ -114,5 +133,6 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
   });
   const topics: TopicId[] = SUSPECT_IDS.flatMap((who) => SUSPECTS[who].topics.map((topic) => topic.id));
   for (const topic of topics) for (const question of questionsFor(topic, questions, SEASONS)) add(question.id, rae(question.text));
+  for (const topic of NUMBER_PACKS) for (const [id, text] of Object.entries(numberLines(topic))) add(id, { who: "commentator", text });
   return all;
 }

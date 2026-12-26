@@ -28,39 +28,41 @@ interface Props {
   finish: (topic: TopicId, right: number, asked: string[]) => void;
 }
 
+/** Everything a suspect admitted, once their questions are over. */
+export function Told({ who, right, of, back }: { who: SuspectId; right: number; of: "answer" | "call"; back: () => void }) {
+  const { name, job } = SUSPECTS[who];
+  const secrets = told(who, right);
+  const after = useRef<HTMLButtonElement>(null);
+  // The button that was pressed last has gone, so the keyboard needs a new place.
+  useEffect(() => {
+    if (document.activeElement === document.body) after.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <>
+      <h2 id="panel-name">{name}, {job}</h2>
+      <div role="status" className="admits">
+        <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} />
+      </div>
+      <p className="noted">
+        {right} right {right === 1 ? of : `${of}s`}, worth {answerPoints(right)} evidence.
+        {untilNext(who, right) !== null && " He’s still hiding something."}
+      </p>
+      <div className="row">
+        <button ref={after} className="main-button" onClick={back}>Keep looking</button>
+      </div>
+    </>
+  );
+}
+
 export function Interview({ who, area, extra = 0, opening, questions, state, back, react, hold, finish }: Props) {
   const { name, job, topics } = SUSPECTS[who];
   const clues = cluesIn(state, area);
   const time = seconds(clues, extra);
   const [asking, setAsking] = useState<{ topic: TopicId; round: Round } | null>(null);
-  const after = useRef<HTMLButtonElement>(null);
   const done = state[who];
-  const wasDone = useRef(done !== null);
-
-  useEffect(() => {
-    if (done && !wasDone.current) after.current?.focus({ preventScroll: true });
-  }, [done]);
   useEffect(() => () => hold(false), []);
 
-  if (done) {
-    const secrets = told(who, done.right);
-    const points = answerPoints(done.right);
-    return (
-      <>
-        <h2 id="panel-name">{name}, {job}</h2>
-        <div role="status" className="admits">
-          <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} />
-        </div>
-        <p className="noted">
-          {done.right} right {done.right === 1 ? "answer" : "answers"}, worth {points} evidence.
-          {untilNext(who, done.right) !== null && " He’s still hiding something."}
-        </p>
-        <div className="row">
-          <button ref={after} className="main-button" onClick={back}>Keep looking</button>
-        </div>
-      </>
-    );
-  }
+  if (done) return <Told who={who} right={done.right} of="answer" back={back} />;
 
   if (asking) {
     return (

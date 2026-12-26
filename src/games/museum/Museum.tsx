@@ -3,8 +3,9 @@ import { matchAny } from "../../shared/matchName";
 import type { Question } from "../quiz/engine";
 import { setSound, soundIsOn } from "../../shared/sound";
 import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./audio";
-import { answerPoints, SUSPECT_IDS, told, type SuspectId } from "./interview";
+import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
+import { HigherLower } from "./HigherLower";
 import { boardFound, CLAIMS, LINES } from "./lines";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 import {
@@ -29,9 +30,11 @@ import {
   lieWorth,
   MOST,
   newCase,
+  pressOpens,
   questioned,
   readCase,
   RULES,
+  spareCalls,
   winners,
   type AreaId,
   type Case,
@@ -64,18 +67,25 @@ const NAMES: Record<PlaceId, string> = {
   locker: CLUES.locker.place,
   bin: CLUES.bin.place,
   exit: "Back to the tunnel",
+  commentator: "The commentator",
+  script: CLUES.script.place,
+  pad: CLUES.pad.place,
+  trunk: CLUES.trunk.place,
+  stairs: "Owner’s suite",
+  down: "Back to the tunnel",
 };
 const isSuspect = (id: PlaceId): id is SuspectId => SUSPECT_IDS.some((who) => who === id);
-const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in" };
-const TITLES: Record<AreaId, string> = { museum: "the museum", tunnel: "the players’ tunnel", dressing: "the dressing room" };
+const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in", press: "press-in" };
+const TITLES: Record<AreaId, string> = { museum: "the museum", tunnel: "the players’ tunnel", dressing: "the dressing room", press: "the press box" };
 /** How each suspect waits, and how they look when the questions begin. */
-const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"] };
-const BEGINS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "smirk"], groundsman: ["proud", "stern"], captain: ["proud", "stern"] };
+const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"], commentator: ["proud", "smirk"] };
+const BEGINS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "smirk"], groundsman: ["proud", "stern"], captain: ["proud", "stern"], commentator: ["proud", "smirk"] };
 
 /** Where a doorway leads, once it is open. */
 function wayThrough(id: PlaceId, state: Case): AreaId | null {
   if (id === "back") return "museum";
-  if (id === "exit") return "tunnel";
+  if (id === "exit" || id === "down") return "tunnel";
+  if (id === "pitch" && pressOpens(state)) return "press";
   return id === "dressing" && dressingOpens(state) ? "dressing" : null;
 }
 
@@ -132,7 +142,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               const now = latest.current;
               const way = wayThrough(id, now);
               if (way) {
-                if (id === "dressing") effect("door");
+                if (id === "dressing" || id === "pitch") effect("door");
                 go.current(way);
               } else if (isClue(id)) {
                 effect(now.clues.includes(id) ? "tap" : "clue");
@@ -147,7 +157,10 @@ export function Museum({ questions }: { questions: Question[] }) {
               } else if (id === "captain") {
                 made.react("rest", "smirk");
                 made.suspectReact(id, now.captain ? "crouch" : "proud", now.captain ? "worried" : "stern");
-              } else if (id === "pitch") made.react("rest", "smirk");
+              } else if (id === "commentator") {
+                made.react("rest", "smirk");
+                made.suspectReact(id, now.commentator ? "think" : "proud", now.commentator ? "worried" : "smirk");
+              } else if (id === "pitch" || id === "stairs") made.react("rest", "smirk");
               else if (id === "board") made.react("think", "smirk");
               else if (doorOpens(now)) {
                 if (!now.finished) effect("door");
@@ -185,6 +198,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         }
         if (finished) void made.prepare("tunnel").catch(() => {});
         if (dressingOpens(latest.current)) void made.prepare("dressing").catch(() => {});
+        if (pressOpens(latest.current)) void made.prepare("press").catch(() => {});
         if (!left) setStatus("ready");
       } catch (error) {
         console.error(error);
@@ -291,7 +305,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         heard.current.add(to);
         setTip(first ? to : null);
         if (first) void say({ who: "rae", id: OPENING[to] });
-        else if (to === "tunnel" && latest.current.captain) void say({ who: "rae", id: "tunnel-again" });
+        else if (to === "tunnel" && latest.current.captain && !latest.current.commentator) void say({ who: "rae", id: "tunnel-again" });
       } catch (error) {
         console.error(error);
         if (room.current === made) setWalking("failed");
@@ -303,15 +317,17 @@ export function Museum({ questions }: { questions: Question[] }) {
   useEffect(() => {
     if (state.finished) void room.current?.prepare("tunnel").catch(() => {});
     if (dressingOpens(state)) void room.current?.prepare("dressing").catch(() => {});
-  }, [state.finished, dressingOpens(state)]);
+    if (pressOpens(state)) void room.current?.prepare("press").catch(() => {});
+  }, [state.finished, dressingOpens(state), pressOpens(state)]);
 
   // The first tap also lets the browser play sound.
   const begin = () => {
     startAudio();
     room.current?.hold(false);
     setStarted(true);
-    // The way to the dressing room goes through the tunnel.
+    // Every other place is reached through the tunnel.
     if (state.area !== "museum") heard.current.add("tunnel").add(state.area);
+    if (state.captain) heard.current.add("dressing");
     void say({ who: "rae", id: OPENING[state.area] });
   };
   useEffect(() => {
@@ -393,7 +409,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {found(id) ? <path d="m6 12.5 4 4 8-9" /> : isSuspect(id) ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
               </svg>
-              <span>{NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
+              <span>{id === "pitch" && pressOpens(state) ? "Up to the press box" : NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
             </button>
           ))}
         </nav>
@@ -461,7 +477,7 @@ export function Museum({ questions }: { questions: Question[] }) {
             />
           )}
           {here === "groundsman" && (
-            <Groundsman state={state} back={goBack} accuse={(id) => holdUp("groundsman", "key", id)}>
+            <Liar who="groundsman" lie="key" ask="lie" state={state} back={goBack} accuse={(id) => holdUp("groundsman", "key", id)}>
               <Interview
                 who="groundsman"
                 area="tunnel"
@@ -474,7 +490,7 @@ export function Museum({ questions }: { questions: Question[] }) {
                 hold={hold}
                 finish={(topic, right, asked) => setState((now) => questioned(now, "groundsman", topic, right, asked))}
               />
-            </Groundsman>
+            </Liar>
           )}
           {here === "captain" && (
             <Captain state={state} back={goBack} accuse={(lie, id) => holdUp("captain", lie, id)}>
@@ -492,8 +508,22 @@ export function Museum({ questions }: { questions: Question[] }) {
               />}
             </Captain>
           )}
+          {here === "commentator" && (
+            <Liar who="commentator" lie="news" ask="news" state={state} back={goBack} accuse={(id) => holdUp("commentator", "news", id)}>
+              <HigherLower
+                opening={[...(state.lies.news.points === null ? [] : ["commentator-caught"]), "commentator-dare", "commentator-how"]}
+                spare={spareCalls(state)}
+                done={state.commentator}
+                back={goBack}
+                react={suspectReacts("commentator")}
+                hold={hold}
+                finish={(topic, right) => setState((now) => questioned(now, "commentator", topic, right))}
+              />
+            </Liar>
+          )}
           {here === "dressing" && <Shut name="Dressing room" says="dressing-shut" back={goBack} />}
-          {here === "pitch" && <Pitch state={state} back={goBack} again={startAgain} />}
+          {here === "pitch" && <Shut name="Way to the pitch" says={state.groundsman ? "pitch-next" : "pitch-wait"} back={goBack} />}
+          {here === "stairs" && <Stairs state={state} back={goBack} again={startAgain} />}
           {here === "board" && (
             <Board
               question={board[state.season - 1]!}
@@ -552,7 +582,7 @@ function Proofs({ state, lie, accuse }: { state: Case; lie: LieId; accuse: (id: 
         ))}
       </div>
       <p className="verdict" role="status">
-        {misses.length > 0 && `“${LINES[`${LIES[lie].who}-nothing`]!.text}” Try another clue. `}Worth {lieWorth(state, lie)} evidence and {LIES[lie].seconds} more seconds
+        {misses.length > 0 && `“${LINES[`${LIES[lie].who}-nothing`]!.text}” Try another clue. `}Worth {lieWorth(state, lie)} evidence and {LIES[lie].spare ? "one wrong call that won’t count" : `${LIES[lie].seconds} more seconds`}
       </p>
     </>
   );
@@ -560,21 +590,34 @@ function Proofs({ state, lie, accuse }: { state: Case; lie: LieId; accuse: (id: 
 
 const provable = (state: Case, lie: LieId) => accusations(state, lie).some((one) => one.proves);
 
+interface LiarProps {
+  who: SuspectId;
+  lie: LieId;
+  /** The names of what Rae says next: one line with proof in the notebook, and one without. */
+  ask: "lie" | "news";
+  state: Case;
+  back: () => void;
+  accuse: (id: Proof) => void;
+  children: ReactNode;
+}
+
 /** He starts with a lie. Prove it, or question him without. */
-function Groundsman({ state, back, accuse, children }: { state: Case; back: () => void; accuse: (id: Proof) => void; children: ReactNode }) {
+function Liar({ who, lie, ask, state, back, accuse, children }: LiarProps) {
   const [letGo, setLetGo] = useState(false);
-  const proof = provable(state, "key");
-  const settled = state.lies.key.points !== null || letGo || state.groundsman !== null;
+  const proof = provable(state, lie);
+  const settled = state.lies[lie].points !== null || letGo || state[who] !== null;
   const box = useRefocus(String(settled));
-  useSay(settled ? [] : ["groundsman-lie", proof ? "lie-ask" : "lie-none"]);
+  const claim = who === "groundsman" ? "groundsman-lie" : `${who}-${lie}`;
+  const next = `${ask}-${proof ? "ask" : "none"}`;
+  useSay(settled ? [] : [claim, next]);
 
   if (settled) return <div className="stack" ref={box} tabIndex={-1}>{children}</div>;
   return (
     <>
-      <h2 id="panel-name">Mr Das, the groundsman</h2>
-      <Speech id="groundsman-lie" />
-      <Speech id={proof ? "lie-ask" : "lie-none"} />
-      {proof && <Proofs state={state} lie="key" accuse={accuse} />}
+      <h2 id="panel-name">{SUSPECTS[who].name}, {SUSPECTS[who].job}</h2>
+      <Speech id={claim} />
+      <Speech id={next} />
+      {proof && <Proofs state={state} lie={lie} accuse={accuse} />}
       <div className="row">
         <button className={proof ? "quiet-button" : "main-button"} onClick={back}>{proof ? "Come back later" : "Look for proof"}</button>
         <button className="quiet-button" onClick={() => setLetGo(true)}>Question him without proof</button>
@@ -628,13 +671,13 @@ function Captain({ state, back, accuse, children }: { state: Case; back: () => v
   );
 }
 
-function Shut({ name, says, back }: { name: string; says: string; back: () => void }) {
+function Shut({ name, says, back, stay = "Stay in the tunnel" }: { name: string; says: string; back: () => void; stay?: string }) {
   return (
     <>
       <h2 id="panel-name">{name}</h2>
       <Speeches ids={[says]} />
       <div className="row">
-        <button className="main-button" onClick={back}>Stay in the tunnel</button>
+        <button className="main-button" onClick={back}>{stay}</button>
       </div>
     </>
   );
@@ -800,19 +843,19 @@ function Door({ state, back, enter }: { state: Case; back: () => void; enter: ()
   );
 }
 
-/** The way out to the ground, where the story stops for now. */
-function Pitch({ state, back, again }: { state: Case; back: () => void; again: () => void }) {
-  if (!state.captain) return <Shut name="Way to the pitch" says={state.groundsman ? "pitch-next" : "pitch-wait"} back={back} />;
+/** The owner's door, where the story stops for now. */
+function Stairs({ state, back, again }: { state: Case; back: () => void; again: () => void }) {
+  if (!state.commentator) return <Shut name="Owner’s suite" says="stairs-wait" back={back} stay="Stay in the press box" />;
   return (
     <>
-      <h2 id="panel-name">Way to the pitch</h2>
-      <Speeches ids={["pitch-end"]} />
+      <h2 id="panel-name">Owner’s suite</h2>
+      <Speeches ids={["stairs-end"]} />
       <p className="total">
         <strong>{evidence(state)}</strong> of {MOST} evidence
       </p>
       <p className="noted">This is the end of the story so far.</p>
       <div className="row">
-        <button className="main-button" onClick={back}>Stay in the tunnel</button>
+        <button className="main-button" onClick={back}>Stay in the press box</button>
         <button className="quiet-button" onClick={again}>Play it again</button>
       </div>
     </>
@@ -842,6 +885,9 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
     ...clues("dressing"),
     ...caught("captain"),
     ...admitted("captain"),
+    ...clues("press"),
+    ...caught("commentator"),
+    ...admitted("commentator"),
   ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>

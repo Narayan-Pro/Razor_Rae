@@ -1,5 +1,5 @@
-// Where everything stands. The museum was modelled in art/characters/room.py the tunnel in tunnel.py
-// and the dressing room in dressing.py beside it, so a piece of furniture moved there has to move here too.
+// Where everything stands. The museum was modelled in art/characters/room.py the tunnel in tunnel.py,
+// the dressing room in dressing.py and the press box in press.py beside it, so a piece of furniture moved there has to move here too.
 import type { SuspectId } from "./interview";
 import type { AreaId, PlaceId } from "./plot";
 import type { Floor, Spot } from "./walk";
@@ -22,11 +22,12 @@ export const STARTS: Record<AreaId, Spot & { heading: number }> = {
   museum: { x: -1.5, z: 1.45, heading: 0 },
   tunnel: { x: -4.7, z: 0.45, heading: 0.7 },
   dressing: { x: -4.1, z: 0.35, heading: 0.8 },
+  press: { x: -4.1, z: 0.35, heading: 0.8 },
 };
 /** Where Rae stands after coming back to the first place from the second. */
 export const RETURNS: Partial<Record<AreaId, Partial<Record<AreaId, Spot & { heading: number }>>>> = {
   museum: { tunnel: { x: 4.05, z: -0.1, heading: -0.7 } },
-  tunnel: { dressing: { x: -4.65, z: -1.1, heading: 0.5 } },
+  tunnel: { dressing: { x: -4.65, z: -1.1, heading: 0.5 }, press: { x: 4.75, z: 0.3, heading: -0.9 } },
 };
 
 /** Where the suspects wait, and which way they face (0 is towards the viewer). */
@@ -34,6 +35,7 @@ export const WAITING: Record<SuspectId, Spot & { heading: number; area: AreaId; 
   curator: { x: -0.72, z: -2.12, heading: 0.35, area: "museum" },
   groundsman: { x: 1.95, z: -1.1, heading: 0.3, area: "tunnel" },
   captain: { x: 1.9, z: -1.22, heading: 0.2, area: "dressing", seated: true },
+  commentator: { x: -1.25, z: -0.86, heading: 0.35, area: "press" },
 };
 
 export const PLACES: Record<PlaceId, Place> = {
@@ -58,6 +60,13 @@ export const PLACES: Record<PlaceId, Place> = {
   locker: { marker: [-1.6, 1.95, -1.6], stand: { x: -0.85, z: -0.72 }, look: [-1.6, 0.7, -1.75], camera: [-1.5, 1.8, 1.5], aim: [-1.35, 1.1, -1.6] },
   bin: { marker: [4.21, 0.95, -1.45], stand: { x: 3.5, z: -0.78 }, look: [4.2, 0.45, -1.44], camera: [3.55, 2.1, 1.9], aim: [3.85, 0.65, -1.2] },
   exit: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
+  // The press box
+  commentator: { marker: [-1.25, 2.02, -0.86], stand: { x: -0.5, z: -0.22 }, look: [-1.25, 1.66, -0.86], camera: [-1.45, 1.75, 2.25], aim: [-0.85, 1.34, -0.65] },
+  script: { marker: [0.72, 1.12, -1.5], stand: { x: 1.5, z: -0.92 }, look: [0.8, 0.8, -1.5], camera: [0.45, 2, 0.55], aim: [0.95, 1, -1.4] },
+  pad: { marker: [-2.98, 1.12, -1.5], stand: { x: -3.6, z: -0.95 }, look: [-2.98, 0.8, -1.5], camera: [-2.7, 2, 0.6], aim: [-3.15, 1, -1.4] },
+  trunk: { marker: [1.15, 0.85, 1.35], stand: { x: 0.33, z: 1.2 }, look: [1.15, 0.25, 1.35], camera: [1.3, 2.35, 4.2], aim: [0.9, 0.65, 1.1] },
+  stairs: { marker: [4.07, 1.75, -1.9], stand: { x: 4.0, z: -1.2 }, look: [4.07, 1.5, -2], camera: [2.7, 1.85, 1.6], aim: [3.75, 1.4, -1.8] },
+  down: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
 };
 
 export const FLOORS: Record<AreaId, Floor> = {
@@ -111,6 +120,23 @@ export const FLOORS: Record<AreaId, Floor> = {
       [4.22, -1.42, 0.17, 0.17], // the bin
       [3.4, 1.7, 0.72, 0.3], // the kit bag and bats
       [-3.35, 1.75, 0.3, 0.25], // the crate of balls
+    ],
+  },
+  press: {
+    minX: -4.85,
+    maxX: 4.85,
+    minZ: -1.95,
+    maxZ: 2.35,
+    blocks: [
+      [-0.55, -1.62, 2.82, 0.36], // the desk
+      [-2.05, -0.95, 0.29, 0.3], // the two chairs
+      [-0.42, -0.98, 0.29, 0.3],
+      [-1.25, -0.86, 0.24, 0.2], // the commentator
+      [3.02, -1.18, 0.33, 0.33], // the camera
+      [1.15, 1.26, 0.44, 0.42], // its open case
+      [4.62, 1.62, 0.3, 0.44], // the cupboard
+      [-4.55, -1.5, 0.26, 0.26], // the plant
+      [-4.45, 1.75, 0.26, 0.26], // the coat stand
     ],
   },
 };

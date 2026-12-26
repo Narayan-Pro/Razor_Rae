@@ -1,8 +1,8 @@
 // Questioning a suspect: the One-Minute Quiz, played as a conversation. Kept apart from the screen so it can be tested.
 import { buildDeck, startRound, type Question, type Round } from "../quiz/engine";
 
-export type SuspectId = "curator" | "groundsman" | "captain";
-export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars";
+export type SuspectId = "curator" | "groundsman" | "captain" | "commentator";
+export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars" | "ipl" | "takers" | "legends";
 
 /** Change these numbers to change the balance. A wrong answer only costs time. */
 export const INTERVIEW = {
@@ -18,7 +18,8 @@ export interface Topic {
   id: TopicId;
   name: string;
   about: string;
-  fits: RegExp;
+  /** Which quiz questions belong to it. The commentator plays Higher or Lower instead, so his have none. */
+  fits?: RegExp;
 }
 
 export interface Secret {
@@ -90,6 +91,23 @@ export const SUSPECTS: Record<SuspectId, Suspect> = {
     yes: ["Yes. What a player.", "Good. You know the game.", "That’s the one.", "Right. I grew up on that."],
     no: ["No chance.", "Not him. Not them.", "Come on, you know this.", "No. Think again."],
   },
+  commentator: {
+    name: "Vivek Walia",
+    job: "the commentator",
+    topics: [
+      { id: "ipl", name: "IPL batting", about: "Runs, sixes and matches" },
+      { id: "takers", name: "Wicket takers", about: "IPL, ODIs and Tests" },
+      { id: "legends", name: "The legends", about: "ODI and Test runs and matches" },
+    ],
+    secrets: [
+      { after: 0, says: "I only talk about cricket. I’ve got nothing else to say.", note: "The commentator says he only talks about cricket." },
+      { after: 2, says: "Fine. I wrote that note to the captain. I needed somebody to carry the cup.", note: "The commentator threatened the captain, so that he would carry the cup." },
+      { after: 5, says: "It wasn’t my idea. The team’s owner told me to, and he pays my wages. He wanted the cup gone before that expert saw it.", note: "The team’s owner ordered it. He wanted the cup gone before the expert saw it." },
+      { after: 8, says: "The cup’s in his safe, behind that door. And look at it closely. One of the winners on it is wrong.", note: "The cup is in the owner’s safe. One of the winners on it is wrong." },
+    ],
+    yes: ["Correct. Lucky guess.", "Yes. You’ve done your homework.", "Right you are.", "That’s out of the park!"],
+    no: ["Oh, that’s a wicket!", "Straight to the fielder.", "Clean bowled!", "Not this time."],
+  },
 };
 
 export const SUSPECT_IDS = Object.keys(SUSPECTS) as SuspectId[];
@@ -109,6 +127,7 @@ export const seconds = (clues: number, extra = 0) => 60 + clues * INTERVIEW.seco
 /** The questions for a topic, without those already asked and those whose answers are hanging on the museum wall. */
 export function questionsFor(topic: TopicId, all: readonly Question[], onTheWall: number, asked: readonly string[] = []): Question[] {
   const { fits } = SUSPECT_IDS.flatMap((who) => SUSPECTS[who].topics).find((one) => one.id === topic)!;
+  if (!fits) return [];
   const shown = new Set(Array.from({ length: onTheWall }, (_, i) => [`winner-season-${i + 1}`, `winner-${2008 + i}`]).flat());
   const fitting = all.filter((question) => fits.test(question.id) && !shown.has(question.id));
   const fresh = fitting.filter((question) => !asked.includes(question.id));

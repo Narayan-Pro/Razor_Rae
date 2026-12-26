@@ -2,9 +2,9 @@
 import type { Question } from "../quiz/engine";
 import { answerPoints, INTERVIEW, SUSPECT_IDS, SUSPECTS, told, type SuspectId, type TopicId } from "./interview";
 
-export type AreaId = "museum" | "tunnel" | "dressing";
-export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin";
-export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit";
+export type AreaId = "museum" | "tunnel" | "dressing" | "press";
+export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin" | "script" | "pad" | "trunk";
+export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit" | "stairs" | "down";
 export type Face = "smirk" | "oh" | "grin" | "worried" | "stern";
 
 /** Change these numbers to change the balance. A wrong answer never ends the game or sends the player back. */
@@ -92,12 +92,31 @@ export const CLUES: Record<ClueId, Clue> = {
     says: "“Move the cup tonight, or everyone hears about your ankle.” So the captain’s being threatened.",
     face: "oh",
   },
+  script: {
+    place: "Tomorrow’s script",
+    note: "The commentator’s script says the cup was stolen. It was printed at 10:40 pm, before it happened.",
+    says: "“The cup has been stolen.” That’s his script for tomorrow. But it was printed at twenty to eleven, before anybody took it.",
+    face: "oh",
+  },
+  pad: {
+    place: "Notepad",
+    note: "The threat to the captain was written on the commentator’s notepad.",
+    says: "A page is torn out, but the pen pressed through. “Move the cup tonight, or everyone hears about your ankle.”",
+    face: "smirk",
+  },
+  trunk: {
+    place: "Camera case",
+    note: "Straw, and a round hollow in the foam. The cup was hidden in a camera case in the press box.",
+    says: "There’s straw in here, and a round hollow in the foam. The cup was hidden in this case.",
+    face: "oh",
+  },
 };
 
 export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
   museum: { clues: ["case", "prints", "book", "balls"], places: ["curator", "case", "prints", "book", "balls", "board", "door"] },
   tunnel: { clues: ["keys", "boots", "barrow"], places: ["groundsman", "keys", "boots", "barrow", "dressing", "pitch", "back"] },
   dressing: { clues: ["ice", "locker", "bin"], places: ["captain", "ice", "locker", "bin", "exit"] },
+  press: { clues: ["script", "pad", "trunk"], places: ["commentator", "script", "pad", "trunk", "stairs", "down"] },
 };
 
 export const BOARD_NOTE = "A note behind the winners’ board: “Tunnel, midnight. Bring the key.”";
@@ -120,6 +139,7 @@ export interface Case {
   curator: Talk | null;
   groundsman: Talk | null;
   captain: Talk | null;
+  commentator: Talk | null;
   /** Each lie: the clues that did not prove it, and the points once one did. */
   lies: Record<LieId, { misses: ProofId[]; points: number | null }>;
   /** Quiz questions that have come up, so that they do not come up again. */
@@ -129,7 +149,7 @@ export interface Case {
 }
 
 type ProofId = ClueId | "board" | "borrowed";
-export type LieId = "key" | "room" | "fit" | "alone";
+export type LieId = "key" | "room" | "fit" | "alone" | "news";
 
 export interface Lie {
   who: SuspectId;
@@ -138,8 +158,9 @@ export interface Lie {
   /** Notes that can be offered beside the proof. Any that could also seem to prove it must be left out. */
   others: ProofId[];
   points: number;
-  /** More time to question them, once they have been caught out. */
+  /** More time to question them, once they have been caught out. The commentator lets a wrong call go instead. */
   seconds: number;
+  spare?: number;
   note: string;
 }
 
@@ -176,6 +197,15 @@ export const LIES: Record<LieId, Lie> = {
     seconds: 5,
     note: "The captain lied. Somebody told him to move the cup.",
   },
+  news: {
+    who: "commentator",
+    proofs: ["script"],
+    others: ["locker", "balls", "keys", "ice", "book", "case", "barrow"],
+    points: 4,
+    seconds: 0,
+    spare: 1,
+    note: "The commentator lied. He knew about the theft before it happened.",
+  },
 };
 const LIE_IDS = Object.keys(LIES) as LieId[];
 export const liesOf = (who: SuspectId) => LIE_IDS.filter((id) => LIES[id].who === who);
@@ -193,6 +223,7 @@ export function newCase(random: () => number = Math.random): Case {
     curator: null,
     groundsman: null,
     captain: null,
+    commentator: null,
     lies: noLies(),
     asked: [],
     finished: false,
@@ -267,6 +298,12 @@ export const caughtSeconds = (state: Case, who: SuspectId): number =>
 /** The groundsman is the one who points Rae to the dressing room. */
 export const dressingOpens = (state: Case): boolean => state.groundsman !== null;
 
+/** The captain's story leads up to the press box. */
+export const pressOpens = (state: Case): boolean => state.captain !== null;
+
+/** How many wrong calls the commentator has to let go. */
+export const spareCalls = (state: Case): number => liesOf("commentator").reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : (LIES[id].spare ?? 0)), 0);
+
 export const doorOpens = (state: Case): boolean => evidence(state) >= RULES.doorNeeds;
 
 /** The winners' board, first season first, taken from the approved quiz questions. */
@@ -307,7 +344,7 @@ export function readCase(saved: string | null): Case | null {
       const was = value.lies?.[id] ?? (id === "key" ? value.lie : undefined);
       lies[id] = { misses: words(was?.misses) as ProofId[], points: typeof was?.points === "number" ? was.points : null };
     }
-    const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman)) ? value.area : "museum";
+    const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman) || (value.area === "press" && captain)) ? value.area : "museum";
     return {
       area,
       clues: [...new Set(value.clues)].filter((id) => typeof id === "string" && id in CLUES),
@@ -318,6 +355,7 @@ export function readCase(saved: string | null): Case | null {
       curator: talk("curator"),
       groundsman,
       captain,
+      commentator: talk("commentator"),
       lies,
       asked: words(value.asked),
       finished,

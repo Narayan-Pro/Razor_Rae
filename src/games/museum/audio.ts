@@ -27,7 +27,7 @@ export interface Cue {
 let sound: ReturnType<typeof wakeSound> | undefined;
 let voices: GainNode;
 let night: GainNode;
-/** The hum of the lamps in the tunnel, or of the fridge in the dressing room. */
+/** The hum of the lamps in the tunnel, of the fridge in the dressing room, or of the screens in the press box. */
 let hum: GainNode;
 let area: AreaId = "museum";
 let meter: AnalyserNode;
@@ -36,7 +36,7 @@ let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
-const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035 };
+const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03 };
 
 /** Call this from a button press. */
 export function startAudio() {
@@ -103,6 +103,11 @@ function playNight(context: AudioContext) {
   let odd = false;
   window.setInterval(() => {
     if (document.hidden || context.state !== "running") return;
+    if (area === "press") {
+      // Now and then the radio on the desk crackles.
+      if (Math.random() < 0.12) for (let i = 0; i < 5; i++) noise(2100 + Math.random() * 1600, context.currentTime + i * 0.05 + Math.random() * 0.04, 0.03, 0.035, 2);
+      return;
+    }
     if (area !== "museum") {
       // Water drips somewhere, with an echo. In the dressing room it is one of the showers.
       if (Math.random() < (area === "tunnel" ? 0.3 : 0.16)) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
@@ -113,7 +118,7 @@ function playNight(context: AudioContext) {
   }, 1000);
 }
 
-/** Changes the background for the place Rae is in: a clock in the museum, and drips and a hum in the others. */
+/** Changes the background for the place Rae is in: a clock in the museum, a radio in the press box, and drips and a hum below. */
 export function setArea(to: AreaId) {
   area = to;
   if (sound) hum.gain.setTargetAtTime(HUM[to], sound.context.currentTime, 0.4);

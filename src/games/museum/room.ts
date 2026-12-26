@@ -1,8 +1,9 @@
-// The museum, the tunnel and the dressing room in 3D: the baked rooms, the lights on Rae, the camera and the walking.
+// The museum, the tunnel, the dressing room and the press box in 3D: the baked rooms, the lights on Rae, the camera and the walking.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
 import captainUrl from "./files/captain.glb?url";
+import commentatorUrl from "./files/commentator.glb?url";
 import curatorUrl from "./files/curator.glb?url";
 import dressingFloorUrl from "./files/dressing-floor.jpg";
 import dressingPropsUrl from "./files/dressing-props.jpg";
@@ -10,6 +11,10 @@ import dressingWallsUrl from "./files/dressing-walls.jpg";
 import dressingUrl from "./files/dressing.glb?url";
 import groundsmanUrl from "./files/groundsman.glb?url";
 import floorUrl from "./files/floor.jpg";
+import pressFloorUrl from "./files/press-floor.jpg";
+import pressPropsUrl from "./files/press-props.jpg";
+import pressWallsUrl from "./files/press-walls.jpg";
+import pressUrl from "./files/press.glb?url";
 import propsUrl from "./files/props.jpg";
 import raeUrl from "./files/rae.glb?url";
 import roomUrl from "./files/room.glb?url";
@@ -21,7 +26,7 @@ import wallsUrl from "./files/walls.jpg";
 import { type SuspectId } from "./interview";
 import { FLOORS, PLACES, RETURNS, STARTS, WAITING } from "./places";
 import { AREAS, type AreaId, type Face, type PlaceId } from "./plot";
-import { DAS, loadLooks, MEHRA, Person, RAE, SETHI, STRIDE, type Looks, type Mood } from "./person";
+import { DAS, loadLooks, MEHRA, Person, RAE, SETHI, STRIDE, WALIA, type Looks, type Mood } from "./person";
 import { findPath, slide, type Spot } from "./walk";
 
 export interface BoardRow {
@@ -114,11 +119,11 @@ function drawBoard(ink: CanvasRenderingContext2D, rows: BoardRow[]) {
 export class Room {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+  private camera = new THREE.PerspectiveCamera(40, 1, 0.1, 110);
   private rae!: Person;
   private suspects = new Map<SuspectId, Person>();
   private area: AreaId = "museum";
-  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group() };
+  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group() };
   /** The area that is being furnished. */
   private into = this.areas.museum;
   private ready: Partial<Record<AreaId, Promise<void>>> = { museum: Promise.resolve() };
@@ -232,7 +237,7 @@ export class Room {
 
   /** Downloads a place and whoever is in it, once. A failed download is tried again next time. */
   prepare(area: AreaId): Promise<void> {
-    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : this.loadDressing()).catch((error) => {
+    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : area === "dressing" ? this.loadDressing() : this.loadPress()).catch((error) => {
       delete this.ready[area];
       throw error;
     }));
@@ -248,7 +253,7 @@ export class Room {
     ]);
     await this.build("tunnel", () => {
       this.furnish(tunnel, pictures);
-      this.outside();
+      this.outside(5, 0, 0, 1);
       this.tunnelSigns();
       this.addSuspect("groundsman", groundsman, looks, "proud", "stern");
     });
@@ -266,6 +271,22 @@ export class Room {
       this.furnish(dressing, pictures);
       this.dressingSigns();
       this.addSuspect("captain", captain, looks, "rest", "worried");
+    });
+  }
+
+  private async loadPress() {
+    const models = new GLTFLoader();
+    const [press, commentator, looks, pictures] = await Promise.all([
+      models.loadAsync(pressUrl),
+      models.loadAsync(commentatorUrl),
+      loadLooks(WALIA),
+      this.baked({ floor: pressFloorUrl, walls: pressWallsUrl, props: pressPropsUrl }),
+    ]);
+    await this.build("press", () => {
+      this.furnish(press, pictures);
+      this.outside(-0.6, -6.8, -17.5, 1.6, Math.PI / 2);
+      this.pressSigns();
+      this.addSuspect("commentator", commentator, looks, "proud", "smirk");
     });
   }
 
@@ -299,7 +320,7 @@ export class Room {
     // Away from the museum the cold light is not the moon, but the floodlights outside.
     this.moon.color.set(area === "museum" ? 0x7fa6ff : 0xcfe0ff);
     if (tunnel) this.moon.position.set(9, 3.4, 1.6);
-    else if (area === "dressing") this.moon.position.set(0, 4.2, -5);
+    else if (area === "dressing" || area === "press") this.moon.position.set(0, 4.2, -5);
     else this.moon.position.set(-5, 3.1, -0.5);
     this.place();
     this.moveCamera(1);
@@ -379,9 +400,13 @@ export class Room {
     add(sign("The Cup", 256, 96, 74), 0.36, 0.135, 0.3, 0.7, -0.2255);
   }
 
-  /** The empty stands around the pitch, under the floodlights. */
-  private outside() {
-    const middle: [number, number] = [5, 0];
+  /** The empty stands around the pitch, under the floodlights. The ground is a small model, made larger for a longer view. */
+  private outside(x: number, y: number, z: number, size: number, turn = 0) {
+    const ground = new THREE.Group();
+    ground.position.set(x, y, z);
+    ground.rotation.y = turn;
+    ground.scale.setScalar(size);
+    this.into.add(ground);
     // Part of a bowl around the pitch: straight up for a wall, or leaning back for a stand.
     const ring = (low: number, high: number, from: number, to: number, texture: THREE.Texture) => {
       texture.wrapS = THREE.RepeatWrapping;
@@ -389,12 +414,33 @@ export class Room {
         new THREE.CylinderGeometry(high, low, to - from, 64, 1, true, -0.35, Math.PI + 0.7),
         new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, side: THREE.BackSide }),
       );
-      mesh.position.set(middle[0], (from + to) / 2, middle[1]);
-      this.into.add(mesh);
+      mesh.position.y = (from + to) / 2;
+      ground.add(mesh);
     };
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(10.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x4b7a48, toneMapped: false }));
-    grass.position.set(middle[0], -0.06, middle[1]);
-    this.into.add(grass);
+    const field = wordsTexture(1024, 1024, (ink) => {
+      for (let i = 0; i < 16; i++) {
+        ink.fillStyle = i % 2 ? "#4b7a48" : "#43703f";
+        ink.fillRect(i * 64, 0, 64, 1024);
+      }
+      ink.strokeStyle = "#e6e2d2";
+      ink.lineWidth = 7;
+      ink.beginPath();
+      ink.arc(512, 512, 478, 0, 7);
+      ink.stroke();
+      ink.lineWidth = 3;
+      ink.setLineDash([10, 12]);
+      ink.beginPath();
+      ink.ellipse(512, 512, 250, 200, 0, 0, 7);
+      ink.stroke();
+      ink.setLineDash([]);
+      ink.fillStyle = "#b99f6c";
+      ink.fillRect(436, 490, 152, 44);
+      ink.fillStyle = "#f3efe0";
+      for (const x of [452, 568]) ink.fillRect(x, 494, 3, 36);
+    });
+    const grass = new THREE.Mesh(new THREE.CircleGeometry(10.2, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: field.texture, toneMapped: false }));
+    grass.position.y = -0.06;
+    ground.add(grass);
     ring(10.1, 10.1, -0.07, 0.85, wordsTexture(16, 64, (ink) => {
       ink.fillStyle = "#d9d5c6";
       ink.fillRect(0, 0, 16, 64);
@@ -450,7 +496,7 @@ export class Room {
   }
 
   /** Words on a wall, w by h metres. */
-  private sign(w: number, h: number, x: number, y: number, z: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void) {
+  private sign(w: number, h: number, x: number, y: number, z: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void): THREE.Mesh {
     const [across, down] = [Math.round(w * 520), Math.round(h * 520)];
     const { texture } = wordsTexture(across, down, (ink) => {
       ink.textAlign = "center";
@@ -460,6 +506,90 @@ export class Room {
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }));
     mesh.position.set(x, y, z);
     this.into.add(mesh);
+    return mesh;
+  }
+
+  /** The screens and papers on the commentator's desk, and the name on the owner's door. */
+  private pressSigns() {
+    this.sign(1.14, 0.17, -0.575, 2.7, -1.935, (ink, w, h) => {
+      ink.fillStyle = "#ff6a4d";
+      ink.shadowColor = "#ff3a22";
+      ink.shadowBlur = 26;
+      ink.font = `800 78px ${FONT}, serif`;
+      ink.fillText("Off air", w / 2, h / 2 + 5);
+    });
+    this.sign(0.84, 0.17, 4.07, 2.42, -1.945, (ink, w, h) => {
+      ink.fillStyle = "#2a1306";
+      ink.font = `800 62px ${FONT}, serif`;
+      ink.fillText("Owner’s suite", w / 2, h / 2 + 4, w * 0.94);
+    });
+    const screen = (x: number, turn: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void) => {
+      const front = 1.66 - 0.0175 * Math.cos(turn);
+      this.sign(0.636, 0.376, x + 0.0175 * Math.sin(turn), 1.11, -front, draw).rotation.y = turn;
+    };
+    screen(-2.45, 0.1, (ink, w, h) => {
+      // The museum's camera, which was switched off.
+      ink.fillStyle = "#0d1a1c";
+      ink.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) {
+        ink.fillStyle = `rgb(190 215 215 / ${0.05 + ((i * 53) % 11) / 90})`;
+        ink.fillRect((i * 137) % w, (i * 89) % h, 9, 2);
+      }
+      ink.fillStyle = "#dff3f0";
+      ink.font = `700 26px ${FONT}, serif`;
+      ink.fillText("Museum camera", w / 2, h * 0.3);
+      ink.font = `800 44px ${FONT}, serif`;
+      ink.fillText("Switched off", w / 2, h * 0.52);
+      ink.font = `700 26px ${FONT}, serif`;
+      ink.fillText("11:30 pm", w / 2, h * 0.74);
+    });
+    screen(-1.7, -0.02, (ink, w, h) => {
+      ink.fillStyle = "#12324d";
+      ink.fillRect(0, 0, w, h);
+      ink.fillStyle = "#e9bd5c";
+      ink.fillRect(0, h * 0.68, w, h * 0.32);
+      ink.fillStyle = "#fff3d4";
+      ink.font = `800 64px ${FONT}, serif`;
+      ink.fillText("The final", w / 2, h * 0.36);
+      ink.fillStyle = "#2a1306";
+      ink.font = `700 34px ${FONT}, serif`;
+      ink.fillText("Live tomorrow, 7 pm", w / 2, h * 0.85);
+    });
+    screen(1.35, -0.1, (ink, w, h) => {
+      // Runs in each over.
+      ink.fillStyle = "#0f2420";
+      ink.fillRect(0, 0, w, h);
+      ink.fillStyle = "#dff3e8";
+      ink.font = `700 26px ${FONT}, serif`;
+      ink.fillText("Runs in each over", w / 2, 24);
+      [6, 9, 4, 12, 15, 7, 5, 8, 11, 3, 9, 14, 6, 10, 13, 17, 8, 12, 19, 16].forEach((runs, i) => {
+        ink.fillStyle = runs > 13 ? "#e9bd5c" : "#4fa58f";
+        ink.fillRect(20 + i * ((w - 40) / 20), h - 12 - runs * 7, (w - 40) / 20 - 4, runs * 7);
+      });
+    });
+    /** A page lying on the desk. */
+    const page = (w: number, h: number, x: number, y: number, z: number, turn: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void) => {
+      const mesh = this.sign(w, h, x, y, z, draw);
+      mesh.rotation.set(-Math.PI / 2, 0, turn);
+    };
+    page(0.26, 0.365, 0.7, 0.7932, -1.5, 0.06, (ink, w, h) => {
+      ink.fillStyle = "#f4efe0";
+      ink.fillRect(0, 0, w, h);
+      ink.fillStyle = "#a32a1e";
+      ink.font = `800 21px ${FONT}, serif`;
+      ["“The cup has", "been stolen!”"].forEach((line, i) => ink.fillText(line, w / 2, 26 + i * 22));
+      ink.fillStyle = "#3a4550";
+      for (let i = 0; i < 5; i++) ink.fillRect(14, 74 + i * 13, w - 28 - (i % 3 === 2 ? 40 : 0), 3);
+      ink.font = `700 16px ${FONT}, serif`;
+      ink.fillText("Printed 10:40 pm", w / 2, h - 22);
+    });
+    page(0.2, 0.22, -2.98, 0.8085, -1.485, 0.12, (ink, w) => {
+      ink.fillStyle = "#f4efe0";
+      ink.fillRect(0, 0, w, 200);
+      ink.fillStyle = "#a89d84";
+      ink.font = "italic 700 15px Karla, sans-serif";
+      ["Move the cup", "tonight, or", "everyone hears", "about your", "ankle"].forEach((line, i) => ink.fillText(line, w / 2, 18 + i * 20));
+    });
   }
 
   /** The players' name plates, and the plan for tomorrow on the whiteboard. */
@@ -832,6 +962,7 @@ export class Room {
 
   private underfoot(): Ground {
     const { x, z } = this.at;
+    if (this.area === "press") return "rug";
     if (this.area === "tunnel") return z > -0.4 && z < 1.1 ? "mat" : "concrete";
     if (this.area === "dressing") return x > -2.15 && x < 2.95 && z > -0.92 && z < 0.32 ? "rug" : "tile";
     return x > -1.1 && x < 2 && z > -1.85 && z < 0.75 ? "rug" : "boards";
@@ -855,7 +986,7 @@ export class Room {
     this.lamp.target.position.set(this.at.x, 0.7, this.at.z);
     this.lamp.position.set(this.at.x + 1.3, 4.6, this.at.z + 2.1);
     // More moonlight near the window, and more floodlight near the way out.
-    if (this.area === "dressing") this.moon.intensity = 1.5;
+    if (this.area === "dressing" || this.area === "press") this.moon.intensity = 1.5;
     else this.moon.intensity = THREE.MathUtils.clamp(2.6 - (this.area === "tunnel" ? 5.6 - this.at.x : this.at.x + 5) * 0.4, 0.5, 2.6);
     this.moon.target.position.set(this.at.x, 1, this.at.z);
   }

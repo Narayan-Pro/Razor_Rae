@@ -3,7 +3,7 @@ import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
 import { CLAIMS, LINES, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
-import { accusations, accuse, AREAS, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, questioned, readCase, RULES, SEASONS, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { accusations, accuse, AREAS, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, pressOpens, questioned, readCase, RULES, SEASONS, spareCalls, winners, type AreaId, type ClueId, type LieId } from "./plot";
 import { findPath, isFree, slide } from "./walk";
 
 const areaIds = Object.keys(AREAS) as AreaId[];
@@ -89,7 +89,8 @@ describe("questioning a suspect", () => {
     expect(seconds(3, LIES.key.seconds)).toBe(90);
   });
   it("has plenty of questions on every topic, none shared within a suspect and none answered on the wall", () => {
-    for (const who of SUSPECT_IDS) {
+    // The commentator plays Higher or Lower instead, which has tests of its own.
+    for (const who of SUSPECT_IDS.filter((id) => id !== "commentator")) {
       const lists = topicsOf(who).map((id) => questionsFor(id, approved, SEASONS).map((question) => question.id));
       for (const list of lists) expect(list.length).toBeGreaterThan(30);
       expect(new Set(lists.flat()).size).toBe(lists.flat().length);
@@ -180,6 +181,20 @@ describe("the captain's lies", () => {
   });
 });
 
+describe("the commentator's lie", () => {
+  it("is proved by his script and nothing else, and lets one wrong call go", () => {
+    expect(accusations(allClues(), "news").some((one) => one.proves)).toBe(false);
+    const state = findClue(allClues(), "script");
+    const clues = accusations(state, "news");
+    expect(clues).toHaveLength(4);
+    expect(clues.filter((one) => one.proves).map((one) => one.id)).toEqual(["script"]);
+    expect(spareCalls(state)).toBe(0);
+    const caught = accuse(state, "news", "script");
+    expect(spareCalls(caught)).toBe(1);
+    expect(evidence(caught) - evidence(state)).toBe(LIES.news.points);
+  });
+});
+
 describe("the voices", () => {
   const files = import.meta.glob<Record<string, { text: string; sound: string }>>("./voice/*.json", { eager: true, import: "default" });
   const recorded = Object.fromEntries(Object.entries(files).map(([path, pack]) => [path.slice(8, -5), pack])) as Record<PackId, Record<string, { text: string; sound: string }>>;
@@ -203,10 +218,12 @@ describe("a saved game", () => {
     expect(readCase(JSON.stringify(state))).toEqual(state);
     state = questioned(accuse(findClue({ ...state, area: "dressing" }, "bin"), "alone", "bin"), "captain", "runs", 7);
     expect(readCase(JSON.stringify(state))).toEqual(state);
+    state = questioned(accuse(findClue({ ...state, area: "press" }, "script"), "news", "script"), "commentator", "legends", 8);
+    expect(readCase(JSON.stringify(state))).toEqual(state);
   });
-  it("still opens if it was saved before the curator, the groundsman or the captain came", () => {
-    const { curator, groundsman, captain, lies, area, asked, ...old } = findClue(newCase(), "case");
-    const now = { ...old, curator, groundsman, captain, lies, area, asked };
+  it("still opens if it was saved before any of the suspects came", () => {
+    const { curator, groundsman, captain, commentator, lies, area, asked, ...old } = findClue(newCase(), "case");
+    const now = { ...old, curator, groundsman, captain, commentator, lies, area, asked };
     expect(readCase(JSON.stringify(old))).toEqual(now);
     expect(readCase(JSON.stringify({ ...old, curator: { topic: "cup", right: 5 } }))).toEqual({ ...now, curator: { topic: "cup", right: 5 } });
   });
@@ -222,6 +239,12 @@ describe("a saved game", () => {
     expect(dressingOpens(inside)).toBe(false);
     expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
     expect(readCase(JSON.stringify(questioned(inside, "groundsman", "hits", 0)))!.area).toBe("dressing");
+  });
+  it("only starts in the press box if the captain has talked", () => {
+    const inside = { ...newCase(), area: "press" as const, finished: true };
+    expect(pressOpens(inside)).toBe(false);
+    expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
+    expect(readCase(JSON.stringify(questioned(inside, "captain", "runs", 0)))!.area).toBe("press");
   });
   it("never starts in the tunnel before the door is open", () => {
     expect(readCase(JSON.stringify({ ...newCase(), area: "tunnel" }))!.area).toBe("museum");
