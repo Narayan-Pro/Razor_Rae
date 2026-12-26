@@ -1,0 +1,409 @@
+/* The museum at night: green walls, brass and old paper. */
+:root {
+  color-scheme: dark;
+  --night: #0b1614;
+  --glass: rgb(11 24 21 / 0.9);
+  --brass: #e9bd5c;
+  --paper: #f5ebd2;
+  --ink: #2a1a10;
+  --rust: #8b2a1c;
+  --edge: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--night);
+  font: 400 1.0625rem/1.45 Karla, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.museum {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+.hud {
+  position: absolute;
+  inset: max(12px, env(safe-area-inset-top)) var(--edge) auto;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--paper);
+  background: var(--glass);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.score {
+  color: var(--brass);
+}
+
+.markers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.markers.away {
+  opacity: 0;
+}
+
+.marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.away .marker {
+  pointer-events: none;
+}
+
+.marker svg {
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border-radius: 50%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--brass);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.5);
+}
+
+.marker.seen svg {
+  stroke: var(--paper);
+  background: var(--glass);
+}
+
+.marker > span {
+  position: absolute;
+  top: 40px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: var(--paper);
+  background: var(--glass);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.marker[data-side="left"] > span::before {
+  content: "‹ ";
+}
+
+.marker[data-side="right"] > span::after {
+  content: " ›";
+}
+
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(30rem, 100% - 2 * var(--edge));
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--glass);
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+.cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  padding: var(--edge);
+  background: var(--night);
+  text-align: center;
+}
+
+.cover p {
+  max-width: 32rem;
+}
+
+.cover-title {
+  color: var(--brass);
+  font: 800 clamp(2.25rem, 9vw, 4rem) / 1 Rokkitt, serif;
+}
+
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: min(40rem, 100% - 2 * var(--edge));
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
+  outline: 0;
+  animation: rise 0.28s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+.panel :focus-visible,
+.notebook :focus-visible {
+  outline-color: var(--rust);
+}
+
+.panel h2,
+.notebook h2 {
+  color: var(--rust);
+  font: 800 1.375rem/1.1 Rokkitt, serif;
+}
+
+.speech {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.question {
+  font: 700 1.5rem/1.15 Rokkitt, serif;
+}
+
+.noted,
+.verdict {
+  color: #5c4632;
+}
+
+.total strong {
+  font: 800 2.5rem/1 Rokkitt, serif;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.main-button,
+.quiet-button,
+.choice {
+  min-height: 46px;
+  padding: 8px 18px;
+  border: 2px solid var(--rust);
+  border-radius: 10px;
+  color: var(--rust);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.main-button {
+  color: #fff6e0;
+  background: var(--rust);
+}
+
+@media (hover: hover) {
+  .main-button:hover {
+    background: #6f1f13;
+  }
+
+  .quiet-button:hover,
+  .choice:hover:not(:disabled) {
+    background: #ead9b4;
+  }
+}
+
+.answer {
+  display: flex;
+  gap: 10px;
+}
+
+.answer input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 2px solid #8a7355;
+  border-radius: 10px;
+  color: var(--ink);
+  background: #fffaf0;
+}
+
+.answer input::placeholder {
+  color: #75614a;
+}
+
+.helper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.helper img {
+  border-radius: 50%;
+}
+
+.helper strong {
+  display: block;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 10px;
+  outline: 0;
+}
+
+.choice:disabled {
+  border-style: dashed;
+  color: #75614a;
+  border-color: #a8926f;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.notebook {
+  width: min(32rem, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.notebook::backdrop {
+  background: rgb(5 12 10 / 0.7);
+}
+
+.page {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+}
+
+.page ul {
+  padding: 0;
+  list-style: none;
+}
+
+.page li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid #cdb98f;
+}
+
+.points {
+  color: var(--rust);
+  font-weight: 700;
+}
+
+@media (max-height: 520px) {
+  .panel {
+    left: auto;
+    right: var(--edge);
+    width: min(26rem, 52%);
+    transform: none;
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+
+  .markers {
+    transition: none;
+  }
+}

@@ -1,6 +1,6 @@
 # Character art
 
-The 3D characters for the story game, built in code with Blender. Nothing here is part of the published game yet.
+The 3D characters for the story game, built in code with Blender. The museum test page (`museum/`) uses the Rae and room files made here.
 
 - `parts.py`: body, face, kit and gear shapes. `CHARS` holds each character's colours and proportions.
 - `poses.py`: poses. Run `python poses.py <pose>` first.
@@ -8,7 +8,16 @@ The 3D characters for the story game, built in code with Blender. Nothing here i
 - `render_team.py`, `render_rae.py`, `render_places.py`: make the pictures.
 - `pictures/`: the finished pictures.
 
-Poses: `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
+For the museum page, the files go in `src/games/museum/files/`:
+
+1. `python poses.py rig`, `python sim.py rig 30`, then `python rig.py 4 rae.glb` makes the light Rae with a skeleton. Delete `cache/` first if a part has changed. Copy `rae.glb` across by hand.
+2. `python room.py look 1100 620 14` draws a quick picture of the room (`room.png`).
+3. `python room.py all 64` works out the light on every surface, which takes about 15 minutes. Use `floor`, `walls` or `props` in place of `all` to redo one part.
+4. `python pack_room.py` saves the room and its three pictures into the game.
+
+If furniture moves in `room.py`, move it in `src/games/museum/places.ts` too.
+
+Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
 
 Needs Python 3.11 with `bpy==4.5.18`, `scikit-image`, `numpy` and `pillow`.
-`render_places.py` also needs free (CC0) files from polyhaven.com in an `as/` folder: `rooitou_park` (4k HDR, saved as `field.hdr`) and `herringbone_parquet` (2k), plus landscape pictures for the frames.
+`render_places.py` also needs free (CC0) files from polyhaven.com in an `as/` folder: `rooitou_park` (4k HDR, saved as `field.hdr`) and `herringbone_parquet` (2k), plus landscape pictures for the frames. Those landscapes were cut from two more CC0 panoramas there, `rooitou_park` and `bryanston_park_sunrise`.

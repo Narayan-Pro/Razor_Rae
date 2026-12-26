@@ -1,0 +1,10 @@
+import { createRoot } from "react-dom/client";
+import "@fontsource/karla/latin-400.css";
+import "@fontsource/karla/latin-700.css";
+import "@fontsource/rokkitt/latin-700.css";
+import "@fontsource/rokkitt/latin-800.css";
+import approved from "../quiz/questions.json";
+import "./museum.css";
+import { Museum } from "./Museum";
+
+createRoot(document.getElementById("root")!).render(<Museum questions={approved} />);
