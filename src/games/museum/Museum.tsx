@@ -310,7 +310,8 @@ export function Museum({ questions }: { questions: Question[] }) {
     startAudio();
     room.current?.hold(false);
     setStarted(true);
-    heard.current.add(state.area);
+    // The way to the dressing room goes through the tunnel.
+    if (state.area !== "museum") heard.current.add("tunnel").add(state.area);
     void say({ who: "rae", id: OPENING[state.area] });
   };
   useEffect(() => {
