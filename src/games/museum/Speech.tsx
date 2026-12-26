@@ -1,14 +1,15 @@
 import { useEffect } from "react";
 import curatorFace from "./files/curator.jpg";
+import groundsmanFace from "./files/groundsman.jpg";
 import raeFace from "./files/rae.jpg";
 import skipFace from "./files/skip.jpg";
 import { hush, say, useSpoken, type Cue } from "./audio";
-import type { PackId, Speaker } from "./lines";
-import { STORY } from "./lines";
+import { LINES, type Speaker } from "./lines";
 
 const PEOPLE: Record<Speaker, { name: string; face: string }> = {
   rae: { name: "Rae", face: raeFace },
   curator: { name: "Mr Mehra", face: curatorFace },
+  groundsman: { name: "Mr Das", face: groundsmanFace },
   skip: { name: "Skip", face: skipFace },
 };
 
@@ -28,7 +29,7 @@ export function Words({ id, text }: { id: string; text: string }) {
   });
 }
 
-export function Speech({ id, text = STORY[id]!.text, who = STORY[id]!.who }: { id: string; text?: string; who?: Speaker }) {
+export function Speech({ id, text = LINES[id]!.text, who = LINES[id]!.who }: { id: string; text?: string; who?: Speaker }) {
   const speaking = useSpoken(id) !== null;
   const { name, face } = PEOPLE[who];
   return (
@@ -40,11 +41,11 @@ export function Speech({ id, text = STORY[id]!.text, who = STORY[id]!.who }: { i
 }
 
 /** Says these lines as soon as they are on the screen, and stops when they leave it. */
-export function useSay(ids: string[], pack: PackId = "story") {
+export function useSay(ids: string[]) {
   useEffect(() => {
-    void say(...ids.map((id): Cue => ({ id, pack, who: STORY[id]?.who ?? "rae" })));
+    void say(...ids.map((id): Cue => ({ id, who: LINES[id]?.who ?? "rae" })));
     return hush;
-  }, [ids.join(), pack]);
+  }, [ids.join()]);
 }
 
 export function Speeches({ ids }: { ids: string[] }) {

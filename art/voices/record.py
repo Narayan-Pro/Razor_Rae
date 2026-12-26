@@ -2,7 +2,8 @@
    python record.py lines.json kokoro.onnx voices.bin <work folder> <part> <parts>   records a share of the lines
    python record.py lines.json pack <work folder> <voice folder in src>             puts them into the game's files"""
 import sys,json,re,os,base64,subprocess,hashlib
-VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us")}
+VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb")}
+DEEPER={"groundsman":.92}   # played a little slower, for a rougher, older voice
 ONES="zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(); TENS="_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
 def two(n): return ONES[n] if n<20 else TENS[n//10]+(" "+ONES[n%10] if n%10 else "")
 def year(m):
@@ -24,7 +25,7 @@ else:
     for h,l in todo:
         f=f"{work}/{h}.mp3"
         if os.path.exists(f): continue
-        v,s,lang=VOICES[l["who"]]; a,r=k.create(spoken(l["text"]),voice=v,speed=s,lang=lang)
+        v,s,lang=VOICES[l["who"]]; a,r=k.create(spoken(l["text"]),voice=v,speed=s,lang=lang); r=int(r*DEEPER.get(l["who"],1))
         loud=np.flatnonzero(np.abs(a)>.01); a=a[max(0,loud[0]-600):loud[-1]+2400]; a=a/np.abs(a).max()*.89
-        subprocess.run(["ffmpeg","-loglevel","error","-y","-f","f32le","-ar",str(r),"-ac","1","-i","-","-codec:a","libmp3lame","-b:a","32k","-f","mp3",f+".part"],input=a.astype("float32").tobytes(),check=True); os.replace(f+".part",f)
+        subprocess.run(["ffmpeg","-loglevel","error","-y","-f","f32le","-ar",str(r),"-ac","1","-i","-","-ar","24000","-codec:a","libmp3lame","-b:a","32k","-f","mp3",f+".part"],input=a.astype("float32").tobytes(),check=True); os.replace(f+".part",f)
         print(h,round(len(a)/r,2),l["text"][:60],flush=True)

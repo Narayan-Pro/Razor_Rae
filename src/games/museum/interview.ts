@@ -1,49 +1,103 @@
 // Questioning a suspect: the One-Minute Quiz, played as a conversation. Kept apart from the screen so it can be tested.
 import { buildDeck, startRound, type Question, type Round } from "../quiz/engine";
 
-export type TopicId = "cup" | "worlds" | "players";
+export type SuspectId = "curator" | "groundsman";
+export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals";
 
 /** Change these numbers to change the balance. A wrong answer only costs time. */
 export const INTERVIEW = {
-  /** More time for every clue found before talking to him. */
+  /** More time for every clue found near the suspect before talking to them. */
   secondsPerClue: 5,
   pointsPerAnswer: 1,
   mostAnswers: 10,
+  /** A topic never repeats a question, unless that would leave fewer than this. */
+  fewest: 14,
 };
 
-export const TOPICS: { id: TopicId; name: string; about: string; fits: RegExp }[] = [
-  { id: "cup", name: "The cup", about: "IPL winners, captains and finals", fits: /^(winner|ipl-captain|final-award|orange-cap|purple-cap|season-sixes)-/ },
-  { id: "worlds", name: "World Cups", about: "ODI and T20, from 1975 to now", fits: /^(odi|t20)-wc-/ },
-  { id: "players", name: "The players", about: "Nicknames and team records", fits: /^(nickname|team)-/ },
-];
+export interface Topic {
+  id: TopicId;
+  name: string;
+  about: string;
+  fits: RegExp;
+}
 
-/** What he admits, and how many right answers it takes. He always gives the first one. */
-export const SECRETS: { after: number; says: string; note: string }[] = [
-  { after: 0, says: "I locked that case at eleven, and that is all I have to say.", note: "Mr Mehra says he locked the case at 11 pm." },
-  { after: 2, says: "All right! I never locked it. I was late for dinner, and I forgot.", note: "He never locked the case, so the thief didn’t need a key to it." },
-  { after: 5, says: "The groundsman borrowed my tunnel key at half past eleven. I haven’t seen it since.", note: "The groundsman borrowed the tunnel key at 11:30 pm and kept it." },
-  { after: 8, says: "An expert was coming tomorrow, to check that the cup was real. Somebody asked me to cancel.", note: "An expert was due to check the cup was real. Somebody wanted that cancelled." },
-];
+export interface Secret {
+  /** How many right answers it takes. */
+  after: number;
+  says: string;
+  note: string;
+}
 
-export const told = (right: number) => SECRETS.filter((secret) => right >= secret.after);
+export interface Suspect {
+  name: string;
+  job: string;
+  topics: Topic[];
+  /** What they admit. They always give the first one. */
+  secrets: Secret[];
+  yes: string[];
+  no: string[];
+}
 
-/** How many more right answers until he admits something new, or null if he has told everything. */
-export function untilNext(right: number): number | null {
-  const next = SECRETS.find((secret) => right < secret.after);
+export const SUSPECTS: Record<SuspectId, Suspect> = {
+  curator: {
+    name: "Mr Mehra",
+    job: "the curator",
+    topics: [
+      { id: "cup", name: "The cup", about: "IPL winners, captains and finals", fits: /^(winner|ipl-captain|final-award|orange-cap|purple-cap|season-sixes)-/ },
+      { id: "worlds", name: "World Cups", about: "ODI and T20, from 1975 to now", fits: /^(odi|t20)-wc-/ },
+      { id: "players", name: "The players", about: "Nicknames and team records", fits: /^(nickname|team)-/ },
+    ],
+    secrets: [
+      { after: 0, says: "I locked that case at eleven, and that is all I have to say.", note: "Mr Mehra says he locked the case at 11 pm." },
+      { after: 2, says: "All right! I never locked it. I was late for dinner, and I forgot.", note: "He never locked the case, so the thief didn’t need a key to it." },
+      { after: 5, says: "The groundsman borrowed my tunnel key at half past eleven. I haven’t seen it since.", note: "The groundsman borrowed the tunnel key at 11:30 pm and kept it." },
+      { after: 8, says: "An expert was coming tomorrow, to check that the cup was real. Somebody asked me to cancel.", note: "An expert was due to check the cup was real. Somebody wanted that cancelled." },
+    ],
+    yes: ["Quite right.", "Yes, yes. Of course.", "You do know your cricket.", "Correct. Oh dear."],
+    no: ["Ha! No.", "Certainly not.", "Wrong, I’m afraid.", "Oh, come now."],
+  },
+  groundsman: {
+    name: "Mr Das",
+    job: "the groundsman",
+    topics: [
+      { id: "hits", name: "Big hitters", about: "Most sixes and highest IPL scores", fits: /^(season-sixes|team-sixes|team-highest)-/ },
+      { id: "bowlers", name: "The bowlers", about: "Most wickets, IPL and World Cups", fits: /^(purple-cap|team-wickets)-|-wc-(top-)?wickets/ },
+      { id: "finals", name: "Finals", about: "Match winners and beaten teams", fits: /^final-award-|-wc-final-/ },
+    ],
+    secrets: [
+      { after: 0, says: "I just look after the grass. Go and ask somebody else.", note: "The groundsman says he only looks after the grass." },
+      { after: 2, says: "Somebody left me a note. It said to bring the key here at midnight, so I did.", note: "A note told the groundsman to bring the key to the tunnel at midnight." },
+      { after: 5, says: "A man in cricket boots took it from me. He was limping, and he hid his face.", note: "The man who took the key wore cricket boots. He was limping." },
+      { after: 8, says: "He put the cup in my barrow. I lifted it, and it was far too light to be the real one.", note: "The stolen cup was far too light to be the real one." },
+    ],
+    yes: ["That’s right.", "Hm. Not bad.", "Yes. I was watching that day.", "Right again."],
+    no: ["No.", "Not even close.", "Wrong.", "You should watch more cricket."],
+  },
+};
+
+export const SUSPECT_IDS = Object.keys(SUSPECTS) as SuspectId[];
+
+export const told = (who: SuspectId, right: number) => SUSPECTS[who].secrets.filter((secret) => right >= secret.after);
+
+/** How many more right answers until they admit something new, or null if they have told everything. */
+export function untilNext(who: SuspectId, right: number): number | null {
+  const next = SUSPECTS[who].secrets.find((secret) => right < secret.after);
   return next ? next.after - right : null;
 }
 
 export const answerPoints = (right: number) => Math.min(right, INTERVIEW.mostAnswers) * INTERVIEW.pointsPerAnswer;
 
-export const seconds = (clues: number) => 60 + clues * INTERVIEW.secondsPerClue;
+export const seconds = (clues: number, extra = 0) => 60 + clues * INTERVIEW.secondsPerClue + extra;
 
-/** The questions for a topic, without those whose answers are hanging on the museum wall. */
-export function questionsFor(topic: TopicId, all: readonly Question[], onTheWall: number): Question[] {
-  const { fits } = TOPICS.find((one) => one.id === topic)!;
+/** The questions for a topic, without those already asked and those whose answers are hanging on the museum wall. */
+export function questionsFor(topic: TopicId, all: readonly Question[], onTheWall: number, asked: readonly string[] = []): Question[] {
+  const { fits } = SUSPECT_IDS.flatMap((who) => SUSPECTS[who].topics).find((one) => one.id === topic)!;
   const shown = new Set(Array.from({ length: onTheWall }, (_, i) => [`winner-season-${i + 1}`, `winner-${2008 + i}`]).flat());
-  return all.filter((question) => fits.test(question.id) && !shown.has(question.id));
+  const fitting = all.filter((question) => fits.test(question.id) && !shown.has(question.id));
+  const fresh = fitting.filter((question) => !asked.includes(question.id));
+  return fresh.length >= INTERVIEW.fewest ? fresh : fitting;
 }
 
-export function startInterview(questions: readonly Question[], clues: number, now: number, random?: () => number): Round {
-  return { ...startRound(buildDeck(questions, new Set(), random), now), endsAt: now + seconds(clues) * 1000 };
+export function startInterview(questions: readonly Question[], time: number, now: number, random?: () => number): Round {
+  return { ...startRound(buildDeck(questions, new Set(), random), now), endsAt: now + time * 1000 };
 }

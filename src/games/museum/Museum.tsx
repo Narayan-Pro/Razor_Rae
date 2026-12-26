@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 import { matchAny } from "../../shared/matchName";
 import type { Question } from "../quiz/engine";
 import { setSound, soundIsOn } from "../../shared/sound";
-import { effect, fetchVoices, hush, say, startAudio, voice } from "./audio";
-import { answerPoints, INTERVIEW, told } from "./interview";
+import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./audio";
+import { answerPoints, SUSPECT_IDS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
-import { boardFound, STORY } from "./lines";
+import { boardFound, LINES } from "./lines";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 import {
+  accusations,
+  accuse,
+  AREAS,
   BOARD_NOTE,
   boardRight,
   boardWorth,
@@ -19,12 +22,16 @@ import {
   evidence,
   findClue,
   isClue,
+  lieWorth,
+  MOST,
   newCase,
   questioned,
   readCase,
   RULES,
   winners,
+  type AreaId,
   type Case,
+  type ClueId,
   type Face,
   type PlaceId,
 } from "./plot";
@@ -40,9 +47,15 @@ const NAMES: Record<PlaceId, string> = {
   balls: CLUES.balls.place,
   board: "Winners’ board",
   door: "Tunnel door",
+  groundsman: "The groundsman",
+  keys: CLUES.keys.place,
+  boots: CLUES.boots.place,
+  barrow: CLUES.barrow.place,
+  pitch: "Way to the pitch",
+  back: "Back to the museum",
 };
-const PLACE_IDS = Object.keys(NAMES) as PlaceId[];
-const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + INTERVIEW.mostAnswers * INTERVIEW.pointsPerAnswer;
+const isSuspect = (id: PlaceId): id is SuspectId => SUSPECT_IDS.some((who) => who === id);
+const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in" };
 
 function load(): Case {
   try {
@@ -64,7 +77,10 @@ export function Museum({ questions }: { questions: Question[] }) {
   const [state, setState] = useState(load);
   const [here, setHere] = useState<PlaceId | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
-  const [moved, setMoved] = useState(false);
+  /** The line at the bottom of the screen, until the player does something. */
+  const [tip, setTip] = useState<AreaId | null>(state.area);
+  /** The screen is dark while Rae walks from one place to the other. */
+  const [walking, setWalking] = useState<"" | "dark" | "failed">("");
   const [started, setStarted] = useState(false);
   const [loud, setLoud] = useState(soundIsOn);
   const start = useRef<HTMLButtonElement>(null);
@@ -88,16 +104,21 @@ export function Museum({ questions }: { questions: Question[] }) {
           {
             arrive: (id) => {
               setHere(id);
-              setMoved(true);
+              setTip(null);
               const now = latest.current;
               if (isClue(id)) {
                 effect(now.clues.includes(id) ? "tap" : "clue");
                 setState(findClue(now, id));
-                made.react(id === "prints" ? "crouch" : "think", CLUES[id].face);
+                made.react(id === "prints" || id === "boots" ? "crouch" : "think", CLUES[id].face);
               } else if (id === "curator") {
                 made.react("rest", "smirk");
-                made.curatorReact("think", "worried");
-              } else if (id === "board") made.react("think", "smirk");
+                made.suspectReact(id, "think", "worried");
+              } else if (id === "groundsman") {
+                made.react("rest", "smirk");
+                made.suspectReact(id, now.groundsman ? "think" : "proud", now.groundsman ? "worried" : "stern");
+              } else if (id === "back") go.current("museum");
+              else if (id === "pitch") made.react("rest", "smirk");
+              else if (id === "board") made.react("think", "smirk");
               else if (doorOpens(now)) {
                 if (!now.finished) effect("door");
                 setState({ ...now, finished: true });
@@ -108,7 +129,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               }
             },
             leave: () => setHere(null),
-            step: (rug) => effect(rug ? "rug" : "step"),
+            step: effect,
             voice,
             markers: (at) => {
               for (const [id, spot] of at) {
@@ -126,6 +147,11 @@ export function Museum({ questions }: { questions: Question[] }) {
         made.hold(true);
         void fetchVoices("story").catch(() => {});
         await made.load(rowsFor(board, latest.current));
+        if (latest.current.area === "tunnel") {
+          await made.prepareTunnel();
+          made.enter("tunnel");
+          setArea("tunnel");
+        } else if (latest.current.finished) void made.prepareTunnel().catch(() => {});
         if (!left) setStatus("ready");
       } catch (error) {
         console.error(error);
@@ -186,9 +212,10 @@ export function Museum({ questions }: { questions: Question[] }) {
     talking.current = on;
     room.current?.hold(on);
   };
-  const curatorReacts = (how: Reaction) => {
-    const him: Record<Reaction, [Mood, Face]> = { start: ["think", "smirk"], right: ["think", "worried"], wrong: ["proud", "stern"], end: ["rest", "worried"] };
-    room.current?.curatorReact(...him[how]);
+  const suspectReacts = (who: SuspectId) => (how: Reaction) => {
+    const start: [Mood, Face] = who === "curator" ? ["think", "smirk"] : ["proud", "stern"];
+    const him: Record<Reaction, [Mood, Face]> = { start, right: ["think", "worried"], wrong: ["proud", "stern"], end: ["rest", "worried"] };
+    room.current?.suspectReact(who, ...him[how]);
     if (how === "right") room.current?.react("rest", "grin");
     else room.current?.react(how === "wrong" ? "think" : "rest", how === "end" ? "oh" : "smirk");
   };
@@ -199,12 +226,42 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (from) requestAnimationFrame(() => markers.current.get(from)?.focus({ preventScroll: true }));
   };
 
+  const go = useRef<(to: AreaId) => void>(() => {});
+  go.current = (to) => {
+    const made = room.current;
+    if (!made || walking === "dark") return;
+    hush();
+    setWalking("dark");
+    made.hold(true);
+    void (async () => {
+      try {
+        // Wait for the screen to go dark, and for the tunnel if it is still on its way.
+        await Promise.all([new Promise((done) => setTimeout(done, 450)), to === "tunnel" && made.prepareTunnel()]);
+        if (room.current !== made) return;
+        made.enter(to);
+        setArea(to);
+        setState((now) => ({ ...now, area: to }));
+        setWalking("");
+        setTip(to === "tunnel" ? to : null);
+        if (to === "tunnel") void say({ who: "rae", id: OPENING.tunnel });
+      } catch (error) {
+        console.error(error);
+        if (room.current === made) setWalking("failed");
+      } finally {
+        made.hold(false);
+      }
+    })();
+  };
+  useEffect(() => {
+    if (state.finished) void room.current?.prepareTunnel().catch(() => {});
+  }, [state.finished]);
+
   // The first tap also lets the browser play sound.
   const begin = () => {
     startAudio();
     room.current?.hold(false);
     setStarted(true);
-    void say({ who: "rae", id: "intro" });
+    void say({ who: "rae", id: OPENING[state.area] });
   };
   useEffect(() => {
     if (status === "ready") start.current?.focus();
@@ -212,15 +269,23 @@ export function Museum({ questions }: { questions: Question[] }) {
 
   const startAgain = () => {
     notebook.current?.close();
+    hush();
     setState(newCase());
     room.current?.stepBack();
+    if (state.area !== "museum") {
+      room.current?.enter("museum");
+      setArea("museum");
+    }
+    setTip("museum");
+    void say({ who: "rae", id: OPENING.museum });
+    SUSPECT_IDS.forEach((who) => room.current?.suspectReact(who, who === "curator" ? "think" : "proud", who === "curator" ? "worried" : "stern"));
   };
 
-  const found = (id: PlaceId) => (id === "curator" ? state.curator !== null : id === "board" ? state.board !== null : id === "door" ? state.finished : state.clues.includes(id));
+  const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
 
   return (
     <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !talking.current && !notebook.current?.open && goBack()}>
-      <h1 className="unseen">The Stolen Trophy: the museum</h1>
+      <h1 className="unseen">The Stolen Trophy: {state.area === "tunnel" ? "the players’ tunnel" : "the museum"}</h1>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
 
       <header className="hud">
@@ -258,7 +323,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       {started && (
         <nav aria-label="Things to look at" className={here ? "markers away" : "markers"} inert={here !== null}>
-          {PLACE_IDS.map((id) => (
+          {AREAS[state.area].places.map((id) => (
             <button
               key={id}
               ref={(button) => {
@@ -267,14 +332,14 @@ export function Museum({ questions }: { questions: Question[] }) {
               }}
               className={found(id) ? "marker seen" : "marker"}
               onClick={() => {
-                setMoved(true);
+                setTip(null);
                 effect("tap");
                 hush();
                 room.current?.visit(id);
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                {found(id) ? <path d="m6 12.5 4 4 8-9" /> : id === "curator" ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
+                {found(id) ? <path d="m6 12.5 4 4 8-9" /> : isSuspect(id) ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
               </svg>
               <span>{NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
             </button>
@@ -282,9 +347,9 @@ export function Museum({ questions }: { questions: Question[] }) {
         </nav>
       )}
 
-      {started && !here && !moved && (
+      {started && !here && tip === state.area && !walking && (
         <div className="tip">
-          <p className="intro"><Words id="intro" text={STORY.intro!.text} /></p>
+          <p className="intro"><Words id={OPENING[tip]} text={LINES[OPENING[tip]]!.text} /></p>
           <p>Tap the floor to walk, or tap a marker to look closer or talk.
           <span className="keys"> The arrow keys work too.</span></p>
         </div>
@@ -310,19 +375,67 @@ export function Museum({ questions }: { questions: Question[] }) {
         </div>
       )}
 
-      {here && (
+      <div className={walking ? "curtain shut" : "curtain"} role="status">
+        {walking === "failed" && (
+          <>
+            <p>The tunnel could not open. Check your connection.</p>
+            <button
+              className="main-button"
+              onClick={() => {
+                setWalking("");
+                room.current?.stepBack();
+              }}
+            >
+              Back to the museum
+            </button>
+          </>
+        )}
+      </div>
+
+      {here && here !== "back" && !walking && (
         <section className="panel" ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
           {isClue(here) && <ClueCard id={here} back={goBack} />}
           {here === "curator" && (
             <Interview
+              who="curator"
+              area="museum"
+              opening={[state.clues.includes("case") ? "curator-glass" : "curator-hello", "curator-how"]}
               questions={questions}
               state={state}
               back={goBack}
-              react={curatorReacts}
+              react={suspectReacts("curator")}
               hold={hold}
-              finish={(topic, right) => setState((now) => questioned(now, topic, right))}
+              finish={(topic, right, asked) => setState((now) => questioned(now, "curator", topic, right, asked))}
             />
           )}
+          {here === "groundsman" && (
+            <Groundsman
+              state={state}
+              back={goBack}
+              accuse={(id) => {
+                const next = accuse(state, id);
+                const caught = next.lie.points !== null;
+                setState(next);
+                effect(caught ? "admit" : "wrong");
+                room.current?.suspectReact("groundsman", caught ? "think" : "proud", caught ? "worried" : "stern");
+                room.current?.react(caught ? "rest" : "think", caught ? "grin" : "oh");
+              }}
+            >
+              <Interview
+                who="groundsman"
+                area="tunnel"
+                extra={state.lie.points === null ? 0 : RULES.lieSeconds}
+                opening={state.lie.points === null ? ["groundsman-how"] : ["groundsman-caught", "groundsman-how"]}
+                questions={questions}
+                state={state}
+                back={goBack}
+                react={suspectReacts("groundsman")}
+                hold={hold}
+                finish={(topic, right, asked) => setState((now) => questioned(now, "groundsman", topic, right, asked))}
+              />
+            </Groundsman>
+          )}
+          {here === "pitch" && <Pitch state={state} back={goBack} again={startAgain} />}
           {here === "board" && (
             <Board
               question={board[state.season - 1]!}
@@ -337,7 +450,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               }}
             />
           )}
-          {here === "door" && <Door state={state} back={goBack} again={startAgain} />}
+          {here === "door" && <Door state={state} back={goBack} enter={() => go.current("tunnel")} />}
         </section>
       )}
 
@@ -346,7 +459,64 @@ export function Museum({ questions }: { questions: Question[] }) {
   );
 }
 
-function ClueCard({ id, back }: { id: keyof typeof CLUES; back: () => void }) {
+/** He starts with a lie. Prove it, or question him without. */
+function Groundsman(props: { state: Case; back: () => void; accuse: (id: Parameters<typeof accuse>[1]) => void; children: ReactNode }) {
+  const { state, back, accuse, children } = props;
+  const [letGo, setLetGo] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const clues = accusations(state);
+  const proof = clues.some((one) => one.proves);
+  const { misses, points } = state.lie;
+  const settled = points !== null || letGo || state.groundsman !== null;
+  useSay(settled ? [] : ["groundsman-lie", proof ? "lie-ask" : "lie-none"]);
+  // The button that was pressed has gone, so keep the keyboard focus in the panel.
+  const wasSettled = useRef(settled);
+  useEffect(() => {
+    if (!settled || wasSettled.current) return;
+    box.current?.focus({ preventScroll: true });
+    box.current?.closest(".panel")?.scrollTo(0, 0);
+  }, [settled]);
+
+  if (settled) return <div className="stack" ref={box} tabIndex={-1}>{children}</div>;
+  return (
+    <>
+      <h2 id="panel-name">Mr Das, the groundsman</h2>
+      <Speech id="groundsman-lie" />
+      <Speech id={proof ? "lie-ask" : "lie-none"} />
+      {proof && (
+        <div className="choices proofs" ref={box} tabIndex={-1} role="group" aria-label="Which clue proves he’s lying?">
+          {clues.map((clue) => (
+            <button
+              key={clue.id}
+              className="choice"
+              disabled={misses.includes(clue.id)}
+              onClick={() => {
+                accuse(clue.id);
+                if (!clue.proves) {
+                  void say({ who: "groundsman", id: "groundsman-nothing" });
+                  box.current?.focus({ preventScroll: true });
+                }
+              }}
+            >
+              {clue.note}
+            </button>
+          ))}
+        </div>
+      )}
+      {proof && (
+        <p className="verdict" role="status">
+          {misses.length > 0 && "“That proves nothing.” Try another clue. "}Worth {lieWorth(state)} evidence and {RULES.lieSeconds} more seconds
+        </p>
+      )}
+      <div className="row">
+        <button className={proof ? "quiet-button" : "main-button"} onClick={back}>{proof ? "Come back later" : "Look for proof"}</button>
+        <button className="quiet-button" onClick={() => setLetGo(true)}>Question him without proof</button>
+      </div>
+    </>
+  );
+}
+
+function ClueCard({ id, back }: { id: ClueId; back: () => void }) {
   return (
     <>
       <h2 id="panel-name">{CLUES[id].place}</h2>
@@ -473,7 +643,7 @@ function Board(props: {
   );
 }
 
-function Door({ state, back, again }: { state: Case; back: () => void; again: () => void }) {
+function Door({ state, back, enter }: { state: Case; back: () => void; enter: () => void }) {
   if (!doorOpens(state)) {
     return (
       <>
@@ -488,21 +658,47 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
       </>
     );
   }
-  const missed = (Object.keys(CLUES) as (keyof typeof CLUES)[]).filter((id) => !state.clues.includes(id)).length;
+  const missed = AREAS.museum.clues.filter((id) => !state.clues.includes(id)).length;
   return (
     <>
       <h2 id="panel-name">The tunnel is open</h2>
       <Speeches ids={["door-open"]} />
+      <p className="noted">
+        {missed > 0 ? `You can still find ${missed} more ${missed === 1 ? "clue" : "clues"} in here. ` : "You found every clue in here. "}
+        {!state.curator && "You haven’t questioned the curator yet. "}
+        You can always come back.
+      </p>
+      <div className="row">
+        <button className="main-button" onClick={enter}>Go into the tunnel</button>
+        <button className="quiet-button" onClick={back}>Stay in the museum</button>
+      </div>
+    </>
+  );
+}
+
+/** The way out to the ground, where the story stops for now. */
+function Pitch({ state, back, again }: { state: Case; back: () => void; again: () => void }) {
+  if (!state.groundsman) {
+    return (
+      <>
+        <h2 id="panel-name">Way to the pitch</h2>
+        <Speeches ids={["pitch-wait"]} />
+        <div className="row">
+          <button className="main-button" onClick={back}>Stay in the tunnel</button>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <h2 id="panel-name">Way to the pitch</h2>
+      <Speeches ids={["pitch-end"]} />
       <p className="total">
         <strong>{evidence(state)}</strong> of {MOST} evidence
       </p>
-      <p className="noted">
-        {missed > 0 ? `You can still find ${missed} more ${missed === 1 ? "clue" : "clues"} in here. ` : "You found every clue. "}
-        {!state.curator && "You haven’t questioned the curator yet. "}
-        This is the end of the museum test.
-      </p>
+      <p className="noted">This is the end of the story so far.</p>
       <div className="row">
-        <button className="main-button" onClick={back}>Stay in the museum</button>
+        <button className="main-button" onClick={back}>Stay in the tunnel</button>
         <button className="quiet-button" onClick={again}>Play it again</button>
       </div>
     </>
@@ -510,12 +706,20 @@ function Door({ state, back, again }: { state: Case; back: () => void; again: ()
 }
 
 function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElement | null>; state: Case; again: () => void }) {
-  const right = state.curator?.right ?? 0;
+  // What a suspect admitted, with the points for the answers it took.
+  const admitted = (who: SuspectId) => {
+    const right = state[who]?.right;
+    if (right === undefined) return [];
+    return told(who, right).map(({ note, after }, i, all) => ({ text: note, points: answerPoints(all[i + 1]?.after ?? right) - answerPoints(after) }));
+  };
+  const clues = (area: AreaId) => state.clues.filter((id) => AREAS[area].clues.includes(id)).map((id) => ({ text: CLUES[id].note, points: RULES.cluePoints }));
   const notes = [
-    ...state.clues.map((id) => ({ text: CLUES[id].note, points: RULES.cluePoints })),
+    ...clues("museum"),
     ...(state.board === null ? [] : [{ text: BOARD_NOTE, points: state.board }]),
-    // What he admitted, with the points for the answers it took.
-    ...(state.curator ? told(right).map(({ note, after }, i, all) => ({ text: note, points: answerPoints(all[i + 1]?.after ?? right) - answerPoints(after) })) : []),
+    ...admitted("curator"),
+    ...clues("tunnel"),
+    ...(state.lie.points === null ? [] : [{ text: "The groundsman lied. He had the tunnel key all along.", points: state.lie.points }]),
+    ...admitted("groundsman"),
   ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>
@@ -534,7 +738,7 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
           </ul>
         )}
         <p className="page-total">
-          {evidence(state)} evidence. The tunnel door opens at {RULES.doorNeeds}.
+          {evidence(state)} evidence{state.finished ? `, out of ${MOST} so far.` : `. The tunnel door opens at ${RULES.doorNeeds}.`}
         </p>
         <div className="row">
           <button className="main-button" onClick={() => dialog.current?.close()}>Close</button>

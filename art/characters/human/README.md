@@ -1,8 +1,9 @@
 # The realistic people
 
 `src/games/museum/files/rae.glb` and the pictures in `src/games/museum/files/rae/` are made here.
-The curator, Mr Mehra, is `curator.glb` and `files/curator/`. Both are invented people, not likenesses of anyone real.
-He shares Rae's eyes, lashes and teeth pictures. His glasses are our own model.
+The curator, Mr Mehra, is `curator.glb` and `files/curator/`. The groundsman, Mr Das, is `groundsman.glb` and `files/groundsman/`.
+All three are invented people, not likenesses of anyone real.
+Mr Mehra and Mr Das share Rae's eyes, lashes and teeth pictures. Mr Mehra's glasses are our own model.
 
 ## Where it all comes from
 
@@ -24,5 +25,5 @@ The database was created with funding from NSF EIA-0196217.
 1. Install Blender 4.5 as the `bpy` Python package, and MPFB2 as an extension in its `user_default` folder.
 2. In a working folder next to `human/` (holding `mpfb2/` and the unpacked package as `deb/`), put these scripts,
    a `bvh/` folder with the four clips, and empty `out/` and `blend/` folders.
-3. `python unpack.py`, then `python export.py paint` for Rae or `python export.py curator paint` for the curator. This writes `raw.glb` and the pictures in `out/`.
-4. `gltf-transform resample raw.glb a.glb`, then `gltf-transform quantize a.glb rae.glb` (or `curator.glb`).
+3. `python unpack.py`, then `python export.py paint` for Rae or `python export.py curator paint` or `python export.py groundsman paint` for the others. This writes `raw.glb` and the pictures in `out/`.
+4. `gltf-transform resample raw.glb a.glb`, then `gltf-transform quantize a.glb rae.glb` (or `curator.glb`, `groundsman.glb`).

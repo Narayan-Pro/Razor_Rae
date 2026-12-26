@@ -15,7 +15,9 @@ For the museum page, the files go in `src/games/museum/files/`:
 3. `python room.py all 64` works out the light on every surface, which takes about 15 minutes. Use `floor`, `walls` or `props` in place of `all` to redo one part.
 4. `python pack_room.py` saves the room and its three pictures into the game.
 
-If furniture moves in `room.py`, move it in `src/games/museum/places.ts` too.
+The players' tunnel is made the same way, with `tunnel.py` in place of `room.py`, then `python pack_room.py tunnel`.
+
+If furniture moves in `room.py` or `tunnel.py`, move it in `src/games/museum/places.ts` too.
 
 Poses: `rig`, `stand`, `bowl`, `sleuth`, `cheer` (Rae), `skip`, `boomer`, `chase`.
 

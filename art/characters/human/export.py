@@ -2,6 +2,7 @@ from hero import *
 try:
     setup(); paints="paint" in sys.argv
     if "curator" in sys.argv: from curator import make_curator,curator_clips; b,o,rig=make_curator(textures=paints); curator_clips(rig)
+    elif "groundsman" in sys.argv: from groundsman import make_groundsman,groundsman_clips; b,o,rig=make_groundsman(textures=paints); groundsman_clips(rig)
     else: b,o,rig=make(textures=paints); clips(rig)
     for ob in [b,*o.values()]:
         ob.data.materials.clear()

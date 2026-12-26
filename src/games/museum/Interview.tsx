@@ -3,28 +3,38 @@ import { useClock } from "../../shared/clock";
 import { matchAny } from "../../shared/matchName";
 import { answerRight, answerWrong, count, currentQuestion, isOver, RULES as QUIZ, skip, type Question, type Round } from "../quiz/engine";
 import { effect, fetchVoices, hush, say } from "./audio";
-import { NO, YES } from "./lines";
+import { packOf } from "./lines";
 import { Speeches, Words } from "./Speech";
-import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, told, TOPICS, untilNext, type TopicId } from "./interview";
-import { SEASONS, type Case } from "./plot";
+import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, SUSPECTS, told, untilNext, type SuspectId, type TopicId } from "./interview";
+import { cluesIn, SEASONS, type AreaId, type Case } from "./plot";
 
 export type Reaction = "start" | "right" | "wrong" | "end";
 
 interface Props {
+  who: SuspectId;
+  /** The clues found here give more time. */
+  area: AreaId;
+  /** More seconds, for having caught them in a lie. */
+  extra?: number;
+  /** What is said before the first question. */
+  opening: string[];
   questions: Question[];
   state: Case;
   back: () => void;
-  /** Lets the curator and Rae react in the room. */
+  /** Lets the suspect and Rae react in the room. */
   react: (how: Reaction) => void;
   /** Stops Rae from wandering off in the middle. */
   hold: (on: boolean) => void;
-  finish: (topic: TopicId, right: number) => void;
+  finish: (topic: TopicId, right: number, asked: string[]) => void;
 }
 
-export function Interview({ questions, state, back, react, hold, finish }: Props) {
+export function Interview({ who, area, extra = 0, opening, questions, state, back, react, hold, finish }: Props) {
+  const { name, job, topics } = SUSPECTS[who];
+  const clues = cluesIn(state, area);
+  const time = seconds(clues, extra);
   const [asking, setAsking] = useState<{ topic: TopicId; round: Round } | null>(null);
   const after = useRef<HTMLButtonElement>(null);
-  const done = state.curator;
+  const done = state[who];
   const wasDone = useRef(done !== null);
 
   useEffect(() => {
@@ -33,17 +43,17 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
   useEffect(() => () => hold(false), []);
 
   if (done) {
-    const secrets = told(done.right);
+    const secrets = told(who, done.right);
     const points = answerPoints(done.right);
     return (
       <>
-        <h2 id="panel-name">Mr Mehra, the curator</h2>
+        <h2 id="panel-name">{name}, {job}</h2>
         <div role="status" className="admits">
-          <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `secret-${secret.after}`)} />
+          <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} />
         </div>
         <p className="noted">
           {done.right} right {done.right === 1 ? "answer" : "answers"}, worth {points} evidence.
-          {untilNext(done.right) !== null && " He’s still hiding something."}
+          {untilNext(who, done.right) !== null && " He’s still hiding something."}
         </p>
         <div className="row">
           <button ref={after} className="main-button" onClick={back}>Keep looking</button>
@@ -55,14 +65,14 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
   if (asking) {
     return (
       <Questions
+        who={who}
         first={asking.round}
-        topic={asking.topic}
         react={react}
-        finish={(right) => {
+        finish={(right, asked) => {
           hold(false);
           effect("admit");
           react("end");
-          finish(asking.topic, right);
+          finish(asking.topic, right, asked);
         }}
       />
     );
@@ -70,25 +80,26 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
 
   return (
     <>
-      <h2 id="panel-name">Mr Mehra, the curator</h2>
-      <Speeches ids={[state.clues.includes("case") ? "curator-glass" : "curator-hello", "curator-how"]} />
+      <h2 id="panel-name">{name}, {job}</h2>
+      <Speeches ids={opening} />
       <ul className="facts">
-        <li><strong>{seconds(state.clues.length)}</strong> seconds</li>
+        <li><strong>{time}</strong> seconds</li>
         <li><strong>{INTERVIEW.pointsPerAnswer}</strong> evidence per right answer</li>
-        <li><strong>+{state.clues.length > 0 ? state.clues.length * INTERVIEW.secondsPerClue : INTERVIEW.secondsPerClue}</strong> seconds {state.clues.length > 0 ? "from your clues" : "per clue you find first"}</li>
+        <li><strong>+{clues * INTERVIEW.secondsPerClue + extra || INTERVIEW.secondsPerClue}</strong> seconds {extra > 0 ? "for catching him out and your clues" : clues > 0 ? "from your clues" : "per clue you find first"}</li>
       </ul>
       <p className="question" id="topic-name">What will you talk about?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
-        {TOPICS.map((topic) => (
+        {topics.map((topic) => (
           <button
             key={topic.id}
             className="choice topic"
             onClick={() => {
               hold(true);
               effect("tap");
-              void fetchVoices(topic.id).catch(() => {});
+              const asked = questionsFor(topic.id, questions, SEASONS, state.asked);
+              for (const pack of new Set(asked.map((question) => packOf(question.id)))) void fetchVoices(pack).catch(() => {});
               react("start");
-              setAsking({ topic: topic.id, round: startInterview(questionsFor(topic.id, questions, SEASONS), state.clues.length, Date.now()) });
+              setAsking({ topic: topic.id, round: startInterview(asked, time, Date.now()) });
             }}
           >
             {topic.name}
@@ -103,7 +114,8 @@ export function Interview({ questions, state, back, react, hold, finish }: Props
   );
 }
 
-function Questions({ first, topic, react, finish }: { first: Round; topic: TopicId; react: Props["react"]; finish: (right: number) => void }) {
+function Questions({ who, first, react, finish }: { who: SuspectId; first: Round; react: Props["react"]; finish: (right: number, asked: string[]) => void }) {
+  const { name, yes, no } = SUSPECTS[who];
   const [round, setRound] = useState(first);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState("");
@@ -113,7 +125,7 @@ function Questions({ first, topic, react, finish }: { first: Round; topic: Topic
   const reply = useRef<string | null>(null);
   const { now, left } = useClock(round.endsAt);
   const right = count(round, "right");
-  const next = untilNext(right);
+  const next = untilNext(who, right);
   const question = currentQuestion(round);
   const over = isOver(round, now) || right >= INTERVIEW.mostAnswers;
 
@@ -123,8 +135,8 @@ function Questions({ first, topic, react, finish }: { first: Round; topic: Topic
   useEffect(() => {
     if (!question || over || asked.current === question.id) return;
     asked.current = question.id;
-    const next = { who: "rae", id: question.id, pack: topic } as const;
-    if (reply.current) void say({ who: "curator", id: reply.current }, next);
+    const next = { who: "rae", id: question.id } as const;
+    if (reply.current) void say({ who, id: reply.current }, next);
     else void say(next);
     reply.current = null;
   }, [question, over]);
@@ -132,7 +144,7 @@ function Questions({ first, topic, react, finish }: { first: Round; topic: Topic
   const end = () => {
     if (ended.current) return;
     ended.current = true;
-    finish(right);
+    finish(right, [...round.turns.map((turn) => turn.question.id), ...(question ? [question.id] : [])]);
   };
   useEffect(() => {
     if (over) end();
@@ -150,14 +162,14 @@ function Questions({ first, topic, react, finish }: { first: Round; topic: Topic
       setRound(answerRight(round, at));
       setMessage(`Yes, ${question.answers[0]}.`);
       react("right");
-      effect(told(right + 1).length > told(right).length ? "admit" : "right");
-      reply.current = `yes-${right % YES.length}`;
+      effect(told(who, right + 1).length > told(who, right).length ? "admit" : "right");
+      reply.current = `${who}-yes-${right % yes.length}`;
     } else {
       setRound(answerWrong(round, guess, at));
       setMessage(`Not ${guess}. Try again or skip.`);
       react("wrong");
       effect("wrong");
-      void say({ who: "curator", id: `no-${round.misses.length % NO.length}` });
+      void say({ who, id: `${who}-no-${round.misses.length % no.length}` });
     }
     setTyped("");
   };
@@ -165,12 +177,12 @@ function Questions({ first, topic, react, finish }: { first: Round; topic: Topic
   return (
     <>
       <div className="asking">
-        <h2 id="panel-name">Questioning Mr Mehra</h2>
+        <h2 id="panel-name">Questioning {name}</h2>
         <p className={left <= 10 ? "clock short" : "clock"} role="timer" aria-label={`${left} seconds left`}>{left}</p>
       </div>
       <div className="secrets" aria-hidden="true">
         {Array.from({ length: INTERVIEW.mostAnswers }, (_, i) => (
-          <span key={i} className={[i < right ? "got" : "", told(i + 1).length > told(i).length ? "slip" : ""].join(" ")} />
+          <span key={i} className={[i < right ? "got" : "", told(who, i + 1).length > told(who, i).length ? "slip" : ""].join(" ")} />
         ))}
       </div>
       <p className="question" id="interview-question" aria-live="polite"><Words id={question.id} text={question.text} /></p>

@@ -515,6 +515,47 @@ a {
   cursor: default;
 }
 
+.stack {
+  display: grid;
+  gap: inherit;
+}
+
+.panel .stack:focus-visible {
+  outline: none;
+}
+
+.proofs {
+  grid-template-columns: 1fr 1fr;
+}
+
+.proofs .choice {
+  text-align: left;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+/* Goes dark while Rae walks from one place to the other. */
+.curtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  background: #050b0a;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0s 0.4s;
+}
+
+.curtain.shut {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s;
+}
+
 .notebook {
   width: min(32rem, 100% - 2 * var(--edge));
   max-height: calc(100dvh - 48px);
@@ -586,6 +627,15 @@ a {
     padding: 4px 6px;
   }
 
+  .panel .proofs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .proofs .choice {
+    padding: 4px 8px;
+    font-size: 0.875rem;
+  }
+
   .topic span {
     display: none;
   }
@@ -618,6 +668,17 @@ a {
 
 /* Leave room to see who is talking on an upright phone. */
 @media (max-width: 600px) and (min-height: 521px) {
+  .proofs {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .proofs .choice {
+    padding: 5px 12px;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
   .says {
     grid-template-columns: 46px minmax(0, 1fr);
     gap: 12px;

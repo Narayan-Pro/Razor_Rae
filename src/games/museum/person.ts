@@ -9,6 +9,13 @@ import suitFoldsUrl from "./files/curator/outfit_n.jpg?url";
 import curatorShoesUrl from "./files/curator/shoes.jpg?url";
 import curatorSkinUrl from "./files/curator/skin.jpg?url";
 import curatorLinesUrl from "./files/curator/skin_n.jpg?url";
+import groundsmanBrowsUrl from "./files/groundsman/brows.webp?url";
+import groundsmanHairUrl from "./files/groundsman/hair.webp?url";
+import overallsUrl from "./files/groundsman/outfit.jpg?url";
+import overallsFoldsUrl from "./files/groundsman/outfit_n.jpg?url";
+import groundsmanShoesUrl from "./files/groundsman/shoes.jpg?url";
+import groundsmanSkinUrl from "./files/groundsman/skin.jpg?url";
+import groundsmanLinesUrl from "./files/groundsman/skin_n.jpg?url";
 import browsUrl from "./files/rae/brows.webp?url";
 import eyesUrl from "./files/rae/eyes.webp?url";
 import hairUrl from "./files/rae/hair.webp?url";
@@ -51,6 +58,16 @@ export const MEHRA: Record<string, Look> = {
   lashes: RAE.lashes!,
   hair: { map: curatorHairUrl, roughness: 0.8, cutOut: 0.55 },
   glasses: { roughness: 0.35, metalness: 0.8, tint: 0x4a3a28 },
+};
+export const DAS: Record<string, Look> = {
+  skin: { map: groundsmanSkinUrl, bumps: groundsmanLinesUrl, bumpiness: 0.6, roughness: 0.62 },
+  outfit: { map: overallsUrl, bumps: overallsFoldsUrl, bumpiness: 0.9, roughness: 0.95 },
+  shoes: { map: groundsmanShoesUrl, roughness: 0.75 },
+  eyes: RAE.eyes!,
+  teeth: RAE.teeth!,
+  brows: { map: groundsmanBrowsUrl, roughness: 0.8, cutOut: 0.35 },
+  lashes: RAE.lashes!,
+  hair: { map: groundsmanHairUrl, roughness: 0.85, cutOut: 0.5 },
 };
 export type Looks = Map<string, THREE.MeshStandardMaterial>;
 

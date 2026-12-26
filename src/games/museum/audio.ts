@@ -1,22 +1,18 @@
-// The sounds of the museum: recorded voices, effects made in the browser, and a quiet night in the background.
+// The sounds of the story: recorded voices, effects made in the browser, and a quiet night in the background.
 import { useEffect, useState } from "react";
 import { note, noise, wakeSound } from "../../shared/sound";
-import type { PackId, Speaker } from "./lines";
+import { packOf, type PackId, type Speaker } from "./lines";
+import type { AreaId } from "./plot";
 
 type Pack = Record<string, { text: string; sound: string }>;
-const FILES: Record<PackId, () => Promise<{ default: Pack }>> = {
-  story: () => import("./voice/story.json"),
-  cup: () => import("./voice/cup.json"),
-  worlds: () => import("./voice/worlds.json"),
-  players: () => import("./voice/players.json"),
-};
+const FILES = import.meta.glob<{ default: Pack }>("./voice/*.json");
 const loaded = new Map<PackId, Promise<Pack>>();
 
 /** Downloads a set of recordings once. A failed download is tried again next time, and the game plays on without it. */
 export function fetchVoices(id: PackId): Promise<Pack> {
   let pack = loaded.get(id);
   if (!pack) {
-    pack = FILES[id]().then((file) => file.default);
+    pack = FILES[`./voice/${id}.json`]!().then((file) => file.default);
     pack.catch(() => loaded.delete(id));
     loaded.set(id, pack);
   }
@@ -26,18 +22,21 @@ export function fetchVoices(id: PackId): Promise<Pack> {
 export interface Cue {
   who: Speaker;
   id: string;
-  pack?: PackId;
 }
 
 let sound: ReturnType<typeof wakeSound> | undefined;
 let voices: GainNode;
 let night: GainNode;
+/** The hum of the lamps, which is only heard in the tunnel. */
+let hum: GainNode;
+let area: AreaId = "museum";
 let meter: AnalyserNode;
 let wave: Uint8Array<ArrayBuffer>;
 let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
+const HUM = 0.07;
 
 /** Call this from a button press. */
 export function startAudio() {
@@ -90,12 +89,34 @@ function playNight(context: AudioContext) {
     tone.start();
     drift.start();
   }
+  hum = context.createGain();
+  hum.gain.value = area === "tunnel" ? HUM : 0;
+  hum.connect(night);
+  for (const [pitch, volume] of [[100, 0.5], [200, 0.3], [301, 0.12]] as const) {
+    const tone = context.createOscillator();
+    const level = context.createGain();
+    tone.frequency.value = pitch;
+    level.gain.value = volume;
+    tone.connect(level).connect(hum);
+    tone.start();
+  }
   let odd = false;
   window.setInterval(() => {
     if (document.hidden || context.state !== "running") return;
+    if (area === "tunnel") {
+      // Water drips somewhere, with an echo.
+      if (Math.random() < 0.3) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
+      return;
+    }
     odd = !odd;
     noise(odd ? 2300 : 1800, context.currentTime, 0.025, 0.05, 6);
   }, 1000);
+}
+
+/** Changes the background from the clock in the museum to the drips in the tunnel, and back. */
+export function setArea(to: AreaId) {
+  area = to;
+  if (sound) hum.gain.setTargetAtTime(to === "tunnel" ? HUM : 0, sound.context.currentTime, 0.4);
 }
 
 /** Says these lines one after another, instead of anything still being said. */
@@ -107,7 +128,7 @@ export async function say(...cues: Cue[]) {
   for (const cue of cues) {
     let buffer: AudioBuffer;
     try {
-      const line = (await fetchVoices(cue.pack ?? "story"))[cue.id];
+      const line = (await fetchVoices(packOf(cue.id)))[cue.id];
       if (!line) continue;
       if (mine !== turn) return;
       buffer = await context.decodeAudioData(Uint8Array.from(atob(line.sound), (letter) => letter.charCodeAt(0)).buffer);
@@ -176,7 +197,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "step" | "rug";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "boards" | "rug" | "concrete" | "mat";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -186,9 +207,17 @@ export function effect(name: Effect) {
       note(pitch, at + i * gap, 0.7, volume, "sine");
       note(pitch * 2.01, at + i * gap, 0.35, volume * 0.35, "sine");
     });
-  if (name === "step" || name === "rug") {
+  if (name === "concrete" || name === "mat") {
+    // Shoes in a tunnel: a dry scrape, and the walls answer.
     foot = !foot;
-    const hard = name === "step";
+    const loud = name === "concrete" ? 1 : 0.6;
+    for (const [late, share] of [[0, 1], [0.11, 0.28], [0.21, 0.11]] as const) {
+      noise(foot ? 1500 : 1300, at + late, 0.045, 0.2 * loud * share, 0.9);
+      note(foot ? 104 : 94, at + late, 0.06, 0.14 * loud * share, "sine", 52);
+    }
+  } else if (name === "boards" || name === "rug") {
+    foot = !foot;
+    const hard = name === "boards";
     note(foot ? 128 : 112, at, 0.07, hard ? 0.16 : 0.09, "sine", 58);
     noise(hard ? (foot ? 950 : 820) : 330, at, hard ? 0.035 : 0.06, hard ? 0.13 : 0.1, 1.1);
   } else if (name === "tap") note(620, at, 0.05, 0.16, "triangle", 430);
