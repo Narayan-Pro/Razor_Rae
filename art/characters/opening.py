@@ -5,7 +5,7 @@ A_=sys.argv[:]; name,shape,HH,NN=A_[1],A_[2],int(A_[3]),int(A_[4]); TALL=shape==
 FILES=os.environ.get("FILES","../../src/games/museum/files/"); import json
 if name in("ground","rae"):
     from scene import *
-    s=reset()
+    s=reset(); s.cycles.transparent_max_bounces=24
     src=open("render_places.py").read(); a=src.index("def tex("); exec(src[a:src.index('if mode=="bowl"')].replace("A(img)","D.images.load(os.path.abspath(img))"))
 else:
     sys.argv=["x","look"]; src=open("room.py").read(); src=src[:src.index('if job=="look"')]; exec(src)
@@ -35,7 +35,8 @@ def person(who,clip,t,loc,turn,face=None,shadow=False):
         m=D.materials.new(who+part); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=rough; i=n.new("ShaderNodeTexImage"); i.image=D.images.load(os.path.abspath(pic)); i.image.alpha_mode="CHANNEL_PACKED"; c=i.outputs[0]
         if who=="rae" and part=="hair": x=n.new("ShaderNodeMix"); x.data_type="RGBA"; x.blend_type="MULTIPLY"; x.inputs[0].default_value=1; x.inputs[7].default_value=lin("9c8c80"); l.new(c,x.inputs[6]); c=x.outputs[2]
         l.new(c,b.inputs["Base Color"])
-        if part in("hair","brows","lashes","eyes"): l.new(i.outputs[1],b.inputs["Alpha"])
+        if part in("brows","lashes","eyes"): l.new(i.outputs[1],b.inputs["Alpha"])
+        if part=="hair": b.inputs["Specular IOR Level"].default_value=.12; q=n.new("ShaderNodeMapRange"); q.interpolation_type="SMOOTHSTEP"; q.inputs[1].default_value=.25; q.inputs[2].default_value=.95; l.new(i.outputs[1],q.inputs[0]); l.new(q.outputs[0],b.inputs["Alpha"])
         nm=pic.rsplit(".",1)[0]+"_n.jpg"
         if bump and os.path.exists(nm): j=n.new("ShaderNodeTexImage"); j.image=D.images.load(os.path.abspath(nm)); j.image.colorspace_settings.name="Non-Color"; k=n.new("ShaderNodeNormalMap"); k.inputs[0].default_value=bump*.8; l.new(j.outputs[0],k.inputs[1]); l.new(k.outputs[0],b.inputs["Normal"])
         o.data.materials.append(m)
@@ -44,18 +45,44 @@ def person(who,clip,t,loc,turn,face=None,shadow=False):
             for k,v in(face or {}).items():
                 if k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value=v
     return e
-USED=set(); FRAMES=[]
+USED=set(); FRAMES=[]; HAIR={"rae":("120b07","3b2517"),"curator":("4d4a47","a9a49d"),"captain":("070605","1c1512"),"groundsman":("1a1715","5a534d"),"commentator":("140e0a","3d2c20")}
+def grow():
+    # real hairs over the painted ones, so that nobody seems to wear a cap
+    dg=bpy.context.evaluated_depsgraph_get()
+    for o in [o for o in D.objects if o.type=="MESH" and o.name.split(".")[0]=="hair"]:
+        who=o.data.materials[0].name[:-4]
+        if who not in HAIR: continue
+        e=o.evaluated_get(dg); me=e.to_mesh(); me.calc_loop_triangles(); V=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",V); W=np.array(o.matrix_world); V=V.reshape(-1,3)@W[:3,:3].T+W[:3,3]
+        T=np.empty(len(me.loop_triangles)*3,int); me.loop_triangles.foreach_get("vertices",T); T=T.reshape(-1,3); c=(V.min(0)+V.max(0))/2; c[2]-=.02; P,N,_=sample(V,T,np.ones(len(V)),42000,5); N=np.where(((P-c)*N).sum(1)[:,None]<0,-N,N); out=P-c; out/=np.linalg.norm(out,axis=1)[:,None]; N=N*.5+out*.5; N/=np.linalg.norm(N,axis=1)[:,None]
+        rg=o; 
+        while rg.parent: rg=rg.parent
+        back=np.array(rg.matrix_world.to_3x3()@Vector((0,1,0))); f=((P-c)@back)/.1; up=(P[:,2]-c[2])/.1; R=np.random.RandomState(7)
+        flow=back[None]*np.clip(.55+.5*up,0,1)[:,None]+np.array([0,0,1])[None]*(np.clip(-f,0,1)*.8-np.clip(1-up,0,1)*.9)[:,None]+R.normal(size=P.shape)*.12; flow-=N*((flow*N).sum(1)[:,None])*.92; flow/=np.linalg.norm(flow,axis=1)[:,None]
+        L=np.where(up>.35,R.uniform(.010,.019,len(P)),R.uniform(.004,.008,len(P)))
+        strands("grown"+who,P,N,L,.000075,hairmat("grown"+who,*HAIR[who]) if who!="nobody" else None,Matrix(),flow,3,5,.22,.12)
+        # fine short hairs on the skin along the hairline, fewer the further they are from the hair
+        from mathutils.kdtree import KDTree
+        kd=KDTree(len(P)); [kd.insert(p,i) for i,p in enumerate(P)]; kd.balance()
+        for b in [b for b in D.objects if b.type=="MESH" and b.data.materials and b.data.materials[0] and b.data.materials[0].name==who+"skin"]:
+            be=b.evaluated_get(dg); bm=be.to_mesh(); bm.calc_loop_triangles(); V2=np.empty(len(bm.vertices)*3); bm.vertices.foreach_get("co",V2); W=np.array(b.matrix_world); V2=V2.reshape(-1,3)@W[:3,:3].T+W[:3,3]
+            T2=np.empty(len(bm.loop_triangles)*3,int); bm.loop_triangles.foreach_get("vertices",T2); T2=T2.reshape(-1,3); T2=T2[(np.linalg.norm(V2[T2[:,0]]-c,axis=1)<.2)&(V2[T2[:,0],2]>c[2]-.03)]
+            if not len(T2): continue
+            Q,M2,_=sample(V2,T2,np.ones(len(V2)),60000,11); M2=np.where(((Q-c)*M2).sum(1)[:,None]<0,-M2,M2); far=np.array([kd.find(q)[2] for q in Q]); keep=R.rand(len(Q))<np.clip(1-far/.013,0,1)**1.3; Q,M2=Q[keep],M2[keep]
+            if len(Q): print("hairline",who,len(Q)); fl=back[None]*.5+np.array([0,0,.8])[None]+R.normal(size=Q.shape)*.25; strands("line"+who,Q,M2,R.uniform(.004,.009,len(Q)),.00006,D.materials["grown"+who],Matrix(),fl,4,4,.25,.2)
+            be.to_mesh_clear()
+        e.to_mesh_clear()
 def board():
     ink=mat("boardink","f3d48a",.6)
     def words(t,x,z,size,al="CENTER"): bpy.ops.object.text_add(location=(x,Y1-.045,z),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body=t; o.data.size=size; o.data.align_x=al; o.data.materials.append(ink)
-    bpy.ops.object.text_add(location=(cx,cy-.3245,.672),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="The Cup"; o.data.size=.066; o.data.align_x="CENTER"; o.data.materials.append(mat("engraved","2a1406",.6))
+    if name!="five": bpy.ops.object.text_add(location=(cx,cy-.3245,.672),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="The Cup"; o.data.size=.066; o.data.align_x="CENTER"; o.data.materials.append(mat("engraved","2a1406",.6))
     words("IPL winners",2.35,2.68,.18)
     for i in range(9): words(str(i+1),1.80,2.50-i*.135,.09,"RIGHT"); cube((2.36,Y1-.042,2.53-i*.135),(.46,.002,.012),mat("boardline","8a6430",.7),0)
 def freeze():
     # everyone holds their own moment, so shift each recording to the same frame
     for rig,act,t in FRAMES:
         f=act.frame_range[0]+(act.frame_range[1]-act.frame_range[0])*t; tr=rig.animation_data.nla_tracks.new(); st=tr.strips.new("p",100,act); st.action_slot=act.slots[0]; st.action_frame_start=f; st.action_frame_end=f+.5; st.frame_start=100; st.frame_end=101; rig.animation_data.action=None
-    s.frame_set(100)
+    s.frame_set(100); bpy.context.view_layer.update()
+    if name!="visitor": grow()
 def lathe(outline,m,loc):
     import bmesh; n=64; V=[]; F=[]
     for r,h in outline: V+=[(loc[0]+r*math.cos(a),loc[1]+r*math.sin(a),loc[2]+h) for a in np.linspace(0,2*math.pi,n,endpoint=False)]
@@ -138,8 +165,10 @@ def stadium():
 def go():
     if name=="ground": stadium(); view((-9,-99,27),(1,0,3.5),24) if not TALL else view((-3,-86.5,25),(0,0,15),14)
     if name=="rae":
-        stadium(); person("rae","think",.35,(0,-40,0),-14,{"smile":.4}); area((2.2,-42.6,2.4),(0,-40,1.45),1.6,95,"ffe2ba"); spot((-2.5,-37.0,3.2),(0,-40,1.4),420,50,"dfe8ff",.3); lights(.55,lambda o:o.data.type=="AREA")
-        view((-.75,-42.5,1.50),(-.36,-40,1.47),43,1.4) if not TALL else view((-.1,-43.0,1.45),(0,-40,1.22),36,1.6)
+        stadium(); person("rae","think",.35,(0,-40,0),-14,{"smile":.4}); lights(.24)
+        # the light comes from one side, as it would under the lamps
+        area((1.7,-42.0,2.6),(0,-40,1.60),.8,125,"ffe6c8"); area((-2.2,-41.4,1.9),(0,-40,1.5),1.4,20,"a9c4ff"); spot((-1.9,-37.8,2.9),(0,-40,1.5),420,50,"dfe8ff",.2); spot((2.0,-38.0,2.9),(0,-40,1.5),260,50,"dfe8ff",.2)
+        view((-.75,-42.5,1.50),(-.32,-40,1.50),50,1.4) if not TALL else view((-.1,-43.0,1.45),(0,-40,1.22),36,1.6)
     if name=="cup":
         tidy(); case(); cup(cx,cy,1.095); lights(.62); area((cx-1.5,cy-1.6,2.0),(cx,cy,1.4),1.1,75,"ffe9c4"); area((cx+1.5,cy-1.1,1.9),(cx,cy,1.4),.7,55,"fff1da"); area((cx+.2,cy+1.6,2.6),(cx,cy,1.4),.8,60,"cfdcff"); area((cx-.7,cy-3.0,1.7),(cx,cy,1.35),1.8,60,"fff0d2")
         view((cx-.52,cy-2.15,1.52),(cx+.02,cy,1.40),36,2.8) if not TALL else view((cx-.5,cy-2.6,1.52),(cx,cy,1.26),36,2.8)
@@ -162,12 +191,13 @@ def go():
         case(118); lights(.8); person("rae","think",.5,(cx+1.0,cy-.10,0),-62,{"brows":.7,"open":.2})
         view((cx-1.15,cy-2.75,1.62),(cx+.42,cy,1.30),30,4) if not TALL else view((cx-.95,cy-3.3,1.6),(cx+.42,cy,1.18),30,4)
     if name=="five":
-        tidy(); lights(.16); gone("shade"); W_=[("curator","think",.4,8,{"brows":.7}),("captain","proud",.4,6,{"frown":.6}),("owner","proud",.4,0,{"frown":.7}),("commentator","think",.5,-6,{"smile":.4}),("groundsman","proud",.5,-8,{"frown":.8})]
+        tidy(); lights(.16); gone("shade"); W_=[("curator","think",.4,8,{"brows":.7}),("captain","stand",.3,6,{"frown":.6}),("owner","proud",.4,0,{"frown":.7}),("commentator","think",.5,-6,{"smile":.4}),("groundsman","proud",.5,-8,{"frown":.8})]
         L=[(-1.62,.1),(-.80,-.28),(.04,.12),(.86,-.28),(1.66,.1)] if not TALL else [(-.86,.62),(-.46,-.62),(.02,.30),(.52,-.50),(.98,.55)]
         # an empty corner of the museum, with only the light above
         for o in list(D.objects):
             if o.type=="MESH" and o.location.y<1.9 and abs(o.location.x-cx)<2.9 and o.location.z>.012 and o.name not in("Plane",): D.objects.remove(o)
-        [D.objects.remove(o) for o in list(D.objects) if o.type=="CURVE"]
+        for o in list(D.objects):
+            if o.type=="CURVE" or (o.type=="FONT" and abs(o.location.x-cx)<.6 and o.location.z<1.2): print("gone",o.name,o.type); D.objects.remove(o)
         for (w,c,t,a,f),(x,y) in zip(W_,L): person(w,c,t,(x,y,0),a-x*8,f)
         for i,x in enumerate((-1.65,-.82,.03,.86,1.68)): spot((x*1.02,-1.5,3.4),(x,.1,1.1),330,36,"ffe2b4",.08,.6)
         for x in(-2.6,2.6): spot((x,2.2,2.9),(0,-.1,1.2),190,60,"9db8ff",.2)
