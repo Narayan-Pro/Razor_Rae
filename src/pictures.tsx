@@ -61,42 +61,6 @@ export function Trophy() {
   );
 }
 
-export function Bats() {
-  return (
-    <Picture>
-      {[44, 60, 76, 92, 108].map((height, i) => (
-        <g key={height} transform={`translate(${16 + i * 36} ${154 - height})`}>
-          <rect className="dark" x="8" y="-34" width="8" height="44" rx="4" />
-          <rect className={i === 4 ? "main" : "second"} width="24" height={height} rx="7" />
-          <path className="dark" d="M7 0H17L12 20Z" />
-          <path className="shade" d={`M18 1Q24 3 24 9V${height - 7}Q24 ${height} 18 ${height}Z`} />
-        </g>
-      ))}
-    </Picture>
-  );
-}
-
-function PlayerCard({ at, colour, arrow }: { at: string; colour: string; arrow: string }) {
-  return (
-    <g transform={at}>
-      <rect className={colour} x="-38" y="-54" width="76" height="108" rx="9" />
-      <circle className="pale" cy="-14" r="17" />
-      <path className="dark" d="M-19-18Q-18-37 0-37 18-37 19-18H30V-12H-19Z" />
-      <path className="pale" d="M-29 24Q-27 6 0 6 27 6 29 24V28H-29Z" />
-      <path className="dark" d={arrow} />
-    </g>
-  );
-}
-
-export function TwoCards() {
-  return (
-    <Picture>
-      <PlayerCard at="translate(136 92) rotate(7)" colour="second" arrow="M-10 34H10L0 47Z" />
-      <PlayerCard at="translate(66 68) rotate(-7)" colour="main" arrow="M-10 47H10L0 34Z" />
-    </Picture>
-  );
-}
-
 /** The stitches of a cricket ball, across the top corner of the page. */
 export function Seam() {
   return (

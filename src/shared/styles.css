@@ -193,16 +193,8 @@ main {
 
 .games {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
-}
-
-.games li {
-  grid-column: span 2;
-}
-
-.games li:nth-child(-n + 2) {
-  grid-column: span 3;
 }
 
 .game {
@@ -214,30 +206,16 @@ main {
   flex-direction: column;
   gap: 1.125rem;
   height: 100%;
-  min-height: 20rem;
+  min-height: 24rem;
   padding: 1.5rem;
   border-radius: 1.25rem;
-  background: var(--panel);
-  text-decoration: none;
-}
-
-.game[href] {
   background: var(--feature);
   color: var(--on-feature);
-}
-
-.games li:nth-child(-n + 2) .game {
-  flex-direction: row;
-  align-items: center;
-  min-height: 17.5rem;
+  text-decoration: none;
 }
 
 .game h2 {
   font-size: clamp(1.6875rem, 2.5vw, 2.0625rem);
-}
-
-.games li:nth-child(-n + 2) h2 {
-  font-size: clamp(2rem, 3.6vw, 2.875rem);
 }
 
 .game p {
@@ -264,26 +242,14 @@ main {
   font-weight: 700;
 }
 
-.game-later {
-  margin-top: auto;
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
 .picture {
   display: block;
   width: 100%;
-  height: 10rem;
+  height: 12rem;
 }
 
-.games li:nth-child(-n + 2) .picture {
-  flex: 0 0 46%;
-  width: 46%;
-  height: 13.5rem;
-}
-
-/* The box for an open game is light blue, so its blue parts go darker. */
-:root:not([data-theme="light"]) .game[href] .picture {
+/* In the dark theme the boxes are light blue, so the blue parts of the drawings go darker. */
+:root:not([data-theme="light"]) .picture {
   --second: #35639c;
 }
 
@@ -301,7 +267,7 @@ main {
 }
 
 @media (hover: hover) {
-  .game[href]:hover,
+  .game:hover,
   .big-button:hover {
     filter: brightness(1.05);
   }
@@ -313,21 +279,15 @@ main {
   }
 
   .games {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.75rem;
-  }
-
-  .games li,
-  .games li:nth-child(2) {
-    grid-column: span 3;
   }
 
   .games li:first-child {
     grid-column: 1 / -1;
   }
 
-  .games li:nth-child(n) .game {
-    flex-direction: column;
-    align-items: stretch;
+  .game {
     min-height: 0;
     padding: 1rem;
   }
@@ -340,9 +300,7 @@ main {
     font-size: 1rem;
   }
 
-  .games li:nth-child(n) .picture {
-    flex: none;
-    width: 100%;
+  .picture {
     height: 6.25rem;
   }
 
