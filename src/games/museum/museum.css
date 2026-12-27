@@ -1406,6 +1406,7 @@ a {
 
   .at-who > canvas {
     top: -9%;
+    mask-image: linear-gradient(#000 80%, transparent);
   }
 
   .finale:not(.at-who) .proofs {
