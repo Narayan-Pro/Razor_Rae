@@ -26,6 +26,7 @@ The records room behind the bookcase is `records.py`, which borrows from all thr
 
 The six pictures that open the story are drawn by `opening.py`, from the museum, a stadium of its own and the people in the game:
 `python opening.py ground wide 900 40`, then the same with `tall 1280 40`, for `ground`, `cup`, `rae`, `visitor`, `empty` and `five`.
+The pictures for the ending are made the same way: `buyer`, `accused`, `caught`, `free` and `final`.
 `python pack_film.py` then saves them into the game, each with a map of how near everything is, which the camera uses to drift through them.
 
 If furniture moves in `room.py`, `tunnel.py`, `dressing.py`, `press.py`, `suite.py` or `records.py`, move it in `src/games/museum/places.ts` too.

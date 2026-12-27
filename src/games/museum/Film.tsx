@@ -1,10 +1,12 @@
-// The opening of the story: six pictures that the camera drifts through while Rae talks.
+// The films of the story: pictures that the camera drifts through while Rae talks. There is one at the start and one at the end.
 import { useEffect, useRef, useState } from "react";
 import { effect, fetchVoices, hush, say, type Effect } from "./audio";
-import { FILM_SCENES, LINES, type FilmScene } from "./lines";
+import { FILM_SCENES, LINES, type EndScene, type FilmScene } from "./lines";
 import { Words } from "./Speech";
 
 const PICTURES = import.meta.glob<string>("./files/film/*.jpg", { eager: true, import: "default", query: "?url" });
+
+export type PictureId = FilmScene | EndScene;
 
 interface Move {
   /** Where the camera slides from and to, in small shares of the picture's width and height. */
@@ -15,13 +17,18 @@ interface Move {
   sound?: Effect;
 }
 
-const MOVES: Record<FilmScene, Move> = {
+const MOVES: Record<PictureId, Move> = {
   ground: { from: [0, -0.6], to: [0, 0.5], zoom: [1.0, 1.07], sound: "floodlights" },
   cup: { from: [-0.9, 0.1], to: [0.9, -0.1], zoom: [1.02, 1.1], sound: "shimmer" },
   rae: { from: [0.8, 0], to: [-0.6, 0], zoom: [1.0, 1.08] },
   visitor: { from: [-0.8, 0], to: [0.7, 0], zoom: [1.08, 1.0], sound: "footsteps" },
   empty: { from: [0.7, 0], to: [-0.7, 0.1], zoom: [1.0, 1.1], sound: "sting" },
   five: { from: [-0.9, 0], to: [0.9, 0], zoom: [1.1, 1.0], sound: "sting" },
+  buyer: { from: [0.8, 0], to: [-0.6, 0], zoom: [1.0, 1.08], sound: "door" },
+  accused: { from: [-0.7, 0], to: [0.7, 0], zoom: [1.0, 1.06], sound: "sting" },
+  caught: { from: [-0.8, 0], to: [0.8, 0], zoom: [1.08, 1.0], sound: "siren" },
+  free: { from: [0.7, 0], to: [-0.6, 0], zoom: [1.0, 1.08], sound: "crowd" },
+  final: { from: [-0.6, 0.3], to: [0.6, -0.1], zoom: [1.08, 1.0], sound: "crowd" },
 };
 
 type Shape = "wide" | "tall";
@@ -30,7 +37,7 @@ const shapeNow = (): Shape => (innerWidth / innerHeight < 0.8 ? "tall" : "wide")
 type Pair = [picture: HTMLImageElement, depth: HTMLImageElement];
 const pairs = new Map<string, Promise<Pair>>();
 
-function fetchPair(scene: FilmScene, shape: Shape): Promise<Pair> {
+function fetchPair(scene: PictureId, shape: Shape): Promise<Pair> {
   const name = `${scene}-${shape}`;
   let pair = pairs.get(name);
   if (!pair) {
@@ -48,10 +55,14 @@ function fetchPair(scene: FilmScene, shape: Shape): Promise<Pair> {
   return pair;
 }
 
-/** Starts to download the pictures and the voice, so that the opening does not have to wait. */
+/** Starts to download pictures, so that they are ready when they are wanted. */
+export function loadPictures(scenes: readonly PictureId[]) {
+  for (const scene of scenes) fetchPair(scene, shapeNow()).catch(() => {});
+}
+
 export function loadFilm() {
   void fetchVoices("film").catch(() => {});
-  for (const scene of FILM_SCENES) fetchPair(scene, shapeNow()).catch(() => {});
+  loadPictures(FILM_SCENES);
 }
 
 const VERTEX = "attribute vec2 at; varying vec2 uv; void main() { uv = at * 0.5 + 0.5; gl_Position = vec4(at, 0.0, 1.0); }";
@@ -134,33 +145,20 @@ const wait = (time: number) => new Promise<void>((done) => setTimeout(done, time
 const reading = (text: string) => 1200 + text.split(" ").length * 300;
 const FADE = 550;
 
-/** `done` gets the line that Rae opens the museum with, which is shorter for a player who saw everything. */
-export function Film({ done }: { done: (line: string) => void }) {
-  const [step, setStep] = useState(0);
+const isCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** One picture that the camera drifts through. `shown` is called when it is on the screen, or when it could not be loaded. */
+export function Picture({ scene, time, shown }: { scene: PictureId; time: number; shown?: () => void }) {
   const [plain, setPlain] = useState("");
   const canvas = useRef<HTMLCanvasElement>(null);
-  const next = useRef<HTMLButtonElement>(null);
   const tools = useRef<ReturnType<typeof projector>>(null);
-  const finish = useRef(done);
-  finish.current = done;
-  const scene = FILM_SCENES[step]!;
-  const last = step === FILM_SCENES.length - 1;
-  const go = () => (last ? finish.current("film-end") : setStep(step + 1));
-  const forward = useRef(go);
-  forward.current = go;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  useEffect(() => {
-    tools.current ??= projector(canvas.current!);
-    next.current?.focus({ preventScroll: true });
-    loadFilm();
-  }, []);
-
+  const tell = useRef(shown);
+  tell.current = shown;
   useEffect(() => {
     let gone = false;
     let frame = 0;
-    const id = `film-${scene}`;
-    const { text } = LINES[id]!;
+    const calm = isCalm();
+    tools.current ??= projector(canvas.current!);
     void (async () => {
       const pair = await fetchPair(scene, shapeNow()).catch(() => null);
       if (gone) return;
@@ -169,43 +167,146 @@ export function Film({ done }: { done: (line: string) => void }) {
         tools.current.load(pair);
         const from = performance.now();
         const show = (now: number) => {
-          const time = Math.max(0, now - from);
-          const part = Math.min(1, time / (reading(text) + 2500));
-          tools.current?.draw(move, calm ? 0.5 : part * part * (3 - 2 * part) * 0.4 + part * 0.6, Math.min(1, time / FADE));
-          if (!calm || time < FADE) frame = requestAnimationFrame(show);
+          const passed = Math.max(0, now - from);
+          const part = Math.min(1, passed / time);
+          tools.current?.draw(move, calm ? 0.5 : part * part * (3 - 2 * part) * 0.4 + part * 0.6, Math.min(1, passed / FADE));
+          if (!calm || passed < FADE) frame = requestAnimationFrame(show);
         };
         frame = requestAnimationFrame(show);
       } else setPlain(pair ? pair[0].src : "");
       if (move.sound) effect(move.sound);
-      if (scene === "visitor") effect("door");
-      await wait(500);
-      if (gone) return;
-      await Promise.all([say({ who: "rae", id }), wait(reading(text))]);
-      await wait(700);
-      // With less motion switched on, nothing changes until the player asks.
-      if (!gone && !calm) forward.current();
+      tell.current?.();
     })();
+    // A still picture is drawn again when the window changes its size.
+    const redraw = () => calm && tools.current?.draw(MOVES[scene], 0.5, 1);
+    addEventListener("resize", redraw);
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
-      hush();
+      removeEventListener("resize", redraw);
     };
-  }, [scene, calm]);
-
+  }, [scene]);
   return (
-    <section className="film" aria-label="How it began" onKeyDown={(event) => event.key === "Escape" && done("intro")}>
+    <>
       <canvas ref={canvas} aria-hidden="true" />
       {plain && <img src={plain} alt="" />}
+    </>
+  );
+}
+
+const PAPER = ["#e9bd5c", "#f5ebd2", "#b23a2c", "#1f6a63", "#f6d98a"];
+
+/** Gold and coloured paper that falls over the picture. */
+function Confetti() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const box = canvas.current!;
+    const pen = box.getContext("2d");
+    if (!pen) return;
+    const bits = Array.from({ length: 150 }, (_, i) => ({ x: Math.random(), y: -Math.random() * 1.2, fall: 0.09 + Math.random() * 0.1, sway: 0.01 + Math.random() * 0.03, turn: 1.5 + Math.random() * 4, size: 5 + Math.random() * 7, start: Math.random() * 6, colour: PAPER[i % PAPER.length]! }));
+    const from = performance.now();
+    let frame = 0;
+    const show = (now: number) => {
+      const time = (now - from) / 1000;
+      const sharp = Math.min(devicePixelRatio, 2);
+      const [w, h] = [box.clientWidth, box.clientHeight];
+      Object.assign(box, { width: w * sharp, height: h * sharp });
+      pen.scale(sharp, sharp);
+      for (const bit of bits) {
+        const y = bit.y + bit.fall * time;
+        if (y > 1.05) continue;
+        const angle = bit.start + bit.turn * time;
+        pen.save();
+        pen.translate((bit.x + Math.sin(bit.start + time) * bit.sway) * w, y * h);
+        pen.rotate(Math.sin(angle * 0.6) * 1.2);
+        // A piece of paper looks thinner and darker as it turns over.
+        pen.scale(1, 0.2 + 0.8 * Math.abs(Math.cos(angle)));
+        pen.globalAlpha = 0.65 + 0.35 * Math.abs(Math.cos(angle));
+        pen.fillStyle = bit.colour;
+        pen.fillRect(-bit.size / 2, -bit.size * 0.35, bit.size, bit.size * 0.7);
+        pen.restore();
+      }
+      frame = requestAnimationFrame(show);
+    };
+    frame = requestAnimationFrame(show);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return <canvas ref={canvas} className="confetti" aria-hidden="true" />;
+}
+
+export interface Frame {
+  picture: PictureId;
+  /** The line that Rae says over it. */
+  line: string;
+  text?: string;
+  confetti?: boolean;
+}
+
+interface ReelProps {
+  name: string;
+  frames: Frame[];
+  /** The button on the last picture. */
+  end: string;
+  done: () => void;
+  skip: () => void;
+}
+
+/** Pictures one after another, each with a line from Rae. */
+export function Reel({ name, frames, end, done, skip }: ReelProps) {
+  const [step, setStep] = useState(0);
+  const next = useRef<HTMLButtonElement>(null);
+  const frame = frames[step]!;
+  const text = frame.text ?? LINES[frame.line]!.text;
+  const last = step === frames.length - 1;
+  const go = () => (last ? done() : setStep(step + 1));
+  const forward = useRef(go);
+  forward.current = go;
+  const turn = useRef(0);
+
+  useEffect(() => {
+    next.current?.focus({ preventScroll: true });
+    loadPictures(frames.map(({ picture }) => picture));
+  }, []);
+  useEffect(
+    () => () => {
+      turn.current++;
+      hush();
+    },
+    [step],
+  );
+
+  const speak = async () => {
+    const mine = ++turn.current;
+    if (frame.picture === "visitor") effect("door");
+    await wait(500);
+    if (mine !== turn.current) return;
+    await Promise.all([say({ who: "rae", id: frame.line }), wait(reading(text))]);
+    await wait(700);
+    // With less motion switched on, nothing changes until the player asks.
+    if (mine === turn.current && !isCalm()) forward.current();
+  };
+
+  return (
+    <section className="film" aria-label={name} onKeyDown={(event) => event.key === "Escape" && skip()}>
+      <Picture scene={frame.picture} time={reading(text) + 2500} shown={() => void speak()} />
+      {frame.confetti && !isCalm() && <Confetti />}
       <div className="caption">
-        <p className="intro" aria-live="polite" key={scene}><Words id={`film-${scene}`} text={LINES[`film-${scene}`]!.text} /></p>
+        <p className="intro" aria-live="polite" key={step}><Words id={frame.line} text={text} /></p>
         <div className="row">
-          <ol className="dots" aria-label={`Picture ${step + 1} of ${FILM_SCENES.length}`}>
-            {FILM_SCENES.map((name, i) => <li key={name} className={i <= step ? "on" : ""} />)}
+          <ol className="dots" aria-label={`Picture ${step + 1} of ${frames.length}`}>
+            {frames.map(({ line }, i) => <li key={line} className={i <= step ? "on" : ""} />)}
           </ol>
-          <button className="skip-film" onClick={() => done("intro")}>Skip</button>
-          <button ref={next} className="main-button" onClick={go}>{last ? "Enter the museum" : "Next"}</button>
+          <button className="skip-film" onClick={skip}>Skip</button>
+          <button ref={next} className="main-button" onClick={go}>{last ? end : "Next"}</button>
         </div>
       </div>
     </section>
   );
+}
+
+const OPENING: Frame[] = FILM_SCENES.map((picture) => ({ picture, line: `film-${picture}` }));
+
+/** `done` gets the line that Rae opens the museum with, which is shorter for a player who saw everything. */
+export function Film({ done }: { done: (line: string) => void }) {
+  return <Reel name="How it began" frames={OPENING} end="Enter the museum" done={() => done("film-end")} skip={() => done("intro")} />;
 }

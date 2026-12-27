@@ -207,7 +207,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "clink" | "rub" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "clink" | "rub" | "floodlights" | "shimmer" | "footsteps" | "sting" | "siren" | "crowd" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -305,6 +305,14 @@ export function effect(name: Effect) {
     note(55, at, 1.5, 0.5, "triangle", 36);
     note(82.4, at, 1.3, 0.22, "sine", 77.8);
     noise(260, at, 0.7, 0.35, 0.7, 0.02);
+  } else if (name === "siren") {
+    // Two notes, over and over, coming up the road outside.
+    for (let i = 0; i < 8; i++) note(i % 2 ? 466 : 622, at + i * 0.42, 0.44, 0.03 + i * 0.006, "triangle");
+  } else if (name === "crowd") {
+    // The whole stadium roars, claps and blows its horns.
+    for (const [pitch, loud, late] of [[480, 0.5, 0], [900, 0.42, 0.25], [1500, 0.2, 0.5]] as const) noise(pitch, at + late, 4.2, loud, 0.6, 0.9);
+    for (let i = 0; i < 46; i++) noise(1300 + Math.random() * 1500, at + 0.5 + Math.random() * 3.6, 0.03, 0.1 * Math.random(), 2);
+    for (const [late, pitch] of [[0.9, 440], [1.25, 440], [1.6, 587.3]] as const) note(pitch, at + late, 0.3, 0.035, "sawtooth");
   } else if (name === "skip") noise(1200, at, 0.22, 0.25, 0.8, 0.09);
   else if (name === "admit") chime([293.7, 440, 587.3, 698.5], 0.11, 0.12);
   else if (name === "locked") {

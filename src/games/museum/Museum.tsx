@@ -5,7 +5,9 @@ import { setSound, soundIsOn } from "../../shared/sound";
 import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./audio";
 import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
-import { Film, loadFilm } from "./Film";
+import { Finale } from "./Finale";
+import { finalePoints, newFinale } from "./finale";
+import { Film, loadFilm, loadPictures } from "./Film";
 import { HigherLower } from "./HigherLower";
 import { drawerPoints } from "./records";
 import { inOrder } from "./order";
@@ -20,6 +22,7 @@ import {
   AREAS,
   blame,
   BOARD_NOTE,
+  COPY_NOTE,
   boardRight,
   boardWorth,
   boardWrong,
@@ -153,6 +156,8 @@ export function Museum({ questions }: { questions: Question[] }) {
   const [started, setStarted] = useState(false);
   /** The opening pictures are on the screen. */
   const [film, setFilm] = useState(false);
+  /** The last scene is on the screen. */
+  const [closing, setClosing] = useState(false);
   /** What Rae says first in the museum: a player who saw the opening already knows about the cup. */
   const [first, setFirst] = useState("intro");
   /** With the slip in hand, Rae knows what to look for in the museum. */
@@ -376,6 +381,11 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (slipFound(state)) void fetchVoices("shelf").catch(() => {});
   }, [slipFound(state)]);
   useEffect(() => {
+    if (!realCupFound(state)) return;
+    void fetchVoices("ending").catch(() => {});
+    loadPictures(["buyer", "five", "accused"]);
+  }, [realCupFound(state)]);
+  useEffect(() => {
     if (state.finished) void room.current?.prepare("tunnel").catch(() => {});
     if (dressingOpens(state)) void room.current?.prepare("dressing").catch(() => {});
     if (pressOpens(state)) void room.current?.prepare("press").catch(() => {});
@@ -403,14 +413,33 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (state.captain) heard.current.add("dressing");
     if (state.commentator) heard.current.add("press");
     if (recordsOpen(state)) heard.current.add("suite");
+    // The last scene goes on where it stopped.
+    if (state.finale && state.finale.step !== "over") return close();
     void say({ who: "rae", id: state.area === "museum" ? (hunting ? "museum-again" : line) : OPENING[state.area] });
   };
   useEffect(() => {
     if (status === "ready" && !film) start.current?.focus();
   }, [status, film]);
 
+  /** On to the last scene, or back to how it ended. */
+  const close = () => {
+    hush();
+    effect("tap");
+    room.current?.stepBack();
+    room.current?.hold(true);
+    room.current?.rest(true);
+    setState((now) => ({ ...now, finale: now.finale ?? newFinale() }));
+    setClosing(true);
+  };
+  const stay = () => {
+    hush();
+    setClosing(false);
+    room.current?.rest(false);
+    room.current?.hold(false);
+  };
   const startAgain = () => {
     notebook.current?.close();
+    setClosing(false);
     hush();
     setState(newCase());
     room.current?.stepBack();
@@ -464,7 +493,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         )}
       </header>
 
-      {started && !film && (
+      {started && !film && !closing && (
         <nav aria-label="Things to look at" className={here ? "markers away" : "markers"} inert={here !== null}>
           {placesIn(state, state.area).map((id) => (
             <button
@@ -490,7 +519,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         </nav>
       )}
 
-      {started && !film && !here && tip === state.area && !walking && (
+      {started && !film && !closing && !here && tip === state.area && !walking && (
         <div className="tip">
           <p className="intro"><Words id={opening(tip)} text={LINES[opening(tip)]!.text} /></p>
           <p>Tap the floor to walk, or tap a marker to look closer or talk.
@@ -499,6 +528,9 @@ export function Museum({ questions }: { questions: Question[] }) {
       )}
 
       {film && <Film done={begin} />}
+      {closing && state.finale && (
+        <Finale state={state} questions={questions} change={(finale) => setState((now) => ({ ...now, finale }))} stay={stay} again={startAgain} />
+      )}
 
       {!started && !film && (
         <div className={status === "ready" ? "cover open" : "cover"} role="status">
@@ -652,7 +684,8 @@ export function Museum({ questions }: { questions: Question[] }) {
               react={(how) => room.current?.react(how === "right" ? "rest" : how === "found" ? "proud" : "think", how === "right" || how === "found" ? "grin" : how === "wrong" ? "oh" : "smirk")}
               evidence={evidence(state)}
               most={MOST}
-              again={startAgain}
+              over={state.finale?.step === "over"}
+              close={close}
             />
           )}
           {here === "dressing" && <Shut name="Dressing room" says="dressing-shut" back={goBack} />}
@@ -1057,10 +1090,11 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
     ...clues("suite"),
     ...caught("owner"),
     ...admitted("owner"),
-    ...(state.cup.points === null ? [] : [{ text: "The stolen cup is a copy. One of its winners is wrong.", points: state.cup.points }]),
+    ...(state.cup.points === null ? [] : [{ text: COPY_NOTE, points: state.cup.points }]),
     ...clues("records"),
     ...(state.drawers && slipFound(state) ? [{ text: SLIP_NOTE, points: drawerPoints(state.drawers) }] : []),
     ...(realCupFound(state) ? [{ text: REAL_CUP_NOTE, points: state.shelf!.points! }] : []),
+    ...(state.finale && finalePoints(state.finale) > 0 ? [{ text: "Ranjit Bhandari planned it all. I told everybody how.", points: finalePoints(state.finale) }] : []),
   ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>
@@ -1079,7 +1113,7 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
           </ul>
         )}
         <p className="page-total">
-          {evidence(state)} evidence{state.finished ? `, out of ${MOST} so far.` : `. The tunnel door opens at ${RULES.doorNeeds}.`}
+          {evidence(state)} evidence{state.finished ? `, out of ${MOST}.` : `. The tunnel door opens at ${RULES.doorNeeds}.`}
         </p>
         <div className="row">
           <button className="main-button" onClick={() => dialog.current?.close()}>Close</button>

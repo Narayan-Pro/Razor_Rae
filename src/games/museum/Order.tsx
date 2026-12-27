@@ -1,6 +1,8 @@
 // The old cups in the museum: five name cards to put in order, fewest first. Rae can walk away and come back.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
+import { CASE } from "./Finale";
+import { endingFor } from "./finale";
 import { total } from "./higher";
 import { askTotal, cardLine, inOrder, lift, lockIn, moveCard, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, orderTopic, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
 import { Speech, Speeches, useSay, Words } from "./Speech";
@@ -12,10 +14,13 @@ interface Props {
   react: (how: "start" | "right" | "wrong" | "found") => void;
   evidence: number;
   most: number;
-  again: () => void;
+  /** The story has ended already. */
+  over: boolean;
+  /** On to the last scene. */
+  close: () => void;
 }
 
-export function Order({ shelf, change, back, react, evidence, most, again }: Props) {
+export function Order({ shelf, change, back, react, evidence, most, over, close }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const step = shelf === null ? "choose" : shelf.points === null ? "cards" : shelf.lifted ? "found" : "told";
   const was = useRef(step);
@@ -61,7 +66,7 @@ export function Order({ shelf, change, back, react, evidence, most, again }: Pro
           }}
         />
       ) : (
-        <Found evidence={evidence} most={most} back={back} again={again} />
+        <Found evidence={evidence} most={most} over={over} back={back} close={close} />
       )}
     </div>
   );
@@ -250,17 +255,19 @@ function Told({ shelf, pick }: { shelf: Shelf; pick: () => void }) {
   );
 }
 
-/** One of the old cups is the real one. This is where the story stops for now. */
-function Found({ evidence, most, back, again }: { evidence: number; most: number; back: () => void; again: () => void }) {
+/** One of the old cups is the real one. All that is left is to wait for the buyer. */
+function Found({ evidence, most, over, back, close }: { evidence: number; most: number; over: boolean; back: () => void; close: () => void }) {
+  const ending = endingFor(evidence, most);
   return (
     <>
       <h2 id="panel-name">The real cup</h2>
-      <Speeches ids={["shelf-heavy", "shelf-gold", "shelf-end"]} />
+      {!over && <Speeches ids={["shelf-heavy", "shelf-gold", "shelf-end"]} />}
+      {over && <p>It’s back where it belongs, and this time the case is locked.</p>}
       <p className="total"><strong>{evidence}</strong> of {most} evidence</p>
-      <p className="noted">This is the end of the story so far.</p>
+      {!over && <p className="noted">{CASE[ending]} The more evidence you have, the better it ends.</p>}
       <div className="row">
-        <button className="main-button" onClick={back}>Stay in the museum</button>
-        <button className="quiet-button" onClick={again}>Play it again</button>
+        <button className="main-button" onClick={close}>{over ? "See how it ended" : "Wait for the buyer"}</button>
+        <button className="quiet-button" onClick={back}>{over ? "Stay in the museum" : "Look for more clues first"}</button>
       </div>
     </>
   );

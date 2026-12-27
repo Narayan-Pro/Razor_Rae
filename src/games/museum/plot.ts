@@ -1,5 +1,6 @@
 // The story and scoring of the museum, kept apart from the 3D so they can be tested.
 import type { Question } from "../quiz/engine";
+import { FINALE_MOST, finalePoints, readFinale, type EndProof, type Finale } from "./finale";
 import { drawerPoints, CABINET, isOpen, readDrawers, type Drawers } from "./records";
 import { PAIRS, ORDER, readShelf, type Shelf } from "./order";
 import { answerPoints, INTERVIEW, SUSPECT_IDS, SUSPECTS, told, type SuspectId, type TopicId } from "./interview";
@@ -165,6 +166,8 @@ export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
 
 export const BOARD_NOTE = "A note behind the winners’ board: “Tunnel, midnight. Bring the key.”";
 
+export const COPY_NOTE = "The stolen cup is a copy. One of its winners is wrong.";
+
 export const SLIP_NOTE = "A slip in the last drawer: “The real cup. Hide it in the museum.” It never left the stadium.";
 
 export const REAL_CUP_NOTE = "The real cup! It was in the museum all along, painted black, with four old ones around it.";
@@ -195,6 +198,8 @@ export interface Case {
   drawers: Drawers | null;
   /** The old cups in the museum, once a list is chosen. */
   shelf: Shelf | null;
+  /** The last scene, once the buyer has come. */
+  finale: Finale | null;
   /** Each lie: the clues that did not prove it, and the points once one did. */
   lies: Record<LieId, { misses: ProofId[]; points: number | null }>;
   /** Quiz questions that have come up, so that they do not come up again. */
@@ -294,6 +299,7 @@ export function newCase(random: () => number = Math.random): Case {
     cup: { season: CUP_SEASONS[Math.floor(random() * CUP_SEASONS.length)]!, misses: [], points: null },
     drawers: null,
     shelf: null,
+    finale: null,
     lies: noLies(),
     asked: [],
     finished: false,
@@ -328,11 +334,11 @@ export const callSkip = (state: Case): Case => (state.board === null ? { ...stat
 
 export function evidence(state: Case): number {
   const talks = SUSPECT_IDS.reduce((sum, who) => sum + answerPoints(state[who]?.right ?? 0), 0);
-  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.cup.points ?? 0) + (state.drawers ? drawerPoints(state.drawers) : 0) + (state.shelf?.points ?? 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
+  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.cup.points ?? 0) + (state.drawers ? drawerPoints(state.drawers) : 0) + (state.shelf?.points ?? 0) + finalePoints(state.finale) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
 }
 
-/** The most evidence there is to find so far. */
-export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.cupPoints + CABINET.drawers * CABINET.namePoints + PAIRS * ORDER.pairPoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
+/** The most evidence there is to find. */
+export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.cupPoints + CABINET.drawers * CABINET.namePoints + PAIRS * ORDER.pairPoints + FINALE_MOST + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
 
 export const cluesIn = (state: Case, area: AreaId): number => state.clues.filter((id) => AREAS[area].clues.includes(id)).length;
 
@@ -388,6 +394,18 @@ export const placesIn = (state: Case, area: AreaId): PlaceId[] => AREAS[area].pl
 
 export const realCupFound = (state: Case): boolean => state.shelf !== null && state.shelf.lifted;
 
+/** Everything Rae could hold up in the last scene, with its line in the notebook. */
+export function endProofs(state: Case): Partial<Record<EndProof, string>> {
+  const { owner } = state;
+  const [, debts, sale] = SUSPECTS.owner.secrets;
+  return {
+    ...Object.fromEntries(state.clues.map((id) => [id, CLUES[id].note])),
+    ...(owner && owner.right >= debts!.after ? { debts: debts!.note } : {}),
+    ...(owner && owner.right >= sale!.after ? { sale: sale!.note } : {}),
+    ...(state.cup.points === null ? {} : { copy: COPY_NOTE }),
+  };
+}
+
 /** How many mistakes somebody has to let go, for being caught in a lie. */
 export const spareCalls = (state: Case, who: SuspectId): number => liesOf(who).reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : (LIES[id].spare ?? 0)), 0);
 
@@ -417,6 +435,14 @@ export function blame(state: Case, season: number): Case {
   const { cup } = state;
   if (cup.points !== null || cup.misses.includes(season)) return state;
   return { ...state, cup: season === cup.season ? { ...cup, points: cupWorth(state) } : { ...cup, misses: [...cup.misses, season] } };
+}
+
+/** The teams to choose from in the last scene: the right one, the wrong one from the copy, and two others. */
+export function realWinners(questions: readonly Question[], season: number): { team: string; right: boolean }[] {
+  const rows = onTheCup(questions, season);
+  const { team: wrong, right } = rows.find((row) => row.season === season)!;
+  const others = [...new Set(rows.map((row) => row.right))].filter((team) => team !== right && team !== wrong);
+  return [right, wrong, ...others.slice(0, 2)].sort().map((team) => ({ team, right: team === right }));
 }
 
 /** Skip's hint: the right team and two others, in an order that gives nothing away. */
@@ -459,6 +485,7 @@ export function readCase(saved: string | null): Case | null {
       lies[id] = { misses: words(was?.misses) as ProofId[], points: typeof was?.points === "number" ? was.points : null };
     }
     const cup = readCup(value.cup);
+    const shelf = readShelf(value.shelf);
     const area = finished && (value.area === "tunnel" || (value.area === "dressing" && groundsman) || (value.area === "press" && captain) || (value.area === "suite" && commentator) || (value.area === "records" && cup.points !== null)) ? value.area : "museum";
     return {
       area,
@@ -474,7 +501,8 @@ export function readCase(saved: string | null): Case | null {
       owner: talk("owner"),
       cup,
       drawers: readDrawers(value.drawers),
-      shelf: readShelf(value.shelf),
+      shelf,
+      finale: shelf?.lifted ? readFinale(value.finale) : null,
       lies,
       asked: words(value.asked),
       finished,

@@ -5,10 +5,11 @@ import { NUMBERS, numberLines, type NumbersId } from "./higher";
 import { ORDER_IDS, orderLines, type OrderId } from "./order";
 import { RECORDS_IDS, recordLines, type RecordsId } from "./records";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
+import type { Ending } from "./finale";
 import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
 import { SAFE_IDS, safeLines, type SafeId } from "./safe";
 
-export type Speaker = "rae" | "skip" | SuspectId;
+export type Speaker = "rae" | "skip" | "buyer" | SuspectId;
 export interface Line {
   who: Speaker;
   text: string;
@@ -147,7 +148,57 @@ const SHELF: Record<string, Line> = {
   "shelf-end": rae("So I’ve got the cup. But the buyer’s still on the way, and somebody’s going to be very surprised to see me."),
 };
 
-export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF };
+/** The pictures behind the last scene and after it. */
+export type EndScene = "buyer" | "five" | "accused" | "caught" | "free" | "final";
+/** How the story ends, by how strong the case is: the pictures, each with the line that Rae says over it. */
+export const ENDINGS: Record<Ending, { title: string; scenes: { picture: EndScene; line: string }[] }> = {
+  strong: { title: "Case closed", scenes: [{ picture: "caught", line: "end-strong-caught" }, { picture: "final", line: "end-strong-final" }] },
+  solid: { title: "A solid case", scenes: [{ picture: "caught", line: "end-solid-caught" }, { picture: "final", line: "end-solid-final" }] },
+  weak: { title: "He walked free", scenes: [{ picture: "free", line: "end-weak-free" }, { picture: "final", line: "end-weak-final" }] },
+};
+export const AFTER: SuspectId[] = ["curator", "groundsman", "captain", "commentator"];
+
+const ENDING: Record<string, Line> = {
+  "end-wait": rae("The sun’s going down, and the toss is in twenty minutes. And there’s the buyer, right on time."),
+  "end-buyer": { who: "buyer", text: "Good evening. I believe you have something of mine." },
+  "end-stay": rae("It isn’t yours, and it isn’t for sale. But don’t go. You’ll want to hear this."),
+  "end-who": rae("I’ve asked all five of them to come. They’ve all done something wrong. But only one of them planned it. Who was it?"),
+  "end-who-curator": { who: "curator", text: "Me? I forgot to lock a case! That is all I did, I promise you." },
+  "end-who-groundsman": { who: "groundsman", text: "All I did was bring a key. Look at my hands. Do I look like I sell gold?" },
+  "end-who-captain": { who: "captain", text: "I carried it, and I’m sorry. But I never planned any of this." },
+  "end-who-commentator": { who: "commentator", text: "I wrote one little note! And I was told to write it." },
+  "end-who-owner": { who: "owner", text: "Me? Be very careful what you say next. I own this team." },
+  "end-rich": { who: "owner", text: "Look at this suit. I’m a rich man. Why would I steal my own cup?" },
+  "end-rich-ask": rae("He isn’t as rich as he looks. Which clue proves it?"),
+  "end-rich-caught": { who: "owner", text: "All right, so I’ve got a few debts. Everybody’s got debts." },
+  "end-sold": { who: "owner", text: "And nobody has ever sold that cup. It belongs to this stadium." },
+  "end-sold-ask": rae("Then why is there a buyer at the door? Which clue proves it was sold?"),
+  "end-sold-caught": { who: "owner", text: "That was a private sale. Private!" },
+  "end-one": { who: "owner", text: "It doesn’t matter. There’s only one cup, and it was in my safe. You all saw it." },
+  "end-one-ask": rae("Only one? Which clue proves that somebody made another?"),
+  "end-one-caught": { who: "owner", text: "Fine! I had a copy made. It fooled every one of you." },
+  "end-nothing": { who: "owner", text: "Is that the best you can do?" },
+  "end-none": rae("I know that’s a lie. But I never found the proof."),
+  "end-black": { who: "owner", text: "And that thing on the stand was black this morning. It’s only another copy. Prove that it isn’t!" },
+  "end-winner-no": rae("No. That’s not the name I can see on it."),
+  "end-strong-caught": rae("I gave the police my whole notebook, and he didn’t have one answer left. He and the buyer went away in the same car."),
+  "end-strong-final": rae("Then they asked me to carry the cup out, in front of the whole stadium. The real one. And I didn’t drop it."),
+  "end-solid-caught": rae("It was a solid case, and he couldn’t talk his way out of it. But while we were all watching him, the buyer slipped away."),
+  "end-solid-final": rae("Still, the real cup was out there before the toss, with every name on it right. Not bad for one night’s work."),
+  "end-weak-free": rae("I knew it was him. But I couldn’t prove enough of it. So he smiled, and he walked out to his seat."),
+  "end-weak-final": rae("At least the real cup was back before the toss. And I’m not finished with him yet."),
+  "after-curator": rae("Mr Mehra locks the case at eleven now. Then he goes back and checks it, twice."),
+  "after-groundsman": rae("Mr Das got his wheelbarrow back. Nobody borrows his keys any more."),
+  "after-captain": rae("Kabir Sethi told his team about his ankle. He watched the final from the bench, and slept well for the first time in weeks."),
+  "after-commentator": rae("Vivek Walia lost his microphone. He’s writing a book about it, and nobody believes a word."),
+  "after-owner-strong": rae("Ranjit Bhandari is waiting for his trial, and so is the buyer. The team has a new owner."),
+  "after-owner-solid": rae("Ranjit Bhandari is waiting for his trial. The buyer hasn’t been seen since."),
+  "after-owner-weak": rae("Ranjit Bhandari still owns the team. For now."),
+};
+/** What everybody did next. */
+export const afterLine = (who: SuspectId, ending: Ending): string => (who === "owner" ? `after-owner-${ending}` : `after-${who}`);
+
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF, ...ENDING };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -164,8 +215,8 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
-export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | "ending" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
+export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", "ending", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
 const LIST_PACKS = new Map<string, SafeId | RecordsId | OrderId>([
   ...ORDER_IDS.flatMap((topic) => Object.keys(orderLines(topic)).map((id) => [id, topic] as const)),
@@ -184,6 +235,7 @@ export function packOf(id: string): PackId {
   if (id in SUITE || id.startsWith("cup-fake-")) return "suite";
   if (id in RECORDS) return "records";
   if (id in SHELF) return "shelf";
+  if (id in ENDING || /^end-(ask|real)-\d+$/.test(id)) return "ending";
   const list = LIST_PACKS.get(id);
   if (list) return list;
   const numbers = NUMBER_PACKS.find((topic) => id.startsWith(`ask-${topic}-`) || NUMBERS[topic].some((stat) => id === `list-${stat}` || id.startsWith(`tell-${stat}-`)));
@@ -200,6 +252,11 @@ export const boardFound = (question: Question): Line =>
 export const cupFake = (questions: readonly Question[], season: number): Line =>
   rae(`${onTheCup(questions, season).find((one) => one.season === season)!.right} won season ${season}. Whoever made this got it wrong. It isn’t the real cup at all.`);
 
+/** The last question: what the real cup says about the season that is wrong on the copy. */
+export const endAsk = (season: number): Line => rae(`The copy has the wrong winner for season ${season}. The real cup won’t. So who won season ${season}?`);
+export const endReal = (questions: readonly Question[], season: number): Line =>
+  rae(`${onTheCup(questions, season).find((one) => one.season === season)!.right}. And that’s what it says right here, cut deep into the gold. This is the real cup.`);
+
 /** Every line, sorted into the files they are downloaded in. */
 export function packs(questions: readonly Question[]): Record<PackId, Record<string, Line>> {
   const all = Object.fromEntries(PACK_IDS.map((id) => [id, {}])) as Record<PackId, Record<string, Line>>;
@@ -215,6 +272,10 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
   for (const topic of SAFE_IDS) for (const [id, line] of Object.entries(safeLines(topic))) add(id, line);
   for (const topic of RECORDS_IDS) for (const [id, line] of Object.entries(recordLines(topic))) add(id, line);
   for (const topic of ORDER_IDS) for (const [id, text] of Object.entries(orderLines(topic))) add(id, rae(text));
-  for (const season of CUP_SEASONS) add(`cup-fake-${season}`, cupFake(questions, season));
+  for (const season of CUP_SEASONS) {
+    add(`cup-fake-${season}`, cupFake(questions, season));
+    add(`end-ask-${season}`, endAsk(season));
+    add(`end-real-${season}`, endReal(questions, season));
+  }
   return all;
 }

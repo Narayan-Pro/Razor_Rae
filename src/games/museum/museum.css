@@ -354,8 +354,8 @@ a {
   background: #000;
 }
 
-.film canvas,
-.film img {
+.film > canvas,
+.film > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1306,5 +1306,216 @@ a {
   .aside .rule,
   .aside .end {
     display: none;
+  }
+}
+
+/* The last scene: the same paper panel, over a picture that fills the screen. */
+.finale {
+  z-index: 0;
+}
+
+.finale::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, rgb(3 8 7 / 0.7));
+  pointer-events: none;
+}
+
+.finale .panel {
+  z-index: 1;
+}
+
+.film > .confetti {
+  pointer-events: none;
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.faces .choice {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 10px 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.faces img {
+  margin-bottom: 5px;
+  border-radius: 50%;
+}
+
+.faces span {
+  color: #5c4632;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.faces .choice:disabled img {
+  filter: grayscale(1);
+}
+
+.after {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.after li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  line-height: 1.35;
+}
+
+.after img {
+  border-radius: 50%;
+}
+
+.after span span {
+  transition: opacity 0.18s;
+}
+
+.after .later {
+  opacity: 0.55;
+}
+
+@media (min-width: 1000px) and (min-height: 521px) {
+  /* Beside the people in the picture, except when all five are in it. */
+  .finale:not(.at-who) .panel {
+    right: 24px;
+    bottom: 50%;
+    left: auto;
+    width: 27rem;
+    transform: translateY(50%);
+    animation: none;
+  }
+
+  .finale:not(.at-who) > canvas {
+    transform: scale(1.14);
+    transform-origin: right 40%;
+  }
+
+  .at-who > canvas {
+    top: -9%;
+  }
+
+  .finale:not(.at-who) .proofs {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) and (min-height: 521px) {
+  .faces {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .faces .choice {
+    grid-column: span 2;
+    padding: 6px 4px;
+    font-size: 0.9375rem;
+  }
+
+  .faces .choice:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .faces img {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 2px;
+  }
+
+  .faces span {
+    font-size: 0.875rem;
+  }
+
+  /* The picture keeps its people above the panel. */
+  .finale > canvas {
+    height: 74%;
+    mask-image: linear-gradient(#000 78%, transparent);
+  }
+
+  .at-winner > canvas {
+    height: 52%;
+  }
+
+  .at-winner .choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .after {
+    gap: 5px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .finale .panel {
+    font-size: 0.9375rem;
+  }
+
+  /* The panel is at the right, so the people move to the left of it. */
+  .finale:not(.at-who) > canvas {
+    transform: translateX(-12.5%) scale(1.25);
+    transform-origin: right 35%;
+  }
+
+  .at-winner .choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+
+  .at-winner .choice {
+    min-height: 36px;
+    padding: 3px 8px;
+    font-size: 0.875rem;
+  }
+
+  .at-winner .step {
+    display: none;
+  }
+
+  .faces {
+    gap: 5px;
+  }
+
+  .faces .choice {
+    padding: 4px 3px;
+    font-size: 0.875rem;
+  }
+
+  .faces img {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+  }
+
+  .faces span {
+    display: none;
+  }
+
+  .after {
+    gap: 4px;
+  }
+
+  .after li {
+    grid-template-columns: 30px minmax(0, 1fr);
+    font-size: 0.875rem;
+  }
+
+  .after img {
+    width: 30px;
+    height: 30px;
   }
 }

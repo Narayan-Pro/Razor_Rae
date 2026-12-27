@@ -1,3 +1,4 @@
+import { goOn, newFinale, pick, TESTS } from "./finale";
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
@@ -27,6 +28,9 @@ describe("evidence", () => {
     state = { ...state, drawers: { ...drawers, named: listOf(drawers.list).players.slice(0, 10).map(({ name }) => name) } };
     const shelf = newShelf("order-ipl");
     state = { ...state, shelf: lockIn({ ...shelf, names: inOrder(shelf) }) };
+    let finale = goOn(newFinale());
+    for (const test of TESTS) finale = pick(finale, test, true);
+    state = { ...state, finale };
     expect(evidence(state)).toBe(MOST);
   });
 
@@ -246,9 +250,9 @@ describe("the voices", () => {
       for (const id of ids) if (who !== "curator" || !["nothing", "caught"].includes(id)) expect(LINES[`${who}-${id}`]?.who, `${who}-${id}`).toBe(who);
     }
   });
-  it("open the story with a wide and a tall picture for every line, each with its depth", () => {
+  it("open and close the story with a wide and a tall picture for every scene, each with its depth", () => {
     const pictures = Object.keys(import.meta.glob("./files/film/*.jpg")).map((path) => path.slice(13, -4));
-    const wanted = FILM_SCENES.flatMap((scene) => ["wide", "tall"].flatMap((shape) => [`${scene}-${shape}`, `${scene}-${shape}-depth`]));
+    const wanted = [...FILM_SCENES, "buyer", "accused", "caught", "free", "final"].flatMap((scene) => ["wide", "tall"].flatMap((shape) => [`${scene}-${shape}`, `${scene}-${shape}-depth`]));
     expect(pictures.sort()).toEqual(wanted.sort());
     for (const scene of FILM_SCENES) expect(LINES[`film-${scene}`]?.who).toBe("rae");
   });

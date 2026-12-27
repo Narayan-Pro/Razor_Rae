@@ -1,9 +1,11 @@
 # Draws the pictures for the opening: the empty stadium, the cup, Rae, the visitor, the empty case and the five suspects.
-# python opening.py ground|rae|cup|visitor|empty|five wide|tall height samples   ->   op_<name>_<shape>.png and its depth, opd_...png
+# Then the ones for the ending: the buyer at the door, the owner accused, the owner caught, the owner walking free, and the final.
+# python opening.py ground|rae|cup|visitor|empty|five|buyer|accused|caught|free|final wide|tall height samples   ->   op_<name>_<shape>.png and its depth, opd_...png
 import sys,os,traceback
 A_=sys.argv[:]; name,shape,HH,NN=A_[1],A_[2],int(A_[3]),int(A_[4]); TALL=shape=="tall"
 FILES=os.environ.get("FILES","../../src/games/museum/files/"); import json
-if name in("ground","rae"):
+OUTSIDE=("ground","rae","free","final")
+if name in OUTSIDE:
     from scene import *
     s=reset(); s.cycles.transparent_max_bounces=24
     src=open("render_places.py").read(); a=src.index("def tex("); exec(src[a:src.index('if mode=="bowl"')].replace("A(img)","D.images.load(os.path.abspath(img))"))
@@ -138,6 +140,7 @@ def stadium():
                 a=j/NS*2*math.pi; blk=j//15; B[1 if blk%6==2 and i%k>k*.35 else 2 if blk%3==1 else 0].append((r1+dr*.55,a,z,r1*math.pi/NS*.80))
         me=D.meshes.new("deck"); me.from_pydata(V,[],F); me.materials.append(con); bpy.context.collection.objects.link(D.objects.new("deck",me))
     rows(72,1.6,17,.95,.55); rows(86,14.5,19,.95,.72)
+    if name in("free","final"): crowd([p for L in B for p in L],R)
     for q,L in enumerate(B):
         V=[];F=[]
         for r1,a,z,hw in L:
@@ -162,6 +165,39 @@ def stadium():
             for j in range(4): o=cube((0,0,0),(.78,.12,.78),lamp,0); o.matrix_world=M@Matrix.Translation(((i-3.5)*2.05,.45,(j-1.5)*2.1))
         spot(q+Vector((-2*c_,-2*s_,0)),(0,0,0),470000,75,"f4f3ff",3,.5)
     global gold
+def crowd(seats,R):
+    """Somebody in nearly every seat, in all the colours that people wear."""
+    P=[mat("shirt"+c,c,.9) for c in("d8d2c4","c9953b","b23a2c","23486b","1f6a63","e6b24a","4a4f58","8e2f4a","efece4")]; S=[mat("face"+c,c,.8) for c in("6b4630","8d5f43","a87556")]; M=[([],[]) for _ in P+S]
+    def box(k,o,u,v,w,z0,z1):
+        V,F=M[k]; b=len(V); V+=[(o[0]+a*u[0]*w+c*v[0]*w*.7,o[1]+a*u[1]*w+c*v[1]*w*.7,z) for z in(z0,z1) for a,c in((-1,-1),(1,-1),(1,1),(-1,1))]; F+=[(b+4,b+5,b+6,b+7)]+[(b+i,b+(i+1)%4,b+4+(i+1)%4,b+4+i) for i in range(4)]
+    for r1,a,z,hw in seats:
+        if R.random()<.05: continue
+        c,sn=math.cos(a),math.sin(a); o=((r1+.02)*c,(r1+.02)*sn); up=R.random()*.22+(.3 if R.random()<.25 else 0); k=R.randrange(len(P))
+        box(k,o,(-sn,c),(c,sn),hw*.62,z+.3,z+1.12+up); box(len(P)+R.randrange(3),o,(-sn,c),(c,sn),.12,z+1.14+up,z+1.42+up)
+        if up>.3 and R.random()<.6: [box(k,(o[0]-sn*s_*.3,o[1]+c*s_*.3),(-sn,c),(c,sn),.05,z+.95+up,z+1.75+up) for s_ in(-1,1)]
+    for m,(V,F) in zip(P+S,M): me=D.meshes.new("crowd"); me.from_pydata(V,[],F); me.materials.append(m); bpy.context.collection.objects.link(D.objects.new("crowd",me))
+def shade(p,cap=False):
+    """Turns somebody into a dark shape against the light, with a peaked cap for a police officer."""
+    black=mat("nobody","040506",1); top=(0,Vector((0,0,0)))
+    for o in list(p.children_recursive):
+        if o.type!="MESH": continue
+        if o.name.split(".")[0] in("brows","lashes"): D.objects.remove(o); continue
+        o.data.materials.clear(); o.data.materials.append(black)
+    if cap: CAPS.append(p)
+CAPS=[]
+def caps():
+    # put on once everybody holds still, so that the caps sit on their heads
+    dg=bpy.context.evaluated_depsgraph_get()
+    for p in CAPS:
+        V=[]
+        for o in p.children_recursive:
+            if o.type=="MESH" and o.name.split(".")[0] in("skin","hair"): e=o.evaluated_get(dg); V+=[e.matrix_world@v.co for v in e.data.vertices]
+        z=max(v.z for v in V); H=[v for v in V if v.z>z-.10]; x=sum(v.x for v in H)/len(H); y=sum(v.y for v in H)/len(H); m=D.materials["nobody"]
+        cyl((x,y,z-.045),.094,.05,m,r2=.098); cyl((x,y,z-.005),.099,.035,m,r2=.128); cyl((x,y,z+.018),.128,.014,m,r2=.105); f=p.matrix_world.to_3x3()@Vector((0,-1,0)); o=cyl((x+f.x*.07,y+f.y*.07,z-.068),.078,.010,m)
+def evening(k=1):
+    # the tunnel door stands open on the evening sun
+    cube((X1-.10,.55,1.17),(.004,.55,1.17),mat("beyond","ffb469",1,emit=3.4*k),0)
+    q=area((X1-.13,.55,1.25),(0,.35,.9),1.2,260*k,"ffa85c"); q.data.shape="RECTANGLE"; q.data.size=1.0; q.data.size_y=2.2; q.data.spread=2.2; q.visible_camera=False
 def go():
     if name=="ground": stadium(); view((-9,-99,27),(1,0,3.5),24) if not TALL else view((-3,-86.5,25),(0,0,15),14)
     if name=="rae":
@@ -169,6 +205,30 @@ def go():
         # the light comes from one side, as it would under the lamps
         area((1.7,-42.0,2.6),(0,-40,1.60),.8,125,"ffe6c8"); area((-2.2,-41.4,1.9),(0,-40,1.5),1.4,20,"a9c4ff"); spot((-1.9,-37.8,2.9),(0,-40,1.5),420,50,"dfe8ff",.2); spot((2.0,-38.0,2.9),(0,-40,1.5),260,50,"dfe8ff",.2)
         view((-.75,-42.5,1.50),(-.32,-40,1.50),50,1.4) if not TALL else view((-.1,-43.0,1.45),(0,-40,1.22),36,1.6)
+    if name=="free":
+        # he walks out to his seat, in front of everybody
+        stadium(); person("owner","proud",.4,(0,-40,0),-10,{"smile":.75}); lights(.24)
+        area((1.7,-42.0,2.6),(0,-40,1.60),.8,125,"ffe6c8"); area((-2.2,-41.4,1.9),(0,-40,1.5),1.4,24,"a9c4ff"); spot((-1.9,-37.8,2.9),(0,-40,1.5),420,50,"dfe8ff",.2); spot((2.0,-38.0,2.9),(0,-40,1.5),260,50,"dfe8ff",.2)
+        view((-.75,-42.6,1.52),(-.34,-40,1.48),46,1.4) if not TALL else view((-.1,-43.2,1.47),(0,-40,1.2),36,1.6)
+    if name=="final":
+        stadium(); y=-34; person("rae","proud",.4,(.40,y+.05,0),-6,{"smile":.85}); lights(.3); dwood=mat("plinth","2a1610",.5); trim=mat("trim","d9a441",.4,metal=.6)
+        cube((-.42,y,.45),(.27,.27,.45),dwood,.012); cube((-.42,y,.03),(.33,.33,.03),dwood,.01); cube((-.42,y,.92),(.31,.31,.025),dwood,.01); cube((-.42,y,.885),(.285,.285,.008),trim,.002); cup(-.42,y,.945)
+        cyl((.1,y,.012),1.75,.024,mat("carpet","7a1f2b",.95)); cyl((.1,y,.010),1.86,.020,trim)
+        area((1.9,y-2.4,2.8),(.1,y,1.3),1.0,150,"ffe9cc"); area((-.9,y-1.5,.75),(-.42,y,1.2),1.3,22,"ffe2b0"); area((-2.4,y-1.8,2.1),(-.2,y,1.3),1.4,60,"bcd0ff"); spot((-2.2,y+2.4,3.4),(.1,y,1.3),620,60,"e6edff",.2); spot((2.6,y+2.2,3.2),(.1,y,1.3),460,60,"ffe2b8",.2)
+        view((-.62,y-2.9,1.36),(.02,y,1.36),38,2.2) if not TALL else view((-.25,y-4.2,1.35),(.03,y,1.24),30,2.4)
+    if name=="buyer":
+        tidy(); case(118); lights(.10); gone("shade"); evening(); p=person("curator","stand",.3,(X1-1.05,.42,0),-88); shade(p)
+        # and something heavy enough to be full of money
+        b=mat("bag","0a0807",.8); cube_((X1-1.15,.04,.165),(.055,.21,.155),b,.02); cube_((X1-1.15,.04,.345),(.010,.055,.008),b,.003); [cube_((X1-1.15,.04+k,.33),(.010,.008,.02),b,.003) for k in(-.05,.05)]
+        area((-3,-3,3),(cx,cy,1),2.5,30,"8fa6d8"); view((-1.7,-1.9,1.42),(3.0,.42,1.18),32) if not TALL else view((-.6,-1.75,1.42),(3.6,.42,1.12),26)
+    if name=="accused":
+        tidy(); case(118); cup(cx,cy,1.095); lights(.55); evening(.55); person("owner","proud",.4,(cx+1.0,cy-.12,0),-26,{"frown":.9})
+        area((cx+.1,cy-2.2,2.1),(cx+.9,cy,1.5),1.0,60,"ffe9cf"); view((cx-.35,cy-2.75,1.60),(cx+.62,cy,1.36),34,3.2) if not TALL else view((cx-.1,cy-3.6,1.6),(cx+.60,cy,.98),30,3.2)
+    if name=="caught":
+        tidy(); lights(.16); gone("shade"); person("owner","think",.55,(1.5,-.55,0),18,{"brows":.9,"frown":.7})
+        for (x,y),a,q in(((X1-.75,1.05),-74,"curator"),((X1-.95,.16),-96,"groundsman")): shade(person(q,"stand",.3,(x,y,0),a),True)
+        cube((X1-.10,.55,1.17),(.004,.55,1.17),mat("beyond","6f97ff",1,emit=1.5),0); q=area((X1-.13,.55,1.25),(0,.35,.9),1.2,300,"3f6bff"); q.data.shape="RECTANGLE"; q.data.size=1.0; q.data.size_y=2.2; q.data.spread=2.2; q.visible_camera=False
+        spot((X1-.5,-1.6,2.6),(1.5,-.5,1.3),260,50,"ff4a3a",.2); area((.3,-3.0,2.1),(1.5,-.55,1.4),1.0,62,"ffe9cf"); view((.55,-3.35,1.5),(2.35,-.2,1.28),32,4) if not TALL else view((.35,-4.3,1.5),(2.54,.0,1.05),20,4)
     if name=="cup":
         tidy(); case(); cup(cx,cy,1.095); lights(.62); area((cx-1.5,cy-1.6,2.0),(cx,cy,1.4),1.1,75,"ffe9c4"); area((cx+1.5,cy-1.1,1.9),(cx,cy,1.4),.7,55,"fff1da"); area((cx+.2,cy+1.6,2.6),(cx,cy,1.4),.8,60,"cfdcff"); area((cx-.7,cy-3.0,1.7),(cx,cy,1.35),1.8,60,"fff0d2")
         view((cx-.52,cy-2.15,1.52),(cx+.02,cy,1.40),36,2.8) if not TALL else view((cx-.5,cy-2.6,1.52),(cx,cy,1.26),36,2.8)
@@ -203,14 +263,15 @@ def go():
         for x in(-2.6,2.6): spot((x,2.2,2.9),(0,-.1,1.2),190,60,"9db8ff",.2)
         area((0,-3.6,1.7),(0,0,1.1),2.6,75,"ffe9cf"); view((0,-4.9,1.42),(0,0,1.02),40) if not TALL else view((.04,-5.6,1.62),(.04,0,.96),29)
         x,y=L[1]; cube_((x,y+.16,.43),(.55,.20,.05),lea,.03); [cube_((x+a,y+.16,.19),(.03,.17,.19),dw,.008) for a in(-.45,.45)]
-    if name not in("ground","rae"): board()
+    if name not in OUTSIDE: board()
     if FRAMES: freeze()
+    if CAPS: caps()
     w,h=(HH*16//9,HH) if not TALL else (HH*9//16,HH)
     if name=="five": s.view_settings.exposure=.2
     render(f"op_{name}_{shape}.png",w,h,NN)
     # how far away everything is, as grey: white is near
     if NN<20 and "depth" not in A_: return
-    c=s.camera.location; near,far={"ground":(30,220),"rae":(3.0,90),"cup":(1.7,6),"visitor":(3,9),"empty":(2,8),"five":(4.2,8.5)}[name]
+    c=s.camera.location; near,far={"ground":(30,220),"rae":(3.0,90),"cup":(1.7,6),"visitor":(3,9),"empty":(2,8),"five":(4.2,8.5),"buyer":(2,9),"accused":(2,8),"caught":(2.4,8),"free":(3.0,90),"final":(3.4,90)}[name]
     m=D.materials.new("far"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; k=n.new("ShaderNodeCameraData"); d=n.new("ShaderNodeMath"); d.operation="DIVIDE"; d.inputs[0].default_value=1; l.new(k.outputs["View Z Depth"],d.inputs[1]); r=n.new("ShaderNodeMapRange"); r.inputs[1].default_value=1/far; r.inputs[2].default_value=1/near; l.new(d.outputs[0],r.inputs[0]); e=n.new("ShaderNodeEmission"); l.new(r.outputs[0],e.inputs[0]); l.new(e.outputs[0],n["Material Output"].inputs[0])
     for o in list(D.objects):
         if o.name.startswith("glass"): D.objects.remove(o)
