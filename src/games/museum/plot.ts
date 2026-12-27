@@ -1,11 +1,12 @@
 // The story and scoring of the museum, kept apart from the 3D so they can be tested.
 import type { Question } from "../quiz/engine";
 import { drawerPoints, CABINET, isOpen, readDrawers, type Drawers } from "./records";
+import { PAIRS, ORDER, readShelf, type Shelf } from "./order";
 import { answerPoints, INTERVIEW, SUSPECT_IDS, SUSPECTS, told, type SuspectId, type TopicId } from "./interview";
 
 export type AreaId = "museum" | "tunnel" | "dressing" | "press" | "suite" | "records";
 export type ClueId = "case" | "prints" | "book" | "balls" | "keys" | "boots" | "barrow" | "ice" | "locker" | "bin" | "script" | "pad" | "trunk" | "bills" | "brochure" | "straw" | "ledger" | "mould" | "machine";
-export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit" | "stairs" | "down" | "safe" | "leave" | "bookcase" | "cabinet" | "out";
+export type PlaceId = ClueId | SuspectId | "board" | "door" | "back" | "pitch" | "dressing" | "exit" | "stairs" | "down" | "safe" | "leave" | "bookcase" | "cabinet" | "out" | "shelf";
 export type Face = "smirk" | "oh" | "grin" | "worried" | "stern";
 
 /** Change these numbers to change the balance. A wrong answer never ends the game or sends the player back. */
@@ -154,7 +155,7 @@ export const CLUES: Record<ClueId, Clue> = {
 };
 
 export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
-  museum: { clues: ["case", "prints", "book", "balls"], places: ["curator", "case", "prints", "book", "balls", "board", "door"] },
+  museum: { clues: ["case", "prints", "book", "balls"], places: ["curator", "case", "prints", "book", "balls", "board", "shelf", "door"] },
   tunnel: { clues: ["keys", "boots", "barrow"], places: ["groundsman", "keys", "boots", "barrow", "dressing", "pitch", "back"] },
   dressing: { clues: ["ice", "locker", "bin"], places: ["captain", "ice", "locker", "bin", "exit"] },
   press: { clues: ["script", "pad", "trunk"], places: ["commentator", "script", "pad", "trunk", "stairs", "down"] },
@@ -165,6 +166,8 @@ export const AREAS: Record<AreaId, { clues: ClueId[]; places: PlaceId[] }> = {
 export const BOARD_NOTE = "A note behind the winners’ board: “Tunnel, midnight. Bring the key.”";
 
 export const SLIP_NOTE = "A slip in the last drawer: “The real cup. Hide it in the museum.” It never left the stadium.";
+
+export const REAL_CUP_NOTE = "The real cup! It was in the museum all along, painted black, with four old ones around it.";
 
 export interface Talk {
   topic: TopicId;
@@ -190,6 +193,8 @@ export interface Case {
   cup: { season: number; misses: number[]; points: number | null };
   /** The locked drawers in the records room, once a list is chosen. */
   drawers: Drawers | null;
+  /** The old cups in the museum, once a list is chosen. */
+  shelf: Shelf | null;
   /** Each lie: the clues that did not prove it, and the points once one did. */
   lies: Record<LieId, { misses: ProofId[]; points: number | null }>;
   /** Quiz questions that have come up, so that they do not come up again. */
@@ -288,6 +293,7 @@ export function newCase(random: () => number = Math.random): Case {
     owner: null,
     cup: { season: CUP_SEASONS[Math.floor(random() * CUP_SEASONS.length)]!, misses: [], points: null },
     drawers: null,
+    shelf: null,
     lies: noLies(),
     asked: [],
     finished: false,
@@ -322,11 +328,11 @@ export const callSkip = (state: Case): Case => (state.board === null ? { ...stat
 
 export function evidence(state: Case): number {
   const talks = SUSPECT_IDS.reduce((sum, who) => sum + answerPoints(state[who]?.right ?? 0), 0);
-  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.cup.points ?? 0) + (state.drawers ? drawerPoints(state.drawers) : 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
+  return state.clues.length * RULES.cluePoints + (state.board ?? 0) + (state.cup.points ?? 0) + (state.drawers ? drawerPoints(state.drawers) : 0) + (state.shelf?.points ?? 0) + LIE_IDS.reduce((sum, id) => sum + (state.lies[id].points ?? 0), 0) + talks;
 }
 
 /** The most evidence there is to find so far. */
-export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.cupPoints + CABINET.drawers * CABINET.namePoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
+export const MOST = Object.keys(CLUES).length * RULES.cluePoints + RULES.boardPoints + RULES.cupPoints + CABINET.drawers * CABINET.namePoints + PAIRS * ORDER.pairPoints + LIE_IDS.reduce((sum, id) => sum + LIES[id].points, 0) + SUSPECT_IDS.length * answerPoints(INTERVIEW.mostAnswers);
 
 export const cluesIn = (state: Case, area: AreaId): number => state.clues.filter((id) => AREAS[area].clues.includes(id)).length;
 
@@ -376,6 +382,11 @@ export const recordsOpen = (state: Case): boolean => state.cup.points !== null;
 
 /** The slip in the last drawer has been found. */
 export const slipFound = (state: Case): boolean => state.drawers !== null && isOpen(state.drawers);
+
+/** Nobody looks twice at the old cups until the slip says that somebody should. */
+export const placesIn = (state: Case, area: AreaId): PlaceId[] => AREAS[area].places.filter((id) => id !== "shelf" || slipFound(state));
+
+export const realCupFound = (state: Case): boolean => state.shelf !== null && state.shelf.lifted;
 
 /** How many mistakes somebody has to let go, for being caught in a lie. */
 export const spareCalls = (state: Case, who: SuspectId): number => liesOf(who).reduce((sum, id) => sum + (state.lies[id].points === null ? 0 : (LIES[id].spare ?? 0)), 0);
@@ -463,6 +474,7 @@ export function readCase(saved: string | null): Case | null {
       owner: talk("owner"),
       cup,
       drawers: readDrawers(value.drawers),
+      shelf: readShelf(value.shelf),
       lies,
       asked: words(value.asked),
       finished,

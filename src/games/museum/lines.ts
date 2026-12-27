@@ -2,6 +2,7 @@
 // so after changing a line here, record it again. A test checks that the words and recordings agree.
 import type { Question } from "../quiz/engine";
 import { NUMBERS, numberLines, type NumbersId } from "./higher";
+import { ORDER_IDS, orderLines, type OrderId } from "./order";
 import { RECORDS_IDS, recordLines, type RecordsId } from "./records";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
 import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
@@ -133,7 +134,20 @@ const RECORDS: Record<string, Line> = {
   "records-end": rae("So the real cup never left the stadium. It’s been in the museum all along. And I have to find it before the buyer does."),
 };
 
-export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS };
+const SHELF: Record<string, Line> = {
+  "museum-again": rae("Back where it all started. The real cup’s in here somewhere, and it’s something that nobody looks at twice."),
+  "shelf-look": rae("Five dusty old cups, under the winners’ board. Everybody walks straight past them. I did too."),
+  "shelf-how": rae("The name cards should go in order, fewest to most, and somebody’s mixed them up. I’ll put them right, and check every cup as I go."),
+  "shelf-skip": { who: "skip", text: "I remember this one. The rest is up to you." },
+  "shelf-all": rae("Perfect! Every card is back where it belongs."),
+  "shelf-most": rae("Nearly. That’s the right order now."),
+  "shelf-some": rae("Not my best work. But they’re in the right order now."),
+  "shelf-heavy": rae("Four of these cups weigh next to nothing. But this one’s heavy. Really heavy."),
+  "shelf-gold": rae("The black is only paint. And underneath, it’s solid gold. This is it. This is the real cup!"),
+  "shelf-end": rae("So I’ve got the cup. But the buyer’s still on the way, and somebody’s going to be very surprised to see me."),
+};
+
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -150,10 +164,11 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | NumbersId | SafeId | RecordsId | keyof typeof FAMILIES;
-export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
+export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
-const LIST_PACKS = new Map<string, SafeId | RecordsId>([
+const LIST_PACKS = new Map<string, SafeId | RecordsId | OrderId>([
+  ...ORDER_IDS.flatMap((topic) => Object.keys(orderLines(topic)).map((id) => [id, topic] as const)),
   ...SAFE_IDS.flatMap((topic) => Object.keys(safeLines(topic)).map((id) => [id, topic] as const)),
   ...RECORDS_IDS.flatMap((topic) => Object.keys(recordLines(topic)).map((id) => [id, topic] as const)),
 ]);
@@ -168,6 +183,7 @@ export function packOf(id: string): PackId {
   if (id in PRESS) return "press";
   if (id in SUITE || id.startsWith("cup-fake-")) return "suite";
   if (id in RECORDS) return "records";
+  if (id in SHELF) return "shelf";
   const list = LIST_PACKS.get(id);
   if (list) return list;
   const numbers = NUMBER_PACKS.find((topic) => id.startsWith(`ask-${topic}-`) || NUMBERS[topic].some((stat) => id === `list-${stat}` || id.startsWith(`tell-${stat}-`)));
@@ -198,6 +214,7 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
   for (const topic of NUMBER_PACKS) for (const [id, text] of Object.entries(numberLines(topic))) add(id, { who: "commentator", text });
   for (const topic of SAFE_IDS) for (const [id, line] of Object.entries(safeLines(topic))) add(id, line);
   for (const topic of RECORDS_IDS) for (const [id, line] of Object.entries(recordLines(topic))) add(id, line);
+  for (const topic of ORDER_IDS) for (const [id, text] of Object.entries(orderLines(topic))) add(id, rae(text));
   for (const season of CUP_SEASONS) add(`cup-fake-${season}`, cupFake(questions, season));
   return all;
 }

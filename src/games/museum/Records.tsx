@@ -14,10 +14,11 @@ interface Props {
   react: (how: "start" | "right" | "wrong" | "end") => void;
   evidence: number;
   most: number;
-  again: () => void;
+  /** Straight back to the museum, where the slip points. */
+  hunt: () => void;
 }
 
-export function Records({ drawers, change, back, react, evidence, most, again }: Props) {
+export function Records({ drawers, change, back, react, evidence, most, hunt }: Props) {
   const box = useRef<HTMLDivElement>(null);
   /** The last name is still being read out, so the slip in the drawer can wait. */
   const [ending, setEnding] = useState(false);
@@ -59,7 +60,7 @@ export function Records({ drawers, change, back, react, evidence, most, again }:
           }}
         />
       ) : (
-        <Slip evidence={evidence} most={most} back={back} again={again} />
+        <Slip evidence={evidence} most={most} back={back} hunt={hunt} />
       )}
     </div>
   );
@@ -207,8 +208,8 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
   );
 }
 
-/** What was in the last drawer. This is where the story stops for now. */
-function Slip({ evidence, most, back, again }: { evidence: number; most: number; back: () => void; again: () => void }) {
+/** What was in the last drawer. It sends Rae back to the museum. */
+function Slip({ evidence, most, back, hunt }: { evidence: number; most: number; back: () => void; hunt: () => void }) {
   useSay(["drawers-slip", "records-end"]);
   return (
     <>
@@ -216,10 +217,9 @@ function Slip({ evidence, most, back, again }: { evidence: number; most: number;
       <Speech id="drawers-slip" text={LINES["drawers-slip"]!.text} />
       <Speech id="records-end" />
       <p className="total"><strong>{evidence}</strong> of {most} evidence</p>
-      <p className="noted">This is the end of the story so far.</p>
       <div className="row">
-        <button className="main-button" onClick={back}>Stay in the records room</button>
-        <button className="quiet-button" onClick={again}>Play it again</button>
+        <button className="main-button" onClick={hunt}>Go back to the museum</button>
+        <button className="quiet-button" onClick={back}>Stay in the records room</button>
       </div>
     </>
   );

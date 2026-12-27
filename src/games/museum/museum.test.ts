@@ -3,7 +3,8 @@ import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
 import { FILM_SCENES, CLAIMS, LINES, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
-import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, pressOpens, questioned, readCase, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, placesIn, pressOpens, questioned, readCase, realCupFound, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { inOrder, newShelf, lift, lockIn } from "./order";
 import { listOf, openCabinet } from "./records";
 import { findPath, isFree, slide } from "./walk";
 
@@ -24,6 +25,8 @@ describe("evidence", () => {
     state = blame(state, state.cup.season);
     const drawers = openCabinet("names-ipl");
     state = { ...state, drawers: { ...drawers, named: listOf(drawers.list).players.slice(0, 10).map(({ name }) => name) } };
+    const shelf = newShelf("order-ipl");
+    state = { ...state, shelf: lockIn({ ...shelf, names: inOrder(shelf) }) };
     expect(evidence(state)).toBe(MOST);
   });
 
@@ -275,12 +278,14 @@ describe("a saved game", () => {
     expect(readCase(JSON.stringify(state))).toEqual(state);
     state = blame(blame(questioned(accuse(findClue({ ...state, area: "suite" }, "straw"), "empty", "straw"), "owner", "safe-india", 6), 19), 12);
     expect(readCase(JSON.stringify(state))).toEqual(state);
-    state = { ...findClue(blame({ ...state, area: "records" }, state.cup.season), "ledger"), drawers: { list: "tests-100", named: ["Joe Root"], hinted: ["Steve Waugh"], forced: false } };
+    state = { ...findClue(blame({ ...state, area: "records" }, state.cup.season), "ledger"), drawers: { list: "tests-100", named: ["Joe Root"], hinted: ["Steve Waugh"], forced: true } };
+    expect(readCase(JSON.stringify(state))).toEqual(state);
+    state = { ...state, area: "museum", shelf: lift(lockIn(newShelf("order-tests"))) };
     expect(readCase(JSON.stringify(state))).toEqual(state);
   });
   it("still opens if it was saved before any of the suspects came", () => {
-    const { curator, groundsman, captain, commentator, owner, cup, drawers, lies, area, asked, ...old } = findClue(newCase(), "case");
-    const now = { ...old, curator, groundsman, captain, commentator, owner, cup: { ...cup, season: expect.any(Number) }, drawers, lies, area, asked };
+    const { curator, groundsman, captain, commentator, owner, cup, drawers, shelf, lies, area, asked, ...old } = findClue(newCase(), "case");
+    const now = { ...old, curator, groundsman, captain, commentator, owner, cup: { ...cup, season: expect.any(Number) }, drawers, shelf, lies, area, asked };
     expect(CUP_SEASONS).toContain(readCase(JSON.stringify(old))!.cup.season);
     expect(readCase(JSON.stringify(old))).toEqual(now);
     expect(readCase(JSON.stringify({ ...old, curator: { topic: "cup", right: 5 } }))).toEqual({ ...now, curator: { topic: "cup", right: 5 } });
@@ -303,6 +308,15 @@ describe("a saved game", () => {
     expect(recordsOpen(inside)).toBe(false);
     expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
     expect(readCase(JSON.stringify(blame(inside, inside.cup.season)))!.area).toBe("records");
+  });
+  it("only points out the old cups once the slip has been found", () => {
+    const before = newCase();
+    expect(placesIn(before, "museum")).not.toContain("shelf");
+    const after = { ...before, drawers: { ...openCabinet("names-ipl"), forced: true } };
+    expect(placesIn(after, "museum")).toContain("shelf");
+    expect(placesIn(after, "tunnel")).toEqual(AREAS.tunnel.places);
+    expect(realCupFound({ ...after, shelf: lockIn(newShelf("order-ipl")) })).toBe(false);
+    expect(realCupFound({ ...after, shelf: lift(lockIn(newShelf("order-ipl"))) })).toBe(true);
   });
   it("only starts in the dressing room if the groundsman has talked", () => {
     const inside = { ...newCase(), area: "dressing" as const, finished: true };

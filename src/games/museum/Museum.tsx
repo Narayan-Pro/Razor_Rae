@@ -8,6 +8,8 @@ import { Interview, type Reaction } from "./Interview";
 import { Film, loadFilm } from "./Film";
 import { HigherLower } from "./HigherLower";
 import { drawerPoints } from "./records";
+import { inOrder } from "./order";
+import { Order } from "./Order";
 import { Records } from "./Records";
 import { Safe } from "./Safe";
 import { boardFound, CLAIMS, cupFake, LINES } from "./lines";
@@ -37,9 +39,12 @@ import {
   MOST,
   newCase,
   onTheCup,
+  placesIn,
   pressOpens,
   questioned,
   readCase,
+  REAL_CUP_NOTE,
+  realCupFound,
   recordsOpen,
   RULES,
   safeOpens,
@@ -97,6 +102,7 @@ const NAMES: Record<PlaceId, string> = {
   mould: CLUES.mould.place,
   machine: CLUES.machine.place,
   out: "Back to the suite",
+  shelf: "The old cups",
 };
 const isSuspect = (id: PlaceId): id is SuspectId => SUSPECT_IDS.some((who) => who === id);
 const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in", press: "press-in", suite: "suite-in", records: "records-in" };
@@ -125,6 +131,9 @@ function load(): Case {
   }
 }
 
+/** The cards by the old cups: as the player has them, then in the right order. */
+const shelfNames = ({ shelf }: Case): string[] => (shelf === null ? [] : shelf.points === null ? shelf.names : inOrder(shelf));
+
 function rowsFor(board: Question[], state: Case): BoardRow[] {
   return board.map((question, i) => {
     const missing = i + 1 === state.season;
@@ -146,7 +155,9 @@ export function Museum({ questions }: { questions: Question[] }) {
   const [film, setFilm] = useState(false);
   /** What Rae says first in the museum: a player who saw the opening already knows about the cup. */
   const [first, setFirst] = useState("intro");
-  const opening = (area: AreaId) => (area === "museum" ? first : OPENING[area]);
+  /** With the slip in hand, Rae knows what to look for in the museum. */
+  const hunting = slipFound(state) && !realCupFound(state);
+  const opening = (area: AreaId) => (area !== "museum" ? OPENING[area] : hunting ? "museum-again" : first);
   const [loud, setLoud] = useState(soundIsOn);
   const start = useRef<HTMLButtonElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -198,7 +209,7 @@ export function Museum({ questions }: { questions: Question[] }) {
                 if (!safeOpens(now)) effect("locked");
                 made.react("think", safeOpens(now) ? "smirk" : "oh");
               } else if (id === "pitch" || id === "stairs") made.react("rest", "smirk");
-              else if (id === "bookcase" || id === "cabinet") made.react("think", id === "cabinet" && slipFound(now) ? "grin" : "smirk");
+              else if (id === "bookcase" || id === "cabinet" || id === "shelf") made.react("think", (id === "cabinet" && slipFound(now)) || (id === "shelf" && realCupFound(now)) ? "grin" : "smirk");
               else if (id === "board") made.react("think", "smirk");
               else if (doorOpens(now)) {
                 if (!now.finished) effect("door");
@@ -265,6 +276,7 @@ export function Museum({ questions }: { questions: Question[] }) {
   useEffect(() => room.current?.setDoor(state.finished), [state.finished, status]);
   useEffect(() => room.current?.setSafe(safeOpens(state) ? 5 : 0, safeOpens(state)), [safeOpens(state), status]);
   useEffect(() => room.current?.setDrawers(state.drawers?.named ?? [], slipFound(state)), [state.drawers, status, state.area]);
+  useEffect(() => room.current?.setShelf(shelfNames(state), realCupFound(state)), [state.shelf, status]);
   useEffect(() => room.current?.setGlow(recordsOpen(state)), [recordsOpen(state), status]);
   useEffect(() => room.current?.showBoard(rowsFor(board, state)), [board, state.board, state.season]);
 
@@ -345,10 +357,12 @@ export function Museum({ questions }: { questions: Question[] }) {
         setArea(to);
         setState((now) => ({ ...now, area: to }));
         setWalking("");
+        const back = to === "museum" && slipFound(latest.current) && !realCupFound(latest.current);
         const first = !heard.current.has(to);
         heard.current.add(to);
-        setTip(first ? to : null);
-        if (first) void say({ who: "rae", id: OPENING[to] });
+        setTip(first || back ? to : null);
+        if (back) void say({ who: "rae", id: "museum-again" });
+        else if (first) void say({ who: "rae", id: OPENING[to] });
         else if (to === "tunnel" && latest.current.captain && !latest.current.commentator) void say({ who: "rae", id: "tunnel-again" });
       } catch (error) {
         console.error(error);
@@ -358,6 +372,9 @@ export function Museum({ questions }: { questions: Question[] }) {
       }
     })();
   };
+  useEffect(() => {
+    if (slipFound(state)) void fetchVoices("shelf").catch(() => {});
+  }, [slipFound(state)]);
   useEffect(() => {
     if (state.finished) void room.current?.prepare("tunnel").catch(() => {});
     if (dressingOpens(state)) void room.current?.prepare("dressing").catch(() => {});
@@ -386,7 +403,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (state.captain) heard.current.add("dressing");
     if (state.commentator) heard.current.add("press");
     if (recordsOpen(state)) heard.current.add("suite");
-    void say({ who: "rae", id: state.area === "museum" ? line : OPENING[state.area] });
+    void say({ who: "rae", id: state.area === "museum" ? (hunting ? "museum-again" : line) : OPENING[state.area] });
   };
   useEffect(() => {
     if (status === "ready" && !film) start.current?.focus();
@@ -407,7 +424,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     SUSPECT_IDS.forEach((who) => room.current?.suspectReact(who, ...WAITS[who]));
   };
 
-  const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "safe" ? state.cup.points !== null : id === "cabinet" ? slipFound(state) : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
+  const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "safe" ? state.cup.points !== null : id === "cabinet" ? slipFound(state) : id === "shelf" ? realCupFound(state) : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
 
   return (
     <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !talking.current && !notebook.current?.open && goBack()}>
@@ -449,7 +466,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       {started && !film && (
         <nav aria-label="Things to look at" className={here ? "markers away" : "markers"} inert={here !== null}>
-          {AREAS[state.area].places.map((id) => (
+          {placesIn(state, state.area).map((id) => (
             <button
               key={id}
               ref={(button) => {
@@ -467,7 +484,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {found(id) ? <path d="m6 12.5 4 4 8-9" /> : isSuspect(id) ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
               </svg>
-              <span>{id === "pitch" && pressOpens(state) ? "Up to the press box" : id === "bookcase" && recordsOpen(state) ? "Light behind the bookcase" : NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
+              <span>{id === "pitch" && pressOpens(state) ? "Up to the press box" : id === "bookcase" && recordsOpen(state) ? "Light behind the bookcase" : id === "shelf" && realCupFound(state) ? "The real cup" : NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
             </button>
           ))}
         </nav>
@@ -619,6 +636,20 @@ export function Museum({ questions }: { questions: Question[] }) {
               change={(drawers) => setState((now) => ({ ...now, drawers }))}
               back={goBack}
               react={(how) => room.current?.react(how === "right" ? "rest" : how === "end" ? "proud" : "think", how === "right" || how === "end" ? "grin" : how === "wrong" ? "oh" : "smirk")}
+              evidence={evidence(state)}
+              most={MOST}
+              hunt={() => {
+                room.current?.stepBack();
+                go.current("museum");
+              }}
+            />
+          )}
+          {here === "shelf" && (
+            <Order
+              shelf={state.shelf}
+              change={(shelf) => setState((now) => ({ ...now, shelf }))}
+              back={goBack}
+              react={(how) => room.current?.react(how === "right" ? "rest" : how === "found" ? "cheer" : "think", how === "right" || how === "found" ? "grin" : how === "wrong" ? "oh" : "smirk")}
               evidence={evidence(state)}
               most={MOST}
               again={startAgain}
@@ -1029,6 +1060,7 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
     ...(state.cup.points === null ? [] : [{ text: "The stolen cup is a copy. One of its winners is wrong.", points: state.cup.points }]),
     ...clues("records"),
     ...(state.drawers && slipFound(state) ? [{ text: SLIP_NOTE, points: drawerPoints(state.drawers) }] : []),
+    ...(realCupFound(state) ? [{ text: REAL_CUP_NOTE, points: state.shelf!.points! }] : []),
   ];
   return (
     <dialog ref={dialog} className="notebook" aria-labelledby="notebook-name" onClick={(event) => event.target === dialog.current && dialog.current.close()}>

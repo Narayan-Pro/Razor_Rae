@@ -1,0 +1,18 @@
+{
+  "ipl-runs-csk": {
+    "source": "Counted ball by ball from Cricsheet, 1,243 IPL matches up to 31 May 2026.",
+    "players": [
+      ["MS Dhoni", 4865], ["Suresh Raina", 4687], ["Ruturaj Gaikwad", 2839], ["Faf du Plessis", 2721], ["Ravindra Jadeja", 2198],
+      ["Ambati Rayudu", 1932], ["Michael Hussey", 1768], ["Shivam Dube", 1730], ["Murali Vijay", 1708], ["Subramaniam Badrinath", 1441],
+      ["Shane Watson", 1252], ["Matthew Hayden", 1107], ["Devon Conway", 1080], ["Dwayne Bravo", 1004], ["Dwayne Smith", 965]
+    ]
+  },
+  "test-catches": {
+    "source": "ESPNcricinfo's career table for fielders, December 2026. Only players who have retired from Tests.",
+    "players": [
+      ["Rahul Dravid", 210], ["Mahela Jayawardene", 205], ["Jacques Kallis", 200], ["Ricky Ponting", 196], ["Mark Waugh", 181],
+      ["Alastair Cook", 175], ["Mark Taylor", 157], ["Younis Khan", 139], ["VVS Laxman", 135], ["Matthew Hayden", 128],
+      ["Shane Warne", 125], ["Viv Richards", 122], ["Virat Kohli", 121], ["Sachin Tendulkar", 115], ["Sunil Gavaskar", 108], ["Mohammad Azharuddin", 105]
+    ]
+  }
+}

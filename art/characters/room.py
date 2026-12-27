@@ -94,6 +94,28 @@ for a in(-.62,.62): cube_((3.1+a,-1.75,.2),(.035,.2,.2),dw,.008)
 cube_((4.45,2.25,.06),(.32,.16,.06),dw,.012); st=mat("stump","e0b777",.4)
 for a in(-.115,0,.115): cyl_((4.45+a,2.25,.47),.019,.72,st)
 for a in(-.057,.057): cyl_((4.45+a,2.25,.84),.011,.11,st,(1,0,0))
+# five old cups that nobody looks at, on a low cabinet under the winners' board. The fourth is the real one, painted black: room.ts draws the gold over it, so its outline has to match
+def lathe_(outline,m,x,y,z,k=1,n=40):
+    P=[(r*k,h*k) for r,h in outline]; V=[(x+r*math.cos(a),y+r*math.sin(a),z+h) for r,h in P for a in np.linspace(0,2*math.pi,n,endpoint=False)]; F=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(P)-1) for j in range(n)]
+    me=D.meshes.new("oldcup"); me.from_pydata(V,[],F); me.shade_smooth(); me.materials.append(m); o=D.objects.new("oldcup",me); bpy.context.collection.objects.link(o); GR["props"].append(o)
+def ears(pts,m,x,y,z,k=1,w=.009):
+    for sg in(-1,1):
+        c=D.curves.new("ear","CURVE"); c.dimensions="3D"; c.bevel_depth=w*k; c.bevel_resolution=2; c.resolution_u=6; sp=c.splines.new("NURBS"); sp.points.add(len(pts)-1); sp.use_endpoint_u=True; sp.order_u=3
+        for q,(r,h) in zip(sp.points,pts): q.co=(x+sg*r*k,y,z+h*k,1)
+        o=D.objects.new("ear",c); bpy.context.collection.objects.link(o); c.materials.append(m); GR["props"].append(o)
+sx,sy,sz=2.35,2.55,.76
+cube_((sx,sy,.05),(.90,.17,.05),dw,.006); cube_((sx,sy,.41),(.93,.19,.32),dw,.012); cube_((sx,sy-.005,sz-.015),(.97,.215,.02),dw,.008)
+for i in range(4): cube_((sx-.69+i*.46,sy-.195,.41),(.205,.012,.27),dw,.01); cyl_((sx-.69+i*.46+(.16 if i%2==0 else -.16),sy-.215,.50),.013,.022,gold,(0,1,0))
+sz+=.005; old={k:mat("old"+k,c,.6,bump=("noise",30,.003)) for k,c in(("silver","8e9088"),("copper","8a4f30"),("pewter","62676a"),("brass","8d7334"),("black","191615"),("wood","2a1810"))}
+sw=[sx+(i-2)*.37 for i in range(5)]
+def foot(x,r,h): cyl_((x,sy+.03,sz+h/2),r,h,old["wood"])
+# a tall thin one, a wide bowl, a tankard, the real one, and a little egg cup with a lid
+foot(sw[0],.075,.05); lathe_([(0,.05),(.055,.05),(.05,.065),(.014,.09),(.012,.16),(.022,.17),(.012,.18),(.03,.20),(.055,.25),(.062,.34),(.072,.36),(.066,.36),(.055,.30),(0,.22)],old["silver"],sw[0],sy+.03,sz)
+foot(sw[1],.085,.045); lathe_([(0,.045),(.07,.045),(.06,.06),(.02,.08),(.02,.12),(.06,.14),(.12,.19),(.14,.245),(.146,.25),(.138,.25),(.115,.20),(0,.155)],old["copper"],sw[1],sy+.03,sz)
+lathe_([(0,0),(.085,0),(.09,.012),(.075,.03),(.072,.10),(.078,.105),(.072,.11),(.068,.21),(.074,.22),(.066,.22),(.062,.12),(0,.02)],old["pewter"],sw[2],sy+.03,sz); ears([(.068,.19),(.12,.195),(.13,.12),(.10,.05),(.07,.045)],old["pewter"],sw[2],sy+.03,sz,1,.008)
+K=.86; cyl_((sw[3],sy+.03,sz+.06*K),.13*K,.12*K,old["black"],r2=.115*K); lathe_([(0,.12),(.085,.12),(.088,.135),(.04,.155),(.02,.185),(.03,.2),(.018,.215),(.022,.245),(.06,.275),(.095,.335),(.11,.42),(.122,.47),(.127,.475),(.118,.47),(.104,.42),(0,.29)],old["black"],sw[3],sy+.03,sz,K); ears([(.108,.44),(.17,.462),(.198,.39),(.15,.325),(.084,.312)],old["black"],sw[3],sy+.03,sz,K)
+foot(sw[4],.07,.06); lathe_([(0,.06),(.05,.06),(.045,.075),(.014,.095),(.014,.125),(.045,.15),(.066,.20),(.062,.235),(.07,.24),(.06,.26),(.03,.285),(.01,.295),(.018,.31),(.012,.328),(0,.332)],old["brass"],sw[4],sy+.03,sz); ears([(.062,.225),(.11,.24),(.115,.18),(.07,.165),(.052,.16)],old["brass"],sw[4],sy+.03,sz,1,.006)
+for x in sw: o=cube_((x,sy-.145,sz+.045),(.158,.004,.045),cream,.002); o.rotation_euler[0]=-.18    # name cards, written in the game
 # rope: two posts still up, one knocked over
 def post(x,y): cyl_((x,y,.5),.02,1,gold); cyl_((x,y,.015),.14,.03,gold); bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=10,radius=.038,location=(x,y,1.02)); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(gold); GR["props"].append(o)
 post(-1.05,-.55); post(-1.05,1.7)
@@ -111,6 +133,7 @@ def spot(loc,tgt,p,ang,col,soft=.05,blend=.6):
     q=D.lights.new("sp","SPOT");q.energy=p;q.spot_size=math.radians(ang);q.spot_blend=blend;q.color=lin(col)[:3];q.shadow_soft_size=soft;o=D.objects.new("sp",q);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat("-Z","Y").to_euler()
 spot((cx,cy-.5,3.5),(cx,cy,.6),420,50,"ffe0ac",.06,.5)
 for x in(-2.55,-4.35,.55,2.35,4.25): spot((x,Y1-.75,3.5),(x,Y1,1.9),85 if x!=2.35 else 120,66,"ffd9a0",.08,.9)
+spot((sx,Y1-1.5,3.4),(sx,sy,.9),70,42,"ffe2b8",.1,.9)
 def pt(loc,p,col,r=.06): q=D.lights.new("p","POINT");q.energy=p;q.color=lin(col)[:3];q.shadow_soft_size=r;o=D.objects.new("p",q);bpy.context.collection.objects.link(o);o.location=loc
 pt((dx-.50,dy-.02,1.02),16,"ffd08a",.08); pt((X1-.5,.55,2.95),9,"ffb870",.05)
 su=D.lights.new("m","SUN");su.energy=7;su.angle=.01;su.color=(.45,.63,1);o=D.objects.new("m",su);bpy.context.collection.objects.link(o);o.rotation_euler=Vector((1,-.10,-.62)).to_track_quat("-Z","Y").to_euler()

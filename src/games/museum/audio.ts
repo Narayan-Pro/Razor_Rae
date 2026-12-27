@@ -207,7 +207,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "clink" | "rub" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -263,6 +263,17 @@ export function effect(name: Effect) {
     for (let i = 0; i < 9; i++) noise(460 + i * 45, at + 0.05 + i * 0.026, 0.04, 0.16 + i * 0.012, 1.1);
     note(150, at + 0.3, 0.08, 0.32, "triangle", 84);
     chime([784, 1046.5], 0.08, 0.09);
+  } else if (name === "clink") {
+    // An old cup is moved along a wooden shelf.
+    noise(620, at, 0.07, 0.2, 1);
+    for (const [pitch, loud] of [[1420, 0.09], [2310, 0.05], [3570, 0.025]] as const) note(pitch * (0.94 + Math.random() * 0.12), at + 0.05, 0.22, loud, "sine");
+  } else if (name === "rub") {
+    // A sleeve rubs the paint away, and the gold starts to shine.
+    for (let i = 0; i < 6; i++) noise(i % 2 ? 1900 : 1500, at + i * 0.17, 0.13, 0.3, 0.7, 0.05);
+    [784, 1046.5, 1318.5, 1568, 2093].forEach((pitch, i) => {
+      note(pitch, at + 0.95 + i * 0.1, 0.9, 0.1, "sine");
+      note(pitch * 2.01, at + 0.95 + i * 0.1, 0.5, 0.035, "sine");
+    });
   } else if (name === "crack") {
     // Old wood gives way.
     for (const [late, pitch] of [[0, 900], [0.07, 1500], [0.16, 700], [0.21, 2100]] as const) noise(pitch, at + late, 0.045, 0.75, 2);

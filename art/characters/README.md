@@ -15,6 +15,8 @@ For the museum page, the files go in `src/games/museum/files/`:
 3. `python room.py all 64` works out the light on every surface, which takes about 15 minutes. Use `floor`, `walls` or `props` in place of `all` to redo one part.
 4. `python pack_room.py` saves the room and its three pictures into the game.
 
+The five old cups under the winners' board are part of the room. The fourth is the real one, painted black. The game draws the gold over it in `room.ts`, so if its shape or place changes in `room.py`, change it there too.
+
 The players' tunnel is made the same way, with `tunnel.py` in place of `room.py`, then `python pack_room.py tunnel`.
 The dressing room is `dressing.py`, which borrows its tools from `tunnel.py`, then `python pack_room.py dressing`.
 The press box is `press.py`, which borrows from `tunnel.py` too, then `python pack_room.py press`.

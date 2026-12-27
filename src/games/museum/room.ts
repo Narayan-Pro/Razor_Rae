@@ -191,6 +191,7 @@ export class Room {
     this.night();
     this.tunnel();
     this.signs(rows);
+    this.oldCups();
     this.dust();
 
     this.rae = new Person(rae, looks, this.calm);
@@ -740,25 +741,96 @@ export class Room {
     this.into.add(door);
     this.safe = { door, wheel, lamps };
 
-    // The cup, which only looks like gold, on a dark base.
-    const cup = new THREE.Group();
+    // The cup, which only looks like gold.
+    const cup = this.cup();
     cup.position.set(x, y - side / 2 + 0.012, z - 0.2);
-    const gold = metal(0xe2ab3c, 0.24, 1.5);
-    gold.side = THREE.DoubleSide;
-    const outline = [[0, 0.12], [0.085, 0.12], [0.088, 0.135], [0.04, 0.155], [0.02, 0.185], [0.03, 0.2], [0.018, 0.215], [0.022, 0.245], [0.06, 0.275], [0.095, 0.335], [0.11, 0.42], [0.122, 0.47], [0.127, 0.475], [0.118, 0.47], [0.104, 0.42], [0, 0.29]];
-    add(new THREE.LatheGeometry(outline.map(([r, h]) => new THREE.Vector2(r, h)), 56), gold, 0, 0, 0, cup);
-    for (const way of [-1, 1]) {
-      const curve = new THREE.CatmullRomCurve3([[0.112, 0.44], [0.17, 0.455], [0.19, 0.39], [0.15, 0.33], [0.088, 0.315]].map(([r, h]) => new THREE.Vector3(way * r!, h, 0)));
-      add(new THREE.TubeGeometry(curve, 32, 0.009, 10), gold, 0, 0, 0, cup);
-    }
-    add(new THREE.CylinderGeometry(0.115, 0.13, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x24130b, roughness: 0.35 }), 0, 0.06, 0, cup);
-    for (const h of [0.03, 0.06, 0.09]) add(new THREE.CylinderGeometry(0.1245 - h * 0.06, 0.1285 - h * 0.06, 0.018, 48, 1, true, -0.9, 1.8), brass, 0, h, 0, cup);
     this.into.add(cup);
     const glow = new THREE.PointLight(0xffdfa6, 0.35, 0.9);
     glow.position.set(x, y + 0.25, z - 0.06);
     this.into.add(glow);
     this.lightLamps();
     this.turnSafe(Infinity);
+  }
+
+  /** The famous cup on its dark base. The inside can be drawn a little narrower, to cover a cup that is already there. */
+  private cup(inside = 1, cut: THREE.Plane[] = []): THREE.Group {
+    const metal = (color: number, roughness: number, shine: number) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.85, envMap: this.scene.environment, envMapIntensity: shine, clippingPlanes: cut });
+    const [gold, brass] = [metal(0xe2ab3c, 0.24, 1.5), metal(0xd9a441, 0.28, 1.2)];
+    gold.side = THREE.DoubleSide;
+    const cup = new THREE.Group();
+    const add = (shape: THREE.BufferGeometry, material: THREE.Material, y = 0) => {
+      const mesh = new THREE.Mesh(shape, material);
+      mesh.position.y = y;
+      cup.add(mesh);
+    };
+    const outline = [[0, 0.12], [0.085, 0.12], [0.088, 0.135], [0.04, 0.155], [0.02, 0.185], [0.03, 0.2], [0.018, 0.215], [0.022, 0.245], [0.06, 0.275], [0.095, 0.335], [0.11, 0.42], [0.122, 0.47], [0.127, 0.475], [0.118 * inside, 0.47], [0.104 * inside, 0.42], [0, 0.29 + (1 - inside) * 0.2]];
+    add(new THREE.LatheGeometry(outline.map(([r, h]) => new THREE.Vector2(r, h)), 56), gold);
+    for (const way of [-1, 1]) {
+      const curve = new THREE.CatmullRomCurve3([[0.112, 0.44], [0.17, 0.455], [0.19, 0.39], [0.15, 0.33], [0.088, 0.315]].map(([r, h]) => new THREE.Vector3(way * r!, h, 0)));
+      add(new THREE.TubeGeometry(curve, 32, inside < 1 ? 0.0125 : 0.009, 10), gold);
+    }
+    add(new THREE.CylinderGeometry(0.115, 0.13, 0.12, 48), new THREE.MeshStandardMaterial({ color: 0x24130b, roughness: 0.35, clippingPlanes: cut }), 0.06);
+    for (const h of [0.03, 0.06, 0.09]) add(new THREE.CylinderGeometry(0.1245 - h * 0.06, 0.1285 - h * 0.06, 0.018, 48, 1, true, -0.9, 1.8), brass, h);
+    return cup;
+  }
+
+  private shelfCards: ReturnType<typeof wordsTexture>[] = [];
+  /** The gold that shows as the black paint comes off, from the rim down. */
+  private shine?: { cup: THREE.Group; edge: THREE.Plane; light: THREE.PointLight };
+  private shone = 0;
+  private wantShine = 0;
+
+  /** The cards by the five old cups, and the gold that is hidden on the fourth one. */
+  private oldCups() {
+    this.shelfCards = Array.from({ length: 5 }, (_, i) => {
+      const card = wordsTexture(480, 136, () => {});
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.308, 0.086), new THREE.MeshBasicMaterial({ map: card.texture, toneMapped: false }));
+      face.position.set(1.61 + i * 0.37, 0.8112, -2.4);
+      face.rotation.x = -0.18;
+      this.into.add(face);
+      return card;
+    });
+    this.renderer.localClippingEnabled = true;
+    const edge = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const cup = this.cup(0.94, [edge]);
+    cup.scale.setScalar(0.86 * 1.015);
+    cup.position.set(2.72, 0.764, -2.58);
+    const light = new THREE.PointLight(0xffdfa6, 0, 1.3);
+    light.position.set(2.72, 1.3, -2.2);
+    this.into.add(cup, light);
+    this.shine = { cup, edge, light };
+    this.setShelf([], false);
+    this.shineCup(Infinity);
+  }
+
+  /** Writes the names on the cards by the old cups, and shows the gold once the real one has been found. */
+  setShelf(names: string[], found: boolean) {
+    this.wantShine = found ? 1 : 0;
+    this.shelfCards.forEach((card, i) =>
+      card.redraw((ink) => {
+        ink.fillStyle = names[i] ? "#fff1cd" : "#a89a7c";
+        ink.fillRect(0, 0, 480, 136);
+        ink.fillStyle = names[i] ? "#2a1306" : "#8a7c60";
+        ink.textAlign = "center";
+        ink.textBaseline = "middle";
+        ink.font = `800 58px ${FONT}, serif`;
+        const words = names[i]?.split(" ") ?? [];
+        // Too faded to read from here.
+        if (words.length === 0) for (const [y, w] of [[48, 300], [84, 210]] as const) ink.fillRect(240 - w / 2, y, w, 9);
+        else if (names[i]!.length < 13) ink.fillText(names[i]!, 240, 73, 450);
+        else words.length > 1 && [words.slice(0, -1).join(" "), words.at(-1)!].forEach((line, k) => ink.fillText(line, 240, 40 + k * 60, 450));
+      }),
+    );
+  }
+
+  private shineCup(dt: number) {
+    if (!this.shine || (this.shone === this.wantShine && dt !== Infinity)) return;
+    const step = this.calm || dt === Infinity ? 1 : dt / 1.7;
+    // Starting again puts the paint back at once.
+    this.shone = this.wantShine < this.shone ? this.wantShine : Math.min(this.wantShine, this.shone + step);
+    this.shine.cup.visible = this.shone > 0;
+    this.shine.edge.constant = -(1.19 - 0.45 * this.shone);
+    this.shine.light.intensity = this.shone * 0.55;
   }
 
   private lightLamps() {
@@ -1334,6 +1406,7 @@ export class Room {
     }
     this.turnSafe(dt);
     this.slideDrawers(dt);
+    this.shineCup(dt);
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
     const steps = Math.floor(this.ground / (STRIDE / 2));
