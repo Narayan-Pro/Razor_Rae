@@ -1,4 +1,5 @@
 // The realistic people, moved by recorded human motion. Blends the clips, turns the head, blinks and talks.
+import { counted } from "./loading";
 import * as THREE from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import type { Face } from "./plot";
@@ -124,7 +125,7 @@ export type Looks = Map<string, THREE.MeshStandardMaterial>;
 export async function loadLooks(parts: Record<string, Look>): Promise<Looks> {
   const pictures = new THREE.TextureLoader();
   const load = async (url: string, colour: boolean) => {
-    const picture = await pictures.loadAsync(url);
+    const picture = await counted(pictures.loadAsync(url));
     picture.flipY = false;
     picture.anisotropy = 8;
     if (colour) picture.colorSpace = THREE.SRGBColorSpace;

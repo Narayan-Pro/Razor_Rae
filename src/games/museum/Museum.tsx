@@ -5,6 +5,7 @@ import { setSound, soundIsOn } from "../../shared/sound";
 import { effect, fetchVoices, hush, say, setArea, startAudio, voice } from "./audio";
 import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
+import { onLoading } from "./loading";
 import { Finale } from "./Finale";
 import { finalePoints, newFinale } from "./finale";
 import { Film, loadFilm, loadPictures } from "./Film";
@@ -149,6 +150,13 @@ export function Museum({ questions }: { questions: Question[] }) {
   const [state, setState] = useState(load);
   const [here, setHere] = useState<PlaceId | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [percent, setPercent] = useState(0);
+  /** Nothing has arrived for a while. */
+  const [slow, setSlow] = useState(false);
+  /** The opening can play while the museum is still on its way. */
+  const [filmReady, setFilmReady] = useState(false);
+  /** The film is over but the museum is not here yet: the line that Rae will open with. */
+  const [waiting, setWaiting] = useState<string | null>(null);
   /** The line at the bottom of the screen, until the player does something. */
   const [tip, setTip] = useState<AreaId | null>(state.area);
   /** The screen is dark while Rae walks from one place to the other. */
@@ -242,8 +250,13 @@ export function Museum({ questions }: { questions: Question[] }) {
         room.current = made;
         // Rae waits for the opening screen to close.
         made.hold(true);
-        void fetchVoices("story").catch(() => {});
-        if (evidence(latest.current) === 0) loadFilm();
+        onLoading((now) => !left && setPercent(now));
+        // The film is small, so it comes first and plays while the rest arrives.
+        if (evidence(latest.current) === 0) {
+          await Promise.race([loadFilm(), new Promise((done) => setTimeout(done, 15000))]);
+          if (left) return;
+          setFilmReady(true);
+        }
         await made.load(rowsFor(board, latest.current));
         const { area, finished } = latest.current;
         if (area !== "museum") {
@@ -251,12 +264,12 @@ export function Museum({ questions }: { questions: Question[] }) {
           made.enter(area);
           setArea(area);
         }
-        if (finished) void made.prepare("tunnel").catch(() => {});
-        if (dressingOpens(latest.current)) void made.prepare("dressing").catch(() => {});
-        if (pressOpens(latest.current)) void made.prepare("press").catch(() => {});
-        if (suiteOpens(latest.current)) void made.prepare("suite").catch(() => {});
-        if (recordsOpen(latest.current)) void made.prepare("records").catch(() => {});
         if (!left) setStatus("ready");
+        await fetchVoices("story").catch(() => {});
+        // The other open rooms come one at a time, so that they never hold up what the player is doing.
+        const now = latest.current;
+        const open: [AreaId, boolean][] = [["tunnel", finished], ["dressing", dressingOpens(now)], ["press", pressOpens(now)], ["suite", suiteOpens(now)], ["records", recordsOpen(now)]];
+        for (const [room, isOpen] of open) if (isOpen && !left) await made.prepare(room).catch(() => {});
       } catch (error) {
         console.error(error);
         if (!left) setStatus("failed");
@@ -383,7 +396,7 @@ export function Museum({ questions }: { questions: Question[] }) {
   useEffect(() => {
     if (!realCupFound(state)) return;
     void fetchVoices("ending").catch(() => {});
-    loadPictures(["buyer", "five", "accused"]);
+    void loadPictures(["buyer", "five", "accused"]);
   }, [realCupFound(state)]);
   useEffect(() => {
     if (state.finished) void room.current?.prepare("tunnel").catch(() => {});
@@ -404,6 +417,8 @@ export function Museum({ questions }: { questions: Question[] }) {
   const begin = (line = "intro") => {
     startAudio();
     setFilm(false);
+    if (status !== "ready") return setWaiting(line);
+    setWaiting(null);
     setFirst(line);
     room.current?.rest(false);
     room.current?.hold(false);
@@ -418,8 +433,15 @@ export function Museum({ questions }: { questions: Question[] }) {
     void say({ who: "rae", id: state.area === "museum" ? (hunting ? "museum-again" : line) : OPENING[state.area] });
   };
   useEffect(() => {
-    if (status === "ready" && !film) start.current?.focus();
-  }, [status, film]);
+    if (status === "ready" && waiting !== null) begin(waiting);
+    else if ((status === "ready" || filmReady) && !film) start.current?.focus();
+  }, [status, film, filmReady, waiting]);
+  useEffect(() => {
+    if (status !== "loading") return;
+    setSlow(false);
+    const timer = setTimeout(() => setSlow(true), 25000);
+    return () => clearTimeout(timer);
+  }, [status, percent]);
 
   /** On to the last scene, or back to how it ended. */
   const close = () => {
@@ -533,22 +555,34 @@ export function Museum({ questions }: { questions: Question[] }) {
       )}
 
       {!started && !film && (
-        <div className={status === "ready" ? "cover open" : "cover"} role="status">
+        <div className={status === "ready" ? "cover open" : "cover"} role="status" aria-live="off">
           <p className="cover-title">The Stolen Trophy</p>
-          {status === "ready" ? (
+          {waiting === null && (status === "ready" || (status === "loading" && filmReady)) ? (
             <>
               <p className="hook">One night. One missing cup. Everybody is hiding something.</p>
               <button ref={start} className="begin" onClick={evidence(state) > 0 ? () => begin() : watch}>{evidence(state) > 0 ? "Carry on" : "Start the case"}</button>
               {evidence(state) > 0 && <button className="again" onClick={watch}>Watch the opening</button>}
               <p className="hint">Best with the sound on</p>
             </>
-          ) : status === "loading" ? (
-            <p>Opening the museum…</p>
+          ) : status !== "failed" ? (
+            <>
+              <p>Opening the museum… {status === "ready" ? 100 : percent}%</p>
+              <progress className="arriving" max="100" value={status === "ready" ? 100 : percent} aria-label="Opening the museum" />
+              {slow && (
+                <>
+                  <p>This is taking a while. It may be a slow connection.</p>
+                  <button className="again" onClick={() => location.reload()}>Try again</button>
+                </>
+              )}
+            </>
           ) : (
+            <>
             <p>
               The museum could not open. Check your connection and reload the page. If that does not help, this browser may have 3D
               graphics turned off.
             </p>
+            <button className="again" onClick={() => location.reload()}>Try again</button>
+            </>
           )}
         </div>
       )}

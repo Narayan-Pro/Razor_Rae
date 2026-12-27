@@ -1,4 +1,5 @@
 // The museum, the tunnel, the dressing room, the press box, the owner's suite and the records room in 3D: the baked rooms, the lights on Rae, the camera and the walking.
+import { counted } from "./loading";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
@@ -135,6 +136,8 @@ export class Room {
   private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group(), suite: new THREE.Group(), records: new THREE.Group() };
   /** The area that is being furnished. */
   private into = this.areas.museum;
+  /** The film or another full screen is in front, so nothing needs drawing. */
+  private resting = false;
   private ready: Partial<Record<AreaId, Promise<void>>> = { museum: Promise.resolve() };
   /** While this is on, Rae stays put. */
   private held = false;
@@ -174,10 +177,10 @@ export class Room {
   async load(rows: BoardRow[]) {
     const models = new GLTFLoader();
     const [room, rae, looks, curator, curatorLooks, pictures] = await Promise.all([
-      models.loadAsync(roomUrl),
-      models.loadAsync(raeUrl),
+      counted(models.loadAsync(roomUrl), 4),
+      counted(models.loadAsync(raeUrl), 4),
       loadLooks(RAE),
-      models.loadAsync(curatorUrl),
+      counted(models.loadAsync(curatorUrl), 4),
       loadLooks(MEHRA),
       this.baked({ floor: floorUrl, walls: wallsUrl, props: propsUrl }),
       // The signs can fall back to another font, so a font that fails must not stop the game.
@@ -207,7 +210,7 @@ export class Room {
     this.resize();
     this.moveCamera(1);
     this.place();
-    this.renderer.setAnimationLoop((now) => this.frame(now));
+    this.rest(this.resting);
   }
 
   /** The pictures that hold a room's colours and light. */
@@ -215,7 +218,7 @@ export class Room {
     const loader = new THREE.TextureLoader();
     return Promise.all(
       Object.entries(urls).map(async ([name, url]) => {
-        const map = await loader.loadAsync(url);
+        const map = await counted(loader.loadAsync(url), 2);
         map.flipY = false;
         map.colorSpace = THREE.SRGBColorSpace;
         map.anisotropy = 8;
@@ -256,8 +259,8 @@ export class Room {
   private async loadTunnel() {
     const models = new GLTFLoader();
     const [tunnel, groundsman, looks, pictures] = await Promise.all([
-      models.loadAsync(tunnelUrl),
-      models.loadAsync(groundsmanUrl),
+      counted(models.loadAsync(tunnelUrl), 4),
+      counted(models.loadAsync(groundsmanUrl), 4),
       loadLooks(DAS),
       this.baked({ floor: tunnelFloorUrl, walls: tunnelWallsUrl, props: tunnelPropsUrl }),
     ]);
@@ -272,8 +275,8 @@ export class Room {
   private async loadDressing() {
     const models = new GLTFLoader();
     const [dressing, captain, looks, pictures] = await Promise.all([
-      models.loadAsync(dressingUrl),
-      models.loadAsync(captainUrl),
+      counted(models.loadAsync(dressingUrl), 4),
+      counted(models.loadAsync(captainUrl), 4),
       loadLooks(SETHI),
       this.baked({ floor: dressingFloorUrl, walls: dressingWallsUrl, props: dressingPropsUrl }),
     ]);
@@ -287,8 +290,8 @@ export class Room {
   private async loadPress() {
     const models = new GLTFLoader();
     const [press, commentator, looks, pictures] = await Promise.all([
-      models.loadAsync(pressUrl),
-      models.loadAsync(commentatorUrl),
+      counted(models.loadAsync(pressUrl), 4),
+      counted(models.loadAsync(commentatorUrl), 4),
       loadLooks(WALIA),
       this.baked({ floor: pressFloorUrl, walls: pressWallsUrl, props: pressPropsUrl }),
     ]);
@@ -303,8 +306,8 @@ export class Room {
   private async loadSuite() {
     const models = new GLTFLoader();
     const [suite, owner, looks, pictures] = await Promise.all([
-      models.loadAsync(suiteUrl),
-      models.loadAsync(ownerUrl),
+      counted(models.loadAsync(suiteUrl), 4),
+      counted(models.loadAsync(ownerUrl), 4),
       loadLooks(BHANDARI),
       this.baked({ floor: suiteFloorUrl, walls: suiteWallsUrl, props: suitePropsUrl }),
     ]);
@@ -321,7 +324,7 @@ export class Room {
   private async loadRecords() {
     const models = new GLTFLoader();
     const [records, pictures] = await Promise.all([
-      models.loadAsync(recordsUrl),
+      counted(models.loadAsync(recordsUrl), 4),
       this.baked({ floor: recordsFloorUrl, walls: recordsWallsUrl, props: recordsPropsUrl }),
     ]);
     await this.build("records", () => {
@@ -1345,7 +1348,9 @@ export class Room {
   /** Keeps Rae where they are, for a talk that a stray tap should not end. */
   /** Stops drawing while something else covers the whole screen. */
   rest(on: boolean) {
-    if (!this.gone) this.renderer.setAnimationLoop(on ? null : (now) => this.frame(now));
+    this.resting = on;
+    // Before Rae has arrived there is nothing to draw yet: load() starts it.
+    if (!this.gone && this.rae) this.renderer.setAnimationLoop(on ? null : (now) => this.frame(now));
   }
 
   hold(on: boolean) {

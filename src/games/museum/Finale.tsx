@@ -37,7 +37,7 @@ export function Finale({ state, questions, change, stay, again }: Props) {
   );
   useEffect(() => {
     void fetchVoices("ending").catch(() => {});
-    loadPictures(["buyer", "five", "accused", "cup", ...scenes.map(({ picture }) => picture)]);
+    void loadPictures(["buyer", "five", "accused", "cup", ...scenes.map(({ picture }) => picture)]);
   }, [ending]);
   const box = useRef<HTMLElement>(null);
   useEffect(() => {

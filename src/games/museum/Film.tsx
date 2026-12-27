@@ -56,14 +56,9 @@ function fetchPair(scene: PictureId, shape: Shape): Promise<Pair> {
 }
 
 /** Starts to download pictures, so that they are ready when they are wanted. */
-export function loadPictures(scenes: readonly PictureId[]) {
-  for (const scene of scenes) fetchPair(scene, shapeNow()).catch(() => {});
-}
+export const loadPictures = (scenes: readonly PictureId[]): Promise<unknown> => Promise.allSettled(scenes.map((scene) => fetchPair(scene, shapeNow())));
 
-export function loadFilm() {
-  void fetchVoices("film").catch(() => {});
-  loadPictures(FILM_SCENES);
-}
+export const loadFilm = (): Promise<unknown> => Promise.allSettled([fetchVoices("film"), loadPictures(FILM_SCENES)]);
 
 const VERTEX = "attribute vec2 at; varying vec2 uv; void main() { uv = at * 0.5 + 0.5; gl_Position = vec4(at, 0.0, 1.0); }";
 // Each picture comes with a map of how near everything is. Near things slide further than far ones, so the still picture has depth.
@@ -265,7 +260,7 @@ export function Reel({ name, frames, end, done, skip }: ReelProps) {
 
   useEffect(() => {
     next.current?.focus({ preventScroll: true });
-    loadPictures(frames.map(({ picture }) => picture));
+    void loadPictures(frames.map(({ picture }) => picture));
   }, []);
   useEffect(
     () => () => {

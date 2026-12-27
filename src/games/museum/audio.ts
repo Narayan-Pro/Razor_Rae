@@ -53,7 +53,6 @@ export function startAudio() {
   night.gain.value = 0;
   night.gain.linearRampToValueAtTime(NIGHT, context.currentTime + 4);
   night.connect(output);
-  void fetchVoices("story").catch(() => {});
   playNight(context);
 }
 
