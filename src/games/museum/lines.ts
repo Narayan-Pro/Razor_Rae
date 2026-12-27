@@ -2,6 +2,7 @@
 // so after changing a line here, record it again. A test checks that the words and recordings agree.
 import type { Question } from "../quiz/engine";
 import { NUMBERS, numberLines, type NumbersId } from "./higher";
+import { RECORDS_IDS, recordLines, type RecordsId } from "./records";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
 import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
 import { SAFE_IDS, safeLines, type SafeId } from "./safe";
@@ -112,10 +113,27 @@ const SUITE: Record<string, Line> = {
   "safe-shut": rae("Five lamps on the door, and no keyhole. I’ll have to get the owner talking."),
   "cup-look": rae("So this is the stolen cup. It’s light, and the gold is only paint. And one of these winners is wrong. Which one?"),
   "cup-no": rae("No, that one’s right. It must be another."),
-  "suite-end": rae("So I’ve found the stolen cup, and it’s only a copy. The real one is still out there, and I’ve got until the toss to find it."),
+  "suite-end": rae("So I’ve found the stolen cup, and it’s only a copy. Then where’s the real one? Wait. There’s a light behind that bookcase."),
+  "bookcase-wait": rae("Cricket books, and nobody’s ever opened them. But there are scratches on the floor, right in front of it. Strange."),
 };
 
-export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE };
+const RECORDS: Record<string, Line> = {
+  "records-in": rae("A secret room, right behind his bookcase. Old files, an old workbench, and a cabinet full of locked drawers."),
+  ...clueLines("records"),
+  "drawers-look": rae("Ten locked drawers, and not one keyhole. There’s a card on the top. “Every name opens a drawer.”"),
+  "drawers-how": rae("It’s another one of his lists. There’s no clock in here, so I can take my time."),
+  "names-no-0": rae("No. Still locked."),
+  "names-no-1": rae("That one’s not on the card."),
+  "names-no-2": rae("Nothing. Let me think."),
+  "names-no-3": rae("Not him. Somebody else."),
+  "names-half": rae("That’s five. Halfway there."),
+  "names-all": rae("That’s all ten! And there’s something in the last one."),
+  "names-forced": rae("That’s all I’ve got. But this last lock is old, and one good pull should do it. There!"),
+  "drawers-slip": rae("It’s a slip of paper, in the owner’s writing. “The real cup. Hide it in the museum, where nobody will look twice.”"),
+  "records-end": rae("So the real cup never left the stadium. It’s been in the museum all along. And I have to find it before the buyer does."),
+};
+
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -132,10 +150,13 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | NumbersId | SafeId | keyof typeof FAMILIES;
-export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", ...Object.keys(NUMBERS), ...SAFE_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | NumbersId | SafeId | RecordsId | keyof typeof FAMILIES;
+export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
-const SAFE_PACKS = new Map(SAFE_IDS.flatMap((topic) => Object.keys(safeLines(topic)).map((id) => [id, topic] as const)));
+const LIST_PACKS = new Map<string, SafeId | RecordsId>([
+  ...SAFE_IDS.flatMap((topic) => Object.keys(safeLines(topic)).map((id) => [id, topic] as const)),
+  ...RECORDS_IDS.flatMap((topic) => Object.keys(recordLines(topic)).map((id) => [id, topic] as const)),
+]);
 const NUMBER_PACKS = Object.keys(NUMBERS) as NumbersId[];
 const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?? Infinity) <= SEASONS;
 
@@ -146,8 +167,9 @@ export function packOf(id: string): PackId {
   if (id in DRESSING) return "dressing";
   if (id in PRESS) return "press";
   if (id in SUITE || id.startsWith("cup-fake-")) return "suite";
-  const safe = SAFE_PACKS.get(id);
-  if (safe) return safe;
+  if (id in RECORDS) return "records";
+  const list = LIST_PACKS.get(id);
+  if (list) return list;
   const numbers = NUMBER_PACKS.find((topic) => id.startsWith(`ask-${topic}-`) || NUMBERS[topic].some((stat) => id === `list-${stat}` || id.startsWith(`tell-${stat}-`)));
   if (numbers) return numbers;
   if (id in STORY || id.startsWith("board-found-") || onTheWall(id)) return "story";
@@ -175,6 +197,7 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
   for (const topic of topics) for (const question of questionsFor(topic, questions, SEASONS)) add(question.id, rae(question.text));
   for (const topic of NUMBER_PACKS) for (const [id, text] of Object.entries(numberLines(topic))) add(id, { who: "commentator", text });
   for (const topic of SAFE_IDS) for (const [id, line] of Object.entries(safeLines(topic))) add(id, line);
+  for (const topic of RECORDS_IDS) for (const [id, line] of Object.entries(recordLines(topic))) add(id, line);
   for (const season of CUP_SEASONS) add(`cup-fake-${season}`, cupFake(questions, season));
   return all;
 }

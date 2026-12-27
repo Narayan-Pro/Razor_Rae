@@ -1,4 +1,4 @@
-// The museum, the tunnel, the dressing room, the press box and the owner's suite in 3D: the baked rooms, the lights on Rae, the camera and the walking.
+// The museum, the tunnel, the dressing room, the press box, the owner's suite and the records room in 3D: the baked rooms, the lights on Rae, the camera and the walking.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader, type GLTF } from "three/addons/loaders/GLTFLoader.js";
@@ -18,6 +18,10 @@ import pressWallsUrl from "./files/press-walls.jpg";
 import pressUrl from "./files/press.glb?url";
 import propsUrl from "./files/props.jpg";
 import raeUrl from "./files/rae.glb?url";
+import recordsFloorUrl from "./files/records-floor.jpg";
+import recordsPropsUrl from "./files/records-props.jpg";
+import recordsWallsUrl from "./files/records-walls.jpg";
+import recordsUrl from "./files/records.glb?url";
 import roomUrl from "./files/room.glb?url";
 import suiteFloorUrl from "./files/suite-floor.jpg";
 import suitePropsUrl from "./files/suite-props.jpg";
@@ -128,7 +132,7 @@ export class Room {
   private rae!: Person;
   private suspects = new Map<SuspectId, Person>();
   private area: AreaId = "museum";
-  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group(), suite: new THREE.Group() };
+  private areas: Record<AreaId, THREE.Group> = { museum: new THREE.Group(), tunnel: new THREE.Group(), dressing: new THREE.Group(), press: new THREE.Group(), suite: new THREE.Group(), records: new THREE.Group() };
   /** The area that is being furnished. */
   private into = this.areas.museum;
   private ready: Partial<Record<AreaId, Promise<void>>> = { museum: Promise.resolve() };
@@ -242,7 +246,7 @@ export class Room {
 
   /** Downloads a place and whoever is in it, once. A failed download is tried again next time. */
   prepare(area: AreaId): Promise<void> {
-    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : area === "dressing" ? this.loadDressing() : area === "press" ? this.loadPress() : this.loadSuite()).catch((error) => {
+    return (this.ready[area] ??= (area === "tunnel" ? this.loadTunnel() : area === "dressing" ? this.loadDressing() : area === "press" ? this.loadPress() : area === "suite" ? this.loadSuite() : this.loadRecords()).catch((error) => {
       delete this.ready[area];
       throw error;
     }));
@@ -308,7 +312,21 @@ export class Room {
       this.outside(-2.6, -6.8, -17.5, 1.6, Math.PI / 2);
       this.suiteSigns();
       this.vault();
+      this.sliver();
       this.addSuspect("owner", owner, looks, "proud", "stern");
+    });
+  }
+
+  private async loadRecords() {
+    const models = new GLTFLoader();
+    const [records, pictures] = await Promise.all([
+      models.loadAsync(recordsUrl),
+      this.baked({ floor: recordsFloorUrl, walls: recordsWallsUrl, props: recordsPropsUrl }),
+    ]);
+    await this.build("records", () => {
+      this.furnish(records, pictures);
+      this.recordsSigns();
+      this.cabinet();
     });
   }
 
@@ -766,6 +784,243 @@ export class Room {
     this.safe.door.rotation.y = -1.95 * swing * swing * (3 - 2 * swing);
   }
 
+  private glow?: THREE.Mesh;
+  private wantGlow = false;
+
+  /** Light from the records room, along the side of the bookcase that hides it. */
+  private sliver() {
+    const { texture } = wordsTexture(128, 256, (ink) => {
+      const across = ink.createLinearGradient(0, 0, 128, 0);
+      for (const [at, alpha] of [[0, 0], [0.42, 0.22], [0.49, 0.95], [0.53, 0.95], [0.6, 0.22], [1, 0]] as const) across.addColorStop(at, `rgb(255 214 140 / ${alpha})`);
+      ink.fillStyle = across;
+      ink.fillRect(0, 0, 128, 256);
+      // Softer at the top and the bottom.
+      ink.globalCompositeOperation = "destination-in";
+      const down = ink.createLinearGradient(0, 0, 0, 256);
+      for (const [at, alpha] of [[0, 0], [0.06, 1], [0.94, 1], [1, 0]] as const) down.addColorStop(at, `rgb(0 0 0 / ${alpha})`);
+      ink.fillStyle = down;
+      ink.fillRect(0, 0, 128, 256);
+      ink.globalCompositeOperation = "source-over";
+    });
+    this.glow = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 2.2), new THREE.MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false }));
+    this.glow.position.set(2.5, 1.12, -1.88);
+    this.glow.visible = this.wantGlow;
+    this.into.add(this.glow);
+  }
+
+  /** Shows or hides the light behind the owner's bookcase. */
+  setGlow(on: boolean) {
+    this.wantGlow = on;
+    if (this.glow) this.glow.visible = on;
+  }
+
+  /** The sales book, the plan of the stadium, and the card on the cabinet. */
+  private recordsSigns() {
+    const tilt = 0.42;
+    const page = (side: number, draw: (ink: CanvasRenderingContext2D, w: number, h: number) => void) => {
+      const up = 0.058;
+      const mesh = this.sign(0.235, 0.33, -2.05 + side * 0.128, 1.03 + Math.cos(tilt) * up, -0.42 + Math.sin(tilt) * up, draw);
+      mesh.rotation.set(tilt - Math.PI / 2, side * 0.05, 0);
+    };
+    const rows = (ink: CanvasRenderingContext2D, w: number, lines: string[], from: number) =>
+      lines.forEach((line, i) => {
+        ink.fillText(line, w / 2, from + i * 24, w * 0.92);
+        ink.fillRect(8, from + 12 + i * 24, w - 16, 1);
+      });
+    page(-1, (ink, w) => {
+      ink.fillStyle = "#3a2a1c";
+      ink.font = `800 20px ${FONT}, serif`;
+      ink.fillText("Sold", w / 2, 16);
+      ink.font = `700 15px ${FONT}, serif`;
+      rows(ink, w, ["Two old bats", "A signed ball", "One gold cup", ""], 46);
+    });
+    page(1, (ink, w) => {
+      ink.fillStyle = "#3a2a1c";
+      ink.font = `800 20px ${FONT}, serif`;
+      ink.fillText("Collected", w / 2, 16);
+      ink.font = `700 15px ${FONT}, serif`;
+      rows(ink, w, ["Yes", "Yes", "", ""], 46);
+      ink.strokeStyle = ink.fillStyle = "#b3281c";
+      ink.lineWidth = 2;
+      ink.strokeRect(14, 82, w - 28, 22);
+      ink.font = `800 16px ${FONT}, serif`;
+      ink.fillText("Not yet", w / 2, 94);
+    });
+    this.sign(1.22, 0.74, 3.42, 1.98, -1.948, (ink, w, h) => {
+      // The stadium from above.
+      const [x, y] = [w * 0.5, h * 0.54];
+      const oval = (rx: number, ry: number, fill: string | null, line: string, width: number) => {
+        ink.beginPath();
+        ink.ellipse(x, y, w * rx, h * ry, 0, 0, 7);
+        if (fill) {
+          ink.fillStyle = fill;
+          ink.fill();
+        }
+        ink.strokeStyle = line;
+        ink.lineWidth = width;
+        ink.stroke();
+      };
+      oval(0.4, 0.41, "#d8cba8", "#6b4a2c", 4);
+      ink.strokeStyle = "#a08a63";
+      ink.lineWidth = 2;
+      for (let i = 0; i < 28; i++) {
+        const turn = (i / 28) * Math.PI * 2;
+        ink.beginPath();
+        ink.moveTo(x + Math.cos(turn) * w * 0.27, y + Math.sin(turn) * h * 0.28);
+        ink.lineTo(x + Math.cos(turn) * w * 0.4, y + Math.sin(turn) * h * 0.41);
+        ink.stroke();
+      }
+      oval(0.27, 0.28, "#7f9f68", "#6b4a2c", 3);
+      ink.fillStyle = "#d9c690";
+      ink.fillRect(x - 26, y - 7, 52, 14);
+      ink.fillStyle = "#3a2a1c";
+      ink.font = `800 30px ${FONT}, serif`;
+      ink.fillText("The stadium", w / 2, 22);
+      ink.font = `700 21px ${FONT}, serif`;
+      for (const [name, px, py] of [["Museum", 0.09, 0.85], ["Press box", 0.9, 0.17], ["Tunnel", 0.5, 0.86]] as const) ink.fillText(name, w * px, h * py, w * 0.17);
+    });
+    // The two halves of the plaster mould lean open like a book, with the shape of the cup hollowed out of each.
+    for (const side of [-1, 1]) {
+      const hollow = this.sign(0.29, 0.4, 0, 0.217, 0.0525, (ink, w, h) => {
+        const cup = new Path2D();
+        cup.moveTo(w * 0.24, h * 0.13);
+        cup.quadraticCurveTo(w * 0.27, h * 0.44, w * 0.45, h * 0.52);
+        cup.lineTo(w * 0.45, h * 0.68);
+        cup.quadraticCurveTo(w * 0.42, h * 0.77, w * 0.27, h * 0.79);
+        cup.lineTo(w * 0.27, h * 0.87);
+        cup.lineTo(w * 0.73, h * 0.87);
+        cup.lineTo(w * 0.73, h * 0.79);
+        cup.quadraticCurveTo(w * 0.58, h * 0.77, w * 0.55, h * 0.68);
+        cup.lineTo(w * 0.55, h * 0.52);
+        cup.quadraticCurveTo(w * 0.73, h * 0.44, w * 0.76, h * 0.13);
+        cup.closePath();
+        const shade = ink.createLinearGradient(w * 0.2, 0, w * 0.8, 0);
+        for (const [at, colour] of [[0, "#6f6552"], [0.35, "#8f846e"], [0.75, "#b9ae97"], [1, "#cdc3ad"]] as const) shade.addColorStop(at, colour);
+        // The handles, then the cup, each with a lit edge at the bottom right where the hollow ends.
+        for (const [dx, dy, colour] of [[1.5, 1.5, "#f4eee0"], [0, 0, "#857a65"]] as const) {
+          ink.strokeStyle = colour;
+          ink.lineWidth = 8;
+          for (const s of [-1, 1]) {
+            ink.beginPath();
+            ink.ellipse(w * (0.5 + s * 0.29) + dx, h * 0.28 + dy, w * 0.1, h * 0.095, 0, 0, 7);
+            ink.stroke();
+          }
+          ink.save();
+          ink.translate(dx, dy);
+          ink.fillStyle = dx ? colour : shade;
+          ink.fill(cup);
+          ink.restore();
+        }
+      });
+      const half = new THREE.Group();
+      half.position.set(3.06 + side * 0.175, 0.9, -1.68);
+      half.rotation.set(-0.2, -side * 0.3, 0, "YXZ");
+      half.add(hollow);
+      this.into.add(half);
+    }
+    this.sign(0.86, 0.15, 0.62, 2.35, -1.6, (ink, w, h) => {
+      ink.fillStyle = "#f4efe0";
+      ink.fillRect(0, 0, w, h);
+      ink.fillStyle = "#2a1306";
+      ink.font = `800 40px ${FONT}, serif`;
+      ink.fillText("Every name opens a drawer", w / 2, h / 2 + 3, w * 0.94);
+    });
+  }
+
+  private drawers: { box: THREE.Group; card: ReturnType<typeof wordsTexture>; out: number }[] = [];
+  private drawerNames: string[] = [];
+  private lastDrawer = false;
+
+  /** The ten locked drawers in the cabinet, each with a card for a name. */
+  private cabinet() {
+    const room = this.scene.environment;
+    const { texture: grain } = wordsTexture(512, 512, (ink) => {
+      ink.fillStyle = "#7d5520";
+      ink.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 420; i++) {
+        ink.fillStyle = `rgb(${i % 3 ? "60 28 8" : "186 130 60"} / ${0.03 + ((i * 37) % 9) / 130})`;
+        ink.fillRect(((i * 211) % 700) - 190, (i * 97) % 512, 180 + ((i * 53) % 300), 1 + (i % 3));
+      }
+    });
+    const wood = new THREE.MeshStandardMaterial({ map: grain, color: 0xb4a873, roughness: 0.75, envMap: room, envMapIntensity: 0.06 });
+    const inner = new THREE.MeshStandardMaterial({ color: 0x3a240c, roughness: 0.9, envMap: room, envMapIntensity: 0.2 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.85, roughness: 0.3, envMap: room, envMapIntensity: 1.2 });
+    const [w, h, deep] = [0.43, 0.352, 0.27];
+    this.drawers = Array.from({ length: 10 }, (_, i) => {
+      const box = new THREE.Group();
+      box.position.set(-0.72 + (i % 5) * 0.46, i < 5 ? 1.45 : 1.07, 0);
+      const add = (material: THREE.Material, sx: number, sy: number, sz: number, x: number, y: number, z: number) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+        mesh.position.set(x, y, z);
+        box.add(mesh);
+      };
+      add(wood, w, h, 0.02, 0, 0, 0.012);
+      // A raised edge around the front.
+      for (const s of [-1, 1]) {
+        add(wood, w, 0.026, 0.01, 0, s * (h / 2 - 0.013), 0.026);
+        add(wood, 0.026, h - 0.052, 0.01, s * (w / 2 - 0.013), 0, 0.026);
+        add(inner, 0.012, h - 0.06, deep, s * (w / 2 - 0.02), -0.01, -deep / 2);
+      }
+      add(inner, w - 0.04, 0.012, deep, 0, -h / 2 + 0.035, -deep / 2);
+      add(inner, w - 0.04, h - 0.06, 0.012, 0, -0.01, -deep);
+      // The card holder, and a brass cup to pull with.
+      for (const s of [-1, 1]) {
+        add(brass, 0.336, 0.009, 0.01, 0, 0.055 + s * 0.052, 0.026);
+        add(brass, 0.009, 0.113, 0.01, s * 0.1635, 0.055, 0.026);
+      }
+      const pull = new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 0.6), brass);
+      pull.position.set(0, -0.09, 0.022);
+      box.add(pull);
+      const card = wordsTexture(384, 116, () => {});
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.322, 0.097), new THREE.MeshBasicMaterial({ map: card.texture, toneMapped: false }));
+      face.position.set(0, 0.055, 0.0235);
+      box.add(face);
+      this.into.add(box);
+      return { box, card, out: 0 };
+    });
+    this.drawCards();
+    this.slideDrawers(Infinity);
+  }
+
+  private drawCards() {
+    this.drawers.forEach(({ card }, i) => {
+      const name = this.drawerNames[i];
+      card.redraw((ink) => {
+        ink.fillStyle = name ? "#fff6dc" : "#a8987a";
+        ink.fillRect(0, 0, 384, 116);
+        if (!name) return;
+        ink.fillStyle = "#2a1306";
+        ink.textAlign = "center";
+        ink.textBaseline = "middle";
+        ink.font = `800 48px ${FONT}, serif`;
+        const words = name.split(" ");
+        const cut = name.length > 13 && words.length > 1 ? Math.ceil(words.length / 2) : 0;
+        if (!cut) return ink.fillText(name, 192, 62, 360);
+        ink.fillText(words.slice(0, cut).join(" "), 192, 34, 360);
+        ink.fillText(words.slice(cut).join(" "), 192, 84, 360);
+      });
+    });
+  }
+
+  /** Opens a drawer for every name, and the last one of all once the slip has been found. */
+  setDrawers(names: string[], last: boolean) {
+    this.drawerNames = names;
+    this.lastDrawer = last;
+    this.drawCards();
+  }
+
+  private slideDrawers(dt: number) {
+    this.drawers.forEach((drawer, i) => {
+      const end = this.lastDrawer && i === 9;
+      const want = end ? 0.25 : i < this.drawerNames.length ? 0.17 : 0;
+      if (drawer.out !== want || dt === Infinity) {
+        drawer.out = this.calm || dt === Infinity ? want : THREE.MathUtils.damp(drawer.out, want, 7, dt);
+        if (Math.abs(drawer.out - want) < 0.001) drawer.out = want;
+        drawer.box.position.z = -1.612 + drawer.out;
+      }
+    });
+  }
+
   /** The players' name plates, and the plan for tomorrow on the whiteboard. */
   private dressingSigns() {
     ["Captain", "Opener", "Keeper", "All-rounder", "Spinner", "Fast bowler"].forEach((name, i) =>
@@ -1078,6 +1333,7 @@ export class Room {
       this.swing(THREE.MathUtils.clamp(this.wantOpen, this.open - step, this.open + step));
     }
     this.turnSafe(dt);
+    this.slideDrawers(dt);
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
     const steps = Math.floor(this.ground / (STRIDE / 2));
@@ -1144,6 +1400,7 @@ export class Room {
     const { x, z } = this.at;
     if (this.area === "press") return "rug";
     if (this.area === "suite") return x > -1.6 && x < 2.5 && z > -1.07 && z < 0.97 ? "rug" : "boards";
+    if (this.area === "records") return x > -1.75 && x < 2.25 && z > -0.74 && z < 0.5 ? "rug" : "boards";
     if (this.area === "tunnel") return z > -0.4 && z < 1.1 ? "mat" : "concrete";
     if (this.area === "dressing") return x > -2.15 && x < 2.95 && z > -0.92 && z < 0.32 ? "rug" : "tile";
     return x > -1.1 && x < 2 && z > -1.85 && z < 0.75 ? "rug" : "boards";

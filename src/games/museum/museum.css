@@ -1036,3 +1036,104 @@ a {
     font-size: 1.25rem;
   }
 }
+
+.rule {
+  margin: 0;
+  color: #5c4632;
+}
+
+/* The front of the cabinet: a card for every drawer that is open. */
+.drawers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawers li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #8a5a33;
+  box-shadow: inset 0 0 0 2px #6d4322;
+}
+
+.drawers li:not(.pulled)::before {
+  align-self: center;
+  width: 26px;
+  height: 11px;
+  border-radius: 3px 3px 13px 13px;
+  background: #d9a441;
+  content: "";
+}
+
+.drawers .pulled {
+  color: #2a1306;
+  background: #fff6dc;
+  box-shadow: inset 0 0 0 2px #d9a441;
+}
+
+.drawer-name {
+  font: 700 1.0625rem/1.1 Rokkitt, serif;
+  overflow-wrap: anywhere;
+}
+
+.drawer-stat {
+  color: #5c4632;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+@media (max-width: 600px), (max-height: 520px) {
+  .drawers {
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+
+  .drawers li {
+    min-height: 27px;
+    padding: 3px 8px;
+  }
+
+  .drawer-name {
+    font-size: 1rem;
+  }
+
+  .drawer-stat {
+    display: none;
+  }
+}
+
+@media (max-width: 600px), (max-height: 520px) {
+  .panel .tight {
+    gap: 6px;
+  }
+
+  .panel .tight .quiet-button {
+    min-height: 44px;
+    padding: 4px 9px;
+    font-size: 0.9375rem;
+  }
+}
+
+/* On a phone held sideways the cabinet itself is in view, so only the names need a place here. */
+@media (max-height: 520px) {
+  .drawers {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .drawers li:not(.pulled) {
+    display: none;
+  }
+
+  .drawer-name {
+    font-size: 0.875rem;
+  }
+}

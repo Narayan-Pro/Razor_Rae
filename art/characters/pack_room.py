@@ -1,8 +1,8 @@
 import bpy,numpy as np,os,json,struct,sys
-# "python pack_room.py" packs the museum, "python pack_room.py tunnel" the tunnel "python pack_room.py dressing" the dressing room "python pack_room.py press" the press box and "python pack_room.py suite" the owner's suite.
-W=next((w for w in("tunnel","dressing","press","suite") if w in sys.argv),""); B={"suite":"o"}.get(W,W[:1])+"bake_"; NAME=W or "room"; PRE=W and W+"-"
+# "python pack_room.py" packs the museum, "python pack_room.py tunnel" the tunnel "python pack_room.py dressing" the dressing room "python pack_room.py press" the press box, "python pack_room.py suite" the owner's suite and "python pack_room.py records" the records room.
+W=next((w for w in("tunnel","dressing","press","suite","records") if w in sys.argv),""); B={"suite":"o"}.get(W,W[:1])+"bake_"; NAME=W or "room"; PRE=W and W+"-"
 O="../../src/games/museum/files/"; os.makedirs(O,exist_ok=True)
-bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=1; s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - Medium High Contrast"; s.view_settings.exposure=-1.15
+bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine="CYCLES"; s.cycles.samples=1; s.view_settings.view_transform="AgX"; s.view_settings.look="AgX - Medium High Contrast"; s.view_settings.exposure=-1.75 if W=="records" else -1.15
 c=bpy.data.cameras.new("c"); o=bpy.data.objects.new("c",c); s.collection.objects.link(o); s.camera=o
 s.use_nodes=True; n=s.node_tree.nodes; l=s.node_tree.links; n.clear(); i=n.new("CompositorNodeImage"); d=n.new("CompositorNodeDenoise"); q=n.new("CompositorNodeComposite"); l.new(i.outputs[0],d.inputs[0]); l.new(d.outputs[0],q.inputs[0])
 s.render.resolution_x=s.render.resolution_y=2048; s.render.image_settings.file_format="JPEG"; s.render.image_settings.quality=82

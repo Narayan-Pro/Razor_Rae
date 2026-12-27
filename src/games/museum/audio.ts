@@ -27,7 +27,7 @@ export interface Cue {
 let sound: ReturnType<typeof wakeSound> | undefined;
 let voices: GainNode;
 let night: GainNode;
-/** The hum of the lamps in the tunnel, of the fridge in the dressing room, or of the screens in the press box. */
+/** The hum of the lamps in the tunnel and the records room, of the fridge in the dressing room, or of the screens in the press box. */
 let hum: GainNode;
 let area: AreaId = "museum";
 let meter: AnalyserNode;
@@ -36,7 +36,7 @@ let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
-const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03, suite: 0 };
+const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03, suite: 0, records: 0.025 };
 
 /** Call this from a button press. */
 export function startAudio() {
@@ -111,6 +111,11 @@ function playNight(context: AudioContext) {
     if (area === "tunnel" || area === "dressing") {
       // Water drips somewhere, with an echo. In the dressing room it is one of the showers.
       if (Math.random() < (area === "tunnel" ? 0.3 : 0.16)) for (const [late, volume] of [[0, 0.05], [0.17, 0.02], [0.36, 0.009]] as const) note(1250, context.currentTime + late, 0.05, volume, "sine", 2100);
+      return;
+    }
+    if (area === "records") {
+      // The pipes along the wall knock now and then.
+      if (Math.random() < 0.09) for (const late of [0, 0.14]) note(196, context.currentTime + late, 0.09, 0.035, "triangle", 120);
       return;
     }
     odd = !odd;
@@ -202,7 +207,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "floodlights" | "shimmer" | "footsteps" | "sting" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -252,6 +257,17 @@ export function effect(name: Effect) {
     note(92, at, 0.16, 0.45, "triangle", 60);
     note(66, at + 0.09, 0.2, 0.35, "sine", 44);
     chime([987.8, 1318.5], 0.07, 0.1);
+  } else if (name === "drawer") {
+    // A latch clicks back, and a wooden drawer slides out and stops.
+    noise(2400, at, 0.018, 0.5, 4);
+    for (let i = 0; i < 9; i++) noise(460 + i * 45, at + 0.05 + i * 0.026, 0.04, 0.16 + i * 0.012, 1.1);
+    note(150, at + 0.3, 0.08, 0.32, "triangle", 84);
+    chime([784, 1046.5], 0.08, 0.09);
+  } else if (name === "crack") {
+    // Old wood gives way.
+    for (const [late, pitch] of [[0, 900], [0.07, 1500], [0.16, 700], [0.21, 2100]] as const) noise(pitch, at + late, 0.045, 0.75, 2);
+    note(120, at + 0.16, 0.22, 0.5, "triangle", 58);
+    for (let i = 0; i < 6; i++) noise(480 + i * 50, at + 0.3 + i * 0.03, 0.04, 0.2, 1.1);
   } else if (name === "safe") {
     // The wheel spins, the last bolt drops, and the heavy door swings out.
     for (let i = 0; i < 9; i++) noise(2600 - i * 90, at + i * 0.055, 0.02, 0.22, 5);

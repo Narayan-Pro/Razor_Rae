@@ -1,5 +1,5 @@
-// Where everything stands. The museum was modelled in art/characters/room.py the tunnel in tunnel.py,
-// the dressing room in dressing.py, the press box in press.py and the owner's suite in suite.py beside it, so a piece of furniture moved there has to move here too.
+// Where everything stands. The museum was modelled in art/characters/room.py, the tunnel in tunnel.py,
+// the dressing room in dressing.py, the press box in press.py, the owner's suite in suite.py and the records room in records.py beside it, so a piece of furniture moved there has to move here too.
 import type { SuspectId } from "./interview";
 import type { AreaId, PlaceId } from "./plot";
 import type { Floor, Spot } from "./walk";
@@ -24,11 +24,13 @@ export const STARTS: Record<AreaId, Spot & { heading: number }> = {
   dressing: { x: -4.1, z: 0.35, heading: 0.8 },
   press: { x: -4.1, z: 0.35, heading: 0.8 },
   suite: { x: -4.1, z: 0.35, heading: 0.8 },
+  records: { x: -4.1, z: 0.35, heading: 0.8 },
 };
 /** Where Rae stands after coming back to the first place from the second. */
 export const RETURNS: Partial<Record<AreaId, Partial<Record<AreaId, Spot & { heading: number }>>>> = {
   museum: { tunnel: { x: 4.05, z: -0.1, heading: -0.7 } },
   press: { suite: { x: 4.0, z: -1.05, heading: -0.6 } },
+  suite: { records: { x: 2.9, z: -1.15, heading: -0.3 } },
   tunnel: { dressing: { x: -4.65, z: -1.1, heading: 0.5 }, press: { x: 4.75, z: 0.3, heading: -0.9 } },
 };
 
@@ -77,6 +79,13 @@ export const PLACES: Record<PlaceId, Place> = {
   brochure: { marker: [3.08, 0.8, 0.57], stand: { x: 2.32, z: 0.42 }, look: [3.08, 0.42, 0.57], camera: [2.45, 2.2, 3.5], aim: [2.7, 0.75, 0.4] },
   straw: { marker: [1.12, 0.42, -1.12], stand: { x: 1.62, z: -0.62 }, look: [1.12, 0, -1.12], camera: [0.95, 2.0, 1.95], aim: [1.25, 0.6, -1.0] },
   leave: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
+  bookcase: { marker: [3.42, 1.5, -1.6], stand: { x: 2.75, z: -1.15 }, look: [3.42, 1.4, -1.8], camera: [2.5, 1.8, 1.5], aim: [3.1, 1.3, -1.7] },
+  // The records room
+  cabinet: { marker: [0.2, 1.68, -1.55], stand: { x: 1.72, z: -0.98 }, look: [0.4, 1.3, -1.65], camera: [0.3, 1.8, 2.3], aim: [0.42, 1.08, -1.6] },
+  ledger: { marker: [-2.05, 1.42, -0.45], stand: { x: -1.32, z: -0.15 }, look: [-2.05, 1.05, -0.42], camera: [-1.75, 2.1, 1.75], aim: [-1.75, 1.08, -0.45] },
+  mould: { marker: [3.05, 1.62, -1.55], stand: { x: 2.3, z: -0.95 }, look: [3.1, 1.05, -1.6], camera: [2.55, 1.95, 1.15], aim: [2.9, 1.1, -1.5] },
+  machine: { marker: [4.36, 1.2, 0.51], stand: { x: 3.6, z: -0.2 }, look: [4.36, 0.8, 0.51], camera: [2.55, 2.0, 2.6], aim: [4.0, 0.95, 0.2] },
+  out: { marker: [-4.9, 1.75, 0.2], stand: { x: -4.2, z: 0.2 }, look: [-5, 1.5, 0.2], camera: [-2.6, 1.9, 2.6], aim: [-4.5, 1.4, 0.1] },
 };
 
 export const FLOORS: Record<AreaId, Floor> = {
@@ -164,6 +173,24 @@ export const FLOORS: Record<AreaId, Floor> = {
       [4.42, 0.42, 0.5, 1.0], // the sofa
       [3.1, 0.52, 0.38, 0.54], // the low table
       [-4.5, 1.72, 0.26, 0.4], // the drinks
+    ],
+  },
+  records: {
+    minX: -4.85,
+    maxX: 4.85,
+    minZ: -1.95,
+    maxZ: 2.35,
+    blocks: [
+      [-2.81, -1.77, 1.48, 0.2], // the shelves
+      [-2.35, -1.3, 0.26, 0.2], // the ladder
+      [-4.61, -1.0, 0.24, 0.2], // two boxes
+      [-2.05, -0.42, 0.34, 0.24], // the stand with the sales book
+      [0.2, -1.78, 1.26, 0.22], // the cabinet
+      [3.42, -1.62, 0.95, 0.37], // the workbench
+      [3.28, 0.42, 0.19, 0.19], // the stool
+      [4.42, 0.45, 0.45, 0.63], // the desk
+      [4.45, 1.95, 0.35, 0.32], // the crates
+      [-4.3, 1.72, 0.38, 0.32],
     ],
   },
 };

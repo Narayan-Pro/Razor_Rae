@@ -17,8 +17,8 @@ def spoken(t):
     t=t.replace("“","").replace("”","").replace("’","'").replace(" v "," versus ").replace("T20Is","T twenty internationals").replace("T20I","T twenty international").replace("T20","T twenty").replace("ODIs","O D I's").replace("ODI","O D I").replace("IPL","I P L").replace("360","three sixty").replace("11:52 pm","eleven fifty-two P M")
     return re.sub(r"\b(19|20)\d\d\b",year,t)
 def say(l):
-    """Players' initials are read out one letter at a time."""
-    return spoken(re.sub(r"\b(VVS|MS|AB|KL|JP)\b",lambda m:" ".join(m[0]),l["text"]))
+    """Initials are read out one letter at a time."""
+    return spoken(re.sub(r"\b(VVS|MS|AB|KL|JP|RP|CSK|KKR)\b",lambda m:" ".join(m[0]),l["text"]))
 def key(l): return hashlib.sha1((l["who"]+"|"+say(l)+str(VOICES[l["who"]])).encode()).hexdigest()[:16]
 packs=json.load(open(sys.argv[1]))
 if sys.argv[2]=="pack":

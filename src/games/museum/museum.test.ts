@@ -3,7 +3,8 @@ import approved from "../quiz/questions.json";
 import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
 import { FILM_SCENES, CLAIMS, LINES, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
-import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, pressOpens, questioned, readCase, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, pressOpens, questioned, readCase, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { listOf, openCabinet } from "./records";
 import { findPath, isFree, slide } from "./walk";
 
 const areaIds = Object.keys(AREAS) as AreaId[];
@@ -21,6 +22,8 @@ describe("evidence", () => {
     for (const lie of Object.keys(LIES) as LieId[]) state = accuse(state, lie, LIES[lie].proofs[0]!);
     for (const who of SUSPECT_IDS) state = questioned(state, who, SUSPECTS[who].topics[0]!.id, 10);
     state = blame(state, state.cup.season);
+    const drawers = openCabinet("names-ipl");
+    state = { ...state, drawers: { ...drawers, named: listOf(drawers.list).players.slice(0, 10).map(({ name }) => name) } };
     expect(evidence(state)).toBe(MOST);
   });
 
@@ -272,10 +275,12 @@ describe("a saved game", () => {
     expect(readCase(JSON.stringify(state))).toEqual(state);
     state = blame(blame(questioned(accuse(findClue({ ...state, area: "suite" }, "straw"), "empty", "straw"), "owner", "safe-india", 6), 19), 12);
     expect(readCase(JSON.stringify(state))).toEqual(state);
+    state = { ...findClue(blame({ ...state, area: "records" }, state.cup.season), "ledger"), drawers: { list: "tests-100", named: ["Joe Root"], hinted: ["Steve Waugh"], forced: false } };
+    expect(readCase(JSON.stringify(state))).toEqual(state);
   });
   it("still opens if it was saved before any of the suspects came", () => {
-    const { curator, groundsman, captain, commentator, owner, cup, lies, area, asked, ...old } = findClue(newCase(), "case");
-    const now = { ...old, curator, groundsman, captain, commentator, owner, cup: { ...cup, season: expect.any(Number) }, lies, area, asked };
+    const { curator, groundsman, captain, commentator, owner, cup, drawers, lies, area, asked, ...old } = findClue(newCase(), "case");
+    const now = { ...old, curator, groundsman, captain, commentator, owner, cup: { ...cup, season: expect.any(Number) }, drawers, lies, area, asked };
     expect(CUP_SEASONS).toContain(readCase(JSON.stringify(old))!.cup.season);
     expect(readCase(JSON.stringify(old))).toEqual(now);
     expect(readCase(JSON.stringify({ ...old, curator: { topic: "cup", right: 5 } }))).toEqual({ ...now, curator: { topic: "cup", right: 5 } });
@@ -292,6 +297,12 @@ describe("a saved game", () => {
     expect(suiteOpens(inside)).toBe(false);
     expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
     expect(readCase(JSON.stringify(questioned(inside, "commentator", "ipl", 0)))!.area).toBe("suite");
+  });
+  it("only starts in the records room if the cup has turned out to be a copy", () => {
+    const inside = { ...newCase(), area: "records" as const, finished: true };
+    expect(recordsOpen(inside)).toBe(false);
+    expect(readCase(JSON.stringify(inside))!.area).toBe("museum");
+    expect(readCase(JSON.stringify(blame(inside, inside.cup.season)))!.area).toBe("records");
   });
   it("only starts in the dressing room if the groundsman has talked", () => {
     const inside = { ...newCase(), area: "dressing" as const, finished: true };
