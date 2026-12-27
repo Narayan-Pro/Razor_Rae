@@ -649,7 +649,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               shelf={state.shelf}
               change={(shelf) => setState((now) => ({ ...now, shelf }))}
               back={goBack}
-              react={(how) => room.current?.react(how === "right" ? "rest" : how === "found" ? "cheer" : "think", how === "right" || how === "found" ? "grin" : how === "wrong" ? "oh" : "smirk")}
+              react={(how) => room.current?.react(how === "right" ? "rest" : how === "found" ? "proud" : "think", how === "right" || how === "found" ? "grin" : how === "wrong" ? "oh" : "smirk")}
               evidence={evidence(state)}
               most={MOST}
               again={startAgain}

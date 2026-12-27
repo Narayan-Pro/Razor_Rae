@@ -755,7 +755,8 @@ export class Room {
   /** The famous cup on its dark base. The inside can be drawn a little narrower, to cover a cup that is already there. */
   private cup(inside = 1, cut: THREE.Plane[] = []): THREE.Group {
     const metal = (color: number, roughness: number, shine: number) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0.85, envMap: this.scene.environment, envMapIntensity: shine, clippingPlanes: cut });
-    const [gold, brass] = [metal(0xe2ab3c, 0.24, 1.5), metal(0xd9a441, 0.28, 1.2)];
+    // Real gold is deeper than the copy.
+    const [gold, brass] = [inside < 1 ? metal(0xe09a22, 0.3, 1.05) : metal(0xe2ab3c, 0.24, 1.5), metal(0xd9a441, 0.28, 1.2)];
     gold.side = THREE.DoubleSide;
     const cup = new THREE.Group();
     const add = (shape: THREE.BufferGeometry, material: THREE.Material, y = 0) => {
@@ -1519,6 +1520,8 @@ export class Room {
     if (this.here) {
       const { camera, aim: to } = PLACES[this.here];
       aim.set(...to);
+      // On an upright phone the cups would be behind the buttons at the top.
+      if (tall && this.here === "shelf") aim.y += 0.17;
       eye.set(...camera).sub(aim).multiplyScalar((tall ? 1.1 : 1) + (this.coverNow.bottom / (this.canvas.clientHeight || 1)) * 0.6).add(aim);
     } else {
       const reach = (tall ? 3.4 : 1.9) + (this.area === "tunnel" ? 0.7 : 0);

@@ -1273,4 +1273,38 @@ a {
     transform: translateY(50%);
     animation: none;
   }
+
+  .aside .topics {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .name-card {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .cards {
+    gap: 3px;
+  }
+
+  .cards li {
+    grid-template-columns: 1fr 42px 42px;
+  }
+
+  .name-card,
+  .nudge {
+    min-height: 36px;
+  }
+
+  .cards.told li {
+    min-height: 30px;
+  }
+
+  .aside .rule,
+  .aside .end {
+    display: none;
+  }
 }
