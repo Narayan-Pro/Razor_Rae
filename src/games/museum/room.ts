@@ -1277,7 +1277,7 @@ export class Room {
     on("keydown", (event) => {
       const way = move[event.code];
       const typing = (event.target as HTMLElement).closest?.("input, dialog");
-      if (!way || typing || this.held || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!way || typing || event.defaultPrevented || this.held || event.ctrlKey || event.metaKey || event.altKey) return;
       event.preventDefault();
       this.keys.add(way);
     });

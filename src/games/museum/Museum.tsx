@@ -290,7 +290,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     box.focus({ preventScroll: true });
     const watch = new ResizeObserver(() => {
       // On a phone held sideways the panel sits at the side instead.
-      if (innerHeight <= 520) room.current?.setCovered(box.offsetWidth, 0);
+      if (innerHeight <= 520 || (here === "shelf" && innerWidth >= 1000)) room.current?.setCovered(box.offsetWidth, 0);
       else room.current?.setCovered(0, innerWidth >= 900 ? box.offsetHeight * 0.6 : box.offsetHeight);
     });
     watch.observe(box);
@@ -539,7 +539,7 @@ export function Museum({ questions }: { questions: Question[] }) {
       </div>
 
       {here && !wayThrough(here, state) && !walking && (
-        <section className="panel" ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
+        <section className={here === "shelf" ? "panel aside" : "panel"} ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
           {isClue(here) && <ClueCard id={here} back={goBack} />}
           {here === "curator" && (
             <Interview

@@ -1262,3 +1262,15 @@ a {
   color: #5c4632;
   font-size: 0.875rem;
 }
+
+/* On a wide screen this panel stands to one side, because the cups and their cards are part of the game. */
+@media (min-width: 1000px) and (min-height: 521px) {
+  .panel.aside {
+    right: 24px;
+    bottom: 50%;
+    left: auto;
+    width: 27rem;
+    transform: translateY(50%);
+    animation: none;
+  }
+}
