@@ -12,7 +12,7 @@ if name in OUTSIDE:
 else:
     sys.argv=["x","look"]; src=open("room.py").read(); src=src[:src.index('if job=="look"')]; exec(src)
 import random
-PARTS={"skin":(.5,.5),"outfit":(.92,1),"shoes":(.5,0),"eyes":(.12,0),"teeth":(.35,0),"brows":(.8,0),"lashes":(.8,0),"hair":(.75,0)}
+PARTS={"skin":(.5,.5),"outfit":(.92,1),"shoes":(.5,0),"eyes":(.12,0),"teeth":(.35,0),"brows":(.8,0),"lashes":(.8,0),"hair":(.75,0),"beard":(.75,0),"band":(.95,1)}
 def lights(k,keep=lambda o:False):
     for o in D.objects:
         if o.type=="LIGHT" and not keep(o): o.data.energy*=k
@@ -35,9 +35,8 @@ def person(who,clip,t,loc,turn,face=None,shadow=False):
         if part in("glasses","headset"): o.data.materials.append(mat(part,"4a3a28" if part=="glasses" else "1b1d20",.4,metal=.7 if part=="glasses" else 0)); continue
         pic=next((p for d in(who,"rae") for x in("webp","jpg") for p in[f"{FILES}{d}/{'whites' if part=='outfit' and d=='rae' else part}.{x}"] if os.path.exists(p)),None); rough,bump=PARTS[part]
         m=D.materials.new(who+part); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=rough; i=n.new("ShaderNodeTexImage"); i.image=D.images.load(os.path.abspath(pic)); i.image.alpha_mode="CHANNEL_PACKED"; c=i.outputs[0]
-        if who=="rae" and part=="hair": x=n.new("ShaderNodeMix"); x.data_type="RGBA"; x.blend_type="MULTIPLY"; x.inputs[0].default_value=1; x.inputs[7].default_value=lin("9c8c80"); l.new(c,x.inputs[6]); c=x.outputs[2]
         l.new(c,b.inputs["Base Color"])
-        if part in("brows","lashes","eyes"): l.new(i.outputs[1],b.inputs["Alpha"])
+        if part in("brows","lashes","eyes","beard"): l.new(i.outputs[1],b.inputs["Alpha"])
         if part=="hair": b.inputs["Specular IOR Level"].default_value=.12; q=n.new("ShaderNodeMapRange"); q.interpolation_type="SMOOTHSTEP"; q.inputs[1].default_value=.25; q.inputs[2].default_value=.95; l.new(i.outputs[1],q.inputs[0]); l.new(q.outputs[0],b.inputs["Alpha"])
         nm=pic.rsplit(".",1)[0]+"_n.jpg"
         if bump and os.path.exists(nm): j=n.new("ShaderNodeTexImage"); j.image=D.images.load(os.path.abspath(nm)); j.image.colorspace_settings.name="Non-Color"; k=n.new("ShaderNodeNormalMap"); k.inputs[0].default_value=bump*.8; l.new(j.outputs[0],k.inputs[1]); l.new(k.outputs[0],b.inputs["Normal"])
@@ -47,7 +46,7 @@ def person(who,clip,t,loc,turn,face=None,shadow=False):
             for k,v in(face or {}).items():
                 if k in o.data.shape_keys.key_blocks: o.data.shape_keys.key_blocks[k].value=v
     return e
-USED=set(); FRAMES=[]; HAIR={"rae":("120b07","3b2517"),"curator":("4d4a47","a9a49d"),"captain":("070605","1c1512"),"groundsman":("1a1715","5a534d"),"commentator":("140e0a","3d2c20")}
+USED=set(); FRAMES=[]; HAIR={"curator":("4d4a47","a9a49d"),"captain":("070605","1c1512"),"groundsman":("1a1715","5a534d"),"commentator":("140e0a","3d2c20")}
 def grow():
     # real hairs over the painted ones, so that nobody seems to wear a cap
     dg=bpy.context.evaluated_depsgraph_get()
@@ -236,8 +235,8 @@ def go():
         tidy(); case(); cup(cx,cy,1.095); lights(.03); gone("shade")
         for o in D.objects:
             if o.type=="LIGHT" and o.data.type=="SUN": o.data.energy=1.1
-        # somebody who could be anybody
-        p=person("rae","think",.2,(cx+1.18,cy-.12,0),-84); black=mat("nobody","040506",1)
+        # somebody who could be anybody: visitor.glb is the plain man that hero.py makes, before rae.py turns him into Rae
+        p=person("visitor","think",.2,(cx+1.18,cy-.12,0),-84); black=mat("nobody","040506",1)
         for o in p.children_recursive:
             if o.type=="MESH":
                 if o.name.split(".")[0] in("brows","lashes"): D.objects.remove(o); continue

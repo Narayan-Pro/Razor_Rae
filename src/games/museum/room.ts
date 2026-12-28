@@ -67,6 +67,8 @@ interface Events {
   markers(at: Map<PlaceId, MarkerSpot>): void;
 }
 
+/** The most dots on the way to the next place. */
+const TRAIL = 60;
 const SPEED = 1.75;
 const FONT = "Rokkitt";
 /** How far markers stay from the sides of the screen, so that their names fit. */
@@ -156,6 +158,11 @@ export class Room {
   private covered = { right: 0, bottom: 0 };
   private coverNow = { right: 0, bottom: 0 };
   private ring!: THREE.Mesh;
+  /** Gold dots on the floor, from Rae to where the story goes next. */
+  private trail!: THREE.InstancedMesh;
+  private target: PlaceId | null = null;
+  /** Where the trail was last laid from, and the dots along it. */
+  private laid: { from: Spot; dots: Spot[] } | null = null;
   private last = 0;
   private watch: ResizeObserver;
   private stops: (() => void)[] = [];
@@ -206,6 +213,14 @@ export class Room {
     );
     this.ring.position.y = 0.02;
     this.scene.add(this.ring);
+    this.trail = new THREE.InstancedMesh(
+      new THREE.CircleGeometry(0.05, 20).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: 0xffc64a, transparent: true, opacity: 0.85, toneMapped: false, depthWrite: false }),
+      TRAIL,
+    );
+    this.trail.frustumCulled = false;
+    this.trail.count = 0;
+    this.scene.add(this.trail);
     this.listen();
     this.resize();
     this.moveCamera(1);
@@ -1328,6 +1343,40 @@ export class Room {
     if (this.path.length === 0) this.arrive();
   }
 
+  /** Lays a trail to a place, or takes it away. */
+  pointTo(id: PlaceId | null) {
+    this.target = id;
+    this.laid = null;
+  }
+
+  private layTrail(now: number) {
+    if (!this.target || this.here) {
+      this.trail.count = 0;
+      return;
+    }
+    if (!this.laid || Math.hypot(this.at.x - this.laid.from.x, this.at.z - this.laid.from.z) > 0.25) {
+      const dots: Spot[] = [];
+      let from = this.at;
+      let gap = 0.45;
+      for (const to of findPath(FLOORS[this.area], this.at, PLACES[this.target].stand)) {
+        const long = Math.hypot(to.x - from.x, to.z - from.z);
+        for (; gap <= long; gap += 0.3) dots.push({ x: from.x + ((to.x - from.x) * gap) / long, z: from.z + ((to.z - from.z) * gap) / long });
+        gap -= long;
+        from = to;
+      }
+      this.laid = { from: { ...this.at }, dots: dots.slice(0, TRAIL) };
+    }
+    const { dots } = this.laid;
+    const at = new THREE.Matrix4();
+    dots.forEach(({ x, z }, i) => {
+      // A slow wave runs along the dots, towards the place.
+      const size = this.calm ? 1 : 0.8 + 0.5 * Math.max(0, Math.sin(now / 260 - i * 0.7));
+      this.trail.setMatrixAt(i, at.makeScale(size, 1, size).setPosition(x, 0.018, z));
+    });
+    this.trail.count = dots.length;
+    this.trail.instanceMatrix.needsUpdate = true;
+  }
+
   /** Lets Rae go back to looking around the whole room. */
   stepBack() {
     this.depart();
@@ -1415,6 +1464,7 @@ export class Room {
     this.shineCup(dt);
     this.face(moved > 0.0005 ? Math.atan2(this.at.x - before.x, this.at.z - before.z) : null, dt);
     this.place();
+    this.layTrail(now);
     const steps = Math.floor(this.ground / (STRIDE / 2));
     this.ground += moved;
     if (Math.floor(this.ground / (STRIDE / 2)) > steps) this.events.step(this.underfoot());

@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { askLine, callsMade, HIGHER, isDone, listLine, makeCall, newGame, nextPlayer, rightCalls, secondTry, statName, tellLine, total, winner, type Call, type Card, type Game, type NumbersId } from "./higher";
-import { INTERVIEW, SUSPECTS, told, untilNext } from "./interview";
+import { INTERVIEW, SUSPECTS, told } from "./interview";
 import { Told, type Reaction } from "./Interview";
 import type { Talk } from "./plot";
 import { CallButton, Friends } from "./Phone";
-import { Speech, Speeches } from "./Speech";
+import { slipSoon } from "./guide";
+import { Said, Speech, Speeches, type Bit } from "./Speech";
 
 const WHO = "commentator";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -30,7 +31,7 @@ export function HigherLower({ opening, spare, done, back, react, hold, finish }:
     return () => hold(false);
   }, []);
 
-  if (done) return <Told who={WHO} right={done.right} of="call" back={back} />;
+  if (done) return <Told who={WHO} right={done.right} back={back} />;
   if (playing) {
     return (
       <Calls
@@ -49,14 +50,14 @@ export function HigherLower({ opening, spare, done, back, react, hold, finish }:
   return (
     <>
       <h2 id="panel-name">{name}, {job}</h2>
-      <Speeches ids={opening} />
+      <Speeches ids={opening} then={["how-calls", ...(spare > 0 ? ["spare-call"] : []), "friends", "friends-numbers", "pick-commentator"]} />
       <ul className="facts">
         <li><strong>{HIGHER.calls}</strong> calls, no timer</li>
         <li><strong>{INTERVIEW.pointsPerAnswer}</strong> evidence per right call</li>
         {spare > 0 && <li><strong>{spare}</strong> wrong call won’t count</li>}
       </ul>
-      <Friends boomer="shouts higher or lower" chase="gets you one more call at the end" />
-      <p className="question" id="topic-name">Which numbers will you take on?</p>
+      <Friends boomer="shouts higher or lower" chase="gets me one more call at the end" />
+      <p className="question" id="topic-name">Which numbers will I take on?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
         {topics.map(({ id, name: title, about }) => (
           <button
@@ -90,9 +91,10 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
   const [bold, setBold] = useState<string | null>(null);
   const [chased, setChased] = useState(false);
   const chaseSpeaks = useRef(false);
+  /** What is said about the last call. */
+  const [verdict, setVerdict] = useState<Bit[]>([]);
   const { left, next, called, wins } = game;
   const right = rightCalls(game);
-  const slip = untilNext(WHO, right);
   const stat = statName(left.stat);
   const best = winner(game);
   const newList = game.wins === 0;
@@ -100,11 +102,13 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
   const lastChance = isDone(game) && right < HIGHER.calls && !chased;
   const tip = `boomer-${next.value > left.value ? "higher" : "lower"}`;
 
+  const soon = slipSoon(WHO, right);
+
   // The button that was pressed is replaced each time, so give the keyboard the first of the new ones.
   useEffect(() => buttons.current?.querySelector("button")?.focus({ preventScroll: true }), [called]);
   useEffect(() => {
     const cue = (id: string) => ({ who: WHO, id }) as const;
-    if (!called) void say(...(chaseSpeaks.current ? [{ who: "chase", id: "chase-commentator" } as const] : []), ...(newList ? [cue(listLine(left.stat)), cue(tellLine(left))] : []), cue(askLine(topic, next)));
+    if (!called) void say(...(chaseSpeaks.current ? [{ who: "chase", id: "chase-commentator" } as const] : []), ...(newList ? [cue(listLine(left.stat)), cue(tellLine(left))] : []), cue(askLine(topic, next)), ...soon.map((id) => ({ who: "rae", id }) as const));
     if (!called) chaseSpeaks.current = false;
   }, [left, next, called]);
   useEffect(() => hush, []);
@@ -118,7 +122,11 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
     react(ok ? "right" : "wrong");
     effect(!ok ? "wrong" : told(WHO, now).length > told(WHO, right).length ? "admit" : "right");
     const misses = after.turns.length - now;
-    void say({ who: WHO, id: ok ? `${WHO}-yes-${(now - 1) % yes.length}` : `${WHO}-no-${(misses - 1) % no.length}` }, { who: WHO, id: tellLine(next) }, ...(isDone(after) && now < HIGHER.calls && !chased ? [{ who: "rae", id: "last-call" } as const] : []));
+    const ended = isDone(after);
+    const first = ok ? `${WHO}-yes-${(now - 1) % yes.length}` : `${WHO}-no-${(misses - 1) % no.length}`;
+    const more = [...(after.called!.forgiven ? ["spared"] : []), ...(winner(after).retires && !ended ? ["retires"] : [])];
+    setVerdict([first, { id: tellLine(next), text: `${next.name}, ${total(next.value)}.` }, ...more]);
+    void say({ who: WHO, id: first }, { who: WHO, id: tellLine(next) }, ...more.map((id) => ({ who: "rae", id }) as const), ...(ended && now < HIGHER.calls && !chased ? [{ who: "rae", id: "last-call" } as const] : []));
   };
   const goOn = () => {
     if (isDone(game)) return finish(right);
@@ -141,20 +149,8 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
         <Player card={left} shown won={called ? best.card === left : null} note={wins > 0 ? `${wins} ${wins === 1 ? "win" : "wins"}` : ""} />
         <Player key={next.name} card={next} shown={called !== null} won={called ? best.card === next : null} note="" />
       </div>
-      <p className="verdict" role="status">
-        {!called && (
-          <>
-            Does {next.name} have more {stat} than {left.name}, or fewer? {slip !== null && bold !== next.name && `${slip} more right and he lets something slip.`}
-          </>
-        )}
-        {called && (
-          <>
-            <strong>{called.right ? "Right. " : called.forgiven ? "Wrong, but this one doesn’t count. " : "Wrong. "}</strong>
-            {next.name} has {total(next.value)}.
-            {best.retires && !isDone(game) && ` ${best.card.name} wins three in a row and retires, so here comes a new list.`}
-          </>
-        )}
-      </p>
+      <p className="unseen">Does {next.name} have more {stat} than {left.name}, or fewer?</p>
+      <Said className="verdict" status bits={called ? verdict : [{ id: askLine(topic, next), text: `What about ${next.name}?` }, ...(bold === next.name ? [] : soon)]} />
       {bold === next.name && !called && <Speech id={tip} />}
       {lastChance && <Speech id="last-call" />}
       <div className={lastChance ? "row tight" : "row calls"} ref={buttons}>

@@ -1,12 +1,11 @@
 // The old cups in the museum: five name cards to put in order, fewest first. Rae can walk away and come back.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
-import { CASE } from "./Finale";
 import { endingFor } from "./finale";
 import { total } from "./higher";
 import { askTotal, cardLine, inOrder, lift, check, lockIn, tryAgain, moveCard, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, orderTopic, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
 import { CallButton } from "./Phone";
-import { Speech, Speeches, useSay, Words } from "./Speech";
+import { Said, Speech, Speeches, useSay, Words } from "./Speech";
 
 interface Props {
   shelf: Shelf | null;
@@ -87,7 +86,7 @@ function Choose({ back, choose }: { back: () => void; choose: (id: OrderId) => v
   return (
     <>
       <h2 id="panel-name">The old cups</h2>
-      <Speeches ids={["shelf-look", "shelf-how"]} />
+      <Speeches ids={["shelf-look", "shelf-how"]} then={["how-order", "pick-order"]} />
       <ul className="facts">
         <li><strong>{ORDER.players}</strong> players, no timer</li>
         <li>Up to <strong>{PAIRS * ORDER.pairPoints}</strong> evidence</li>
@@ -121,7 +120,7 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
   const heading = `${orderStat(stat)}. Fewest first.`;
 
   useEffect(() => {
-    void say(shelf.second === "taken" ? { who: "chase", id: "chase-shelf" } : { who: "rae", id: statLine(stat) });
+    void say(shelf.second === "taken" ? { who: "chase", id: "chase-shelf" } : { who: "rae", id: statLine(stat) }, { who: "rae", id: "how-cards" });
     return hush;
   }, []);
 
@@ -179,7 +178,7 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
   return (
     <>
       <h2 id="panel-name"><Words id={statLine(stat)} text={heading} /></h2>
-      <p className="rule">Drag the cards, or use the arrows.</p>
+      <Said className="rule" bits={["how-cards"]} />
       <p className="end" aria-hidden="true">Fewest</p>
       <ol className="cards" ref={list}>
         {names.map((name, i) => (
@@ -234,11 +233,12 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
 
 /** Not every card is right, but Chase can still be called. */
 function Nearly({ shelf, again, settle }: { shelf: Shelf; again: () => void; settle: () => void }) {
+  const pairs = `pairs-${pairsRight(shelf.stat, shelf.names)}`;
   return (
     <>
       <h2 id="panel-name">{orderStat(shelf.stat)}</h2>
-      <Speeches ids={["shelf-nearly"]} />
-      <p className="verdict"><strong>{pairsRight(shelf.stat, shelf.names)}</strong> of {PAIRS} pairs are the right way round.</p>
+      <Speeches ids={["shelf-nearly"]} then={[pairs]} />
+      <Said className="verdict" bits={[pairs]} />
       <div className="row tight">
         <CallButton who="chase" call={again}>for a second try</CallButton>
         <button className="quiet-button" onClick={settle}>Leave it like this</button>
@@ -253,7 +253,8 @@ function Told({ shelf, pick }: { shelf: Shelf; pick: () => void }) {
   const right = inOrder(shelf);
   const pairs = pairsRight(stat, names);
   const says = pairs === PAIRS ? "shelf-all" : pairs >= PAIRS * 0.7 ? "shelf-most" : "shelf-some";
-  useSay([says, ...right.map((name) => totalLine(stat, name))]);
+  const score = [`pairs-${pairs}`, ...(hinted ? ["less-skip"] : []), `won-${points}`];
+  useSay([says, ...right.map((name) => totalLine(stat, name)), ...score]);
   return (
     <>
       <h2 id="panel-name">{orderStat(stat)}</h2>
@@ -271,9 +272,7 @@ function Told({ shelf, pick }: { shelf: Shelf; pick: () => void }) {
           );
         })}
       </ol>
-      <p className="verdict">
-        {pairs} of {PAIRS} pairs the right way round{hinted ? `, less ${ORDER.hintCost} for Skip’s help` : ""}. <strong>{points} evidence</strong>
-      </p>
+      <Said className="verdict" bits={score} />
       <div className="row">
         <button className="main-button" onClick={pick}>Pick up each cup</button>
       </div>
@@ -283,14 +282,12 @@ function Told({ shelf, pick }: { shelf: Shelf; pick: () => void }) {
 
 /** One of the old cups is the real one. All that is left is to wait for the buyer. */
 function Found({ evidence, most, over, back, close }: { evidence: number; most: number; over: boolean; back: () => void; close: () => void }) {
-  const ending = endingFor(evidence, most);
+  const strength = `case-${endingFor(evidence, most)}`;
   return (
     <>
       <h2 id="panel-name">The real cup</h2>
-      {!over && <Speeches ids={["shelf-heavy", "shelf-gold", "shelf-end"]} />}
-      {over && <p>It’s back where it belongs, and this time the case is locked.</p>}
-      <p className="total"><strong>{evidence}</strong> of {most} evidence</p>
-      {!over && <p className="noted">{CASE[ending]} The more evidence you have, the better it ends.</p>}
+      <Speeches ids={over ? ["cup-home"] : ["shelf-heavy", "shelf-gold", "shelf-end"]} then={over ? [] : [strength]} />
+      {!over && <Said bits={[strength]} />}
       <div className="row">
         <button className="main-button" onClick={close}>{over ? "See how it ended" : "Wait for the buyer"}</button>
         <button className="quiet-button" onClick={back}>{over ? "Stay in the museum" : "Look for more clues first"}</button>

@@ -33,7 +33,7 @@ def morph(ob,D):
     for f,d in D.items(): k=ob.shape_key_add(name=f,from_mix=False); k.data.foreach_set("co",(co.reshape(-1,3)+d[:n]).ravel())
 def keep(ob,fn):
     bm=bmesh.new(); bm.from_mesh(ob.data); dead=[v for v in bm.verts if not fn(v,bm)]; bmesh.ops.delete(bm,geom=dead,context="VERTS"); bm.to_mesh(ob.data); bm.free()
-def make(brow="eyebrow012",hair="short01",textures=True,painter=None,down=27,**more):
+def make(brow="eyebrow012",hair="short01",textures=True,painter=None,down=27,tailor=None,**more):
     b,o=build(hair=hair,brow=brow,**more); rig=b.parent; rig.name="rig"
     D=deltas(len(b.data.vertices))
     lips=np.zeros(len(b.data.vertices)); li=b.vertex_groups["lips"].index
@@ -50,11 +50,12 @@ def make(brow="eyebrow012",hair="short01",textures=True,painter=None,down=27,**m
     # what the clothes and shoes hide is really taken away
     masks=[(m.vertex_group,m.invert_vertex_group) for m in b.modifiers if m.type=="MASK"]
     for m in [m for m in b.modifiers if m.type=="MASK"]: b.modifiers.remove(m)
+    bare=tailor(b,o,rig) if tailor else set()   # skin that shows after all, because the clothes were cut shorter
     ix={n:b.vertex_groups[n].index for n,_ in masks}; morph(b,D)
     gone=set()
     for v in b.data.vertices:
         G={g.group for g in v.groups if g.weight>.5}
-        if any((ix[n] in G)==inv for n,inv in masks): gone.add(v.index)
+        if any((ix[n] in G)==inv for n,inv in masks) and v.index not in bare: gone.add(v.index)
     keep(b,lambda v,bm:v.index not in gone); keep(o["shoes"],lambda v,bm:v.co.z<.115)
     for k,ob in {"skin":b,**o}.items(): ob.name=k; ob.data.name=k; [setattr(p,"use_smooth",True) for p in ob.data.polygons]
     # the pictures just painted

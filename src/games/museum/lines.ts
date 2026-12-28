@@ -7,6 +7,7 @@ import { RECORDS_IDS, recordLines, type RecordsId } from "./records";
 import { questionsFor, SUSPECT_IDS, SUSPECTS, type SuspectId, type TopicId } from "./interview";
 import type { Ending } from "./finale";
 import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
+import { GUIDE, GUIDE_PACKS, guidePackOf, NOTES, TOTALS, type GuidePack } from "./guide";
 import { SAFE_IDS, safeLines, type SafeId } from "./safe";
 
 /** The friends Rae can phone. */
@@ -86,7 +87,6 @@ const DRESSING: Record<string, Line> = {
   "captain-how": rae("He lives for cricket. If I can keep up with him, he’ll tell me the truth."),
   "captain-caught": { who: "captain", text: "You already know most of it, don’t you?" },
   ...suspectLines("captain"),
-  "tunnel-again": rae("There’s still a light on out there, past the pitch."),
 };
 
 const PRESS: Record<string, Line> = {
@@ -219,7 +219,8 @@ const ENDING: Record<string, Line> = {
 /** What everybody did next. */
 export const afterLine = (who: SuspectId, ending: Ending): string => (who === "owner" ? `after-owner-${ending}` : `after-${who}`);
 
-export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF, ...CALLS, ...ENDING };
+const said = (texts: Record<string, string>) => Object.fromEntries(Object.entries(texts).map(([id, text]) => [id, rae(text)]));
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF, ...CALLS, ...ENDING, ...said(GUIDE), ...said(NOTES), ...said(TOTALS) };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -236,8 +237,8 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "calls" | "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | "ending" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
-export const PACK_IDS = ["calls", "film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", "ending", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = GuidePack | "calls" | "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | "ending" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
+export const PACK_IDS = [...GUIDE_PACKS, "calls", "film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", "ending", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
 const LIST_PACKS = new Map<string, SafeId | RecordsId | OrderId>([
   ...ORDER_IDS.flatMap((topic) => Object.keys(orderLines(topic)).map((id) => [id, topic] as const)),
@@ -249,6 +250,10 @@ const onTheWall = (id: string) => Number(/^winner-season-(\d+)$/.exec(id)?.[1] ?
 
 /** Which download holds the recording of a line or a question. */
 export function packOf(id: string): PackId {
+  const guide = guidePackOf(id);
+  if (guide) return guide;
+  // The answer to a question comes with the question.
+  if (id.startsWith("answer-")) return packOf(id.slice(7));
   if (id in FILM) return "film";
   if (id in TUNNEL) return "tunnel";
   if (id in DRESSING) return "dressing";
@@ -265,6 +270,10 @@ export function packOf(id: string): PackId {
   if (id in STORY || id.startsWith("board-found-") || onTheWall(id)) return "story";
   return (Object.keys(FAMILIES) as (keyof typeof FAMILIES)[]).find((name) => FAMILIES[name].test(id)) ?? "story";
 }
+
+/** What Rae says when an answer has to be given away. */
+export const answerLine = (question: Question): string => `answer-${question.id}`;
+export const answerText = (question: Question): string => `It was ${question.answers.join(" or ")}.`;
 
 /** What Rae says when the winners' board is right. */
 export const boardFound = (question: Question): Line =>
@@ -289,7 +298,10 @@ export function packs(questions: readonly Question[]): Record<PackId, Record<str
     add(`board-found-${i + 1}`, boardFound(question));
   });
   const topics: TopicId[] = SUSPECT_IDS.flatMap((who) => SUSPECTS[who].topics.map((topic) => topic.id));
-  for (const topic of topics) for (const question of questionsFor(topic, questions, SEASONS)) add(question.id, rae(question.text));
+  for (const topic of topics) for (const question of questionsFor(topic, questions, SEASONS)) {
+    add(question.id, rae(question.text));
+    add(answerLine(question), rae(answerText(question)));
+  }
   for (const topic of NUMBER_PACKS) for (const [id, text] of Object.entries(numberLines(topic))) add(id, { who: "commentator", text });
   for (const topic of SAFE_IDS) for (const [id, line] of Object.entries(safeLines(topic))) add(id, line);
   for (const topic of RECORDS_IDS) for (const [id, line] of Object.entries(recordLines(topic))) add(id, line);

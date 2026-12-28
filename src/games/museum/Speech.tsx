@@ -52,16 +52,37 @@ export function Speech({ id, text = LINES[id]!.text, who = LINES[id]!.who }: { i
   );
 }
 
+/** A recorded line that is not in the script, such as the answer to a question. */
+export type Bit = string | { id: string; text: string };
+const idOf = (bit: Bit) => (typeof bit === "string" ? bit : bit.id);
+
+/** Small print, such as the score or how an answer went. Whoever shows it also has to say it. */
+export function Said({ bits, className = "noted", status = false }: { bits: Bit[]; className?: string; status?: boolean }) {
+  return (
+    <p className={`${className} said`} role={status ? "status" : undefined}>
+      {bits.map((bit, i) => (
+        <span key={idOf(bit)}>{i > 0 && " "}<Words id={idOf(bit)} text={typeof bit === "string" ? LINES[bit]!.text : bit.text} /></span>
+      ))}
+    </p>
+  );
+}
+
+/** Says these lines one after another, each by whoever it belongs to. */
+export const sayAll = (...bits: Bit[]) => void say(...bits.map((bit): Cue => ({ id: idOf(bit), who: LINES[idOf(bit)]?.who ?? "rae" })));
+
 /** Says these lines as soon as they are on the screen, and stops when they leave it. With another `time`, they are said again. */
 export function useSay(ids: string[], time = 0) {
   useEffect(() => {
-    void say(...ids.map((id): Cue => ({ id, who: LINES[id]?.who ?? "rae" })));
+    // Saying nothing would cut off whatever a part inside this one has just begun to say.
+    if (ids.length === 0) return;
+    sayAll(...ids);
     return hush;
   }, [ids.join(), time]);
 }
 
-export function Speeches({ ids }: { ids: string[] }) {
-  useSay(ids);
+/** Speech bubbles, said in order. What comes after them is said too, but shown somewhere else. */
+export function Speeches({ ids, then = [] }: { ids: string[]; then?: string[] }) {
+  useSay([...ids, ...then]);
   return ids.map((id) => <Speech key={id} id={id} />);
 }
 

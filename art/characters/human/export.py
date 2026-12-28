@@ -6,7 +6,7 @@ try:
     elif "owner" in sys.argv: from owner import make_owner,owner_clips; b,o,rig=make_owner(textures=paints); owner_clips(rig)
     elif "captain" in sys.argv: from captain import make_captain,captain_clips; b,o,rig=make_captain(textures=paints); captain_clips(rig)
     elif "groundsman" in sys.argv: from groundsman import make_groundsman,groundsman_clips; b,o,rig=make_groundsman(textures=paints); groundsman_clips(rig)
-    else: b,o,rig=make(textures=paints); clips(rig)
+    else: from rae import make_rae; b,o,rig=make_rae(textures=paints); clips(rig)
     for ob in [b,*o.values()]:
         ob.data.materials.clear()
         for g in list(ob.vertex_groups):

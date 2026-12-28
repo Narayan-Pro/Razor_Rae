@@ -1,11 +1,13 @@
 # The realistic people
 
 `src/games/museum/files/rae.glb` and the pictures in `src/games/museum/files/rae/` are made here.
+Rae's own look is in `rae.py`: the bald head, the beard, the headband and wristbands, and the short sleeves. `python rae.py` draws pictures of it to check.
+The thief in the opening film is the plain man that Rae is built from, without any of that, so that nobody takes them for Rae.
 The curator, Mr Mehra, is `curator.glb` and `files/curator/`. The groundsman, Mr Das, is `groundsman.glb` and `files/groundsman/`.
 The captain, Kabir Sethi, is `captain.glb` and `files/captain/`. The commentator, Vivek Walia, is `commentator.glb` and `files/commentator/`.
 The team's owner, Ranjit Bhandari, is `owner.glb` and `files/owner/`.
 The three helpers Rae can phone, Skip, Boomer and Chase, are only small pictures: `python helpers.py skip`, `boomer` or `chase`, cut square and saved at 192 pixels in `files/`.
-All nine are invented people, not likenesses of anyone real.
+The faces are invented. None was modelled on a photo of anyone real.
 The others share Rae's eyes, lashes and teeth pictures. Mr Mehra's glasses and the commentator's headset are our own model.
 
 ## Where it all comes from

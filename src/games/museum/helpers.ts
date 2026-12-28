@@ -5,6 +5,8 @@ import { shuffle, type Question, type Round } from "../quiz/engine";
 /** Change these numbers to change the balance. */
 export const HELP = {
   /** The clock waits about this long while Boomer talks. */
+  /** How long the clock waits while Rae reads out an answer nobody got. */
+  answerMs: 2000,
   boomerMs: 5_000,
   /** Chase gets this much more time out of a suspect. */
   chaseMs: 20_000,
@@ -41,7 +43,7 @@ export function boldClue(question: Question, all: readonly Question[], misses: r
   return wrong === undefined ? null : shuffle([question.answers[0]!, wrong], random);
 }
 
-/** The clock does not run while Boomer is on the phone. */
-export const holdClock = (round: Round): Round => ({ ...round, endsAt: round.endsAt + HELP.boomerMs });
+/** Stops the clock for a while: when Boomer is on the phone, or an answer is read out. */
+export const holdClock = (round: Round, ms: number = HELP.boomerMs): Round => ({ ...round, endsAt: round.endsAt + ms });
 
 export const moreTime = (round: Round, now: number): Round => ({ ...round, endsAt: now + HELP.chaseMs });

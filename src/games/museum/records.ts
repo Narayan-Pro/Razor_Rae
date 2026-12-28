@@ -80,6 +80,8 @@ export function readDrawers(saved: Partial<Drawers> | null | undefined): Drawers
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
 export const listLine = (list: string) => `names-list-${list}`;
+/** The small print on the card. */
+export const ruleLine = (list: string) => `names-rule-${list}`;
 export const nameLine = (topic: RecordsId, name: string) => `${topic}-is-${slug(name)}`;
 export const factLine = (topic: RecordsId, name: string) => `${topic}-fact-${slug(name)}`;
 
@@ -87,7 +89,8 @@ export const factLine = (topic: RecordsId, name: string) => `${topic}-fact-${slu
 export function recordLines(topic: RecordsId): Record<string, { who: "rae" | "skip"; text: string }> {
   const all: ReturnType<typeof recordLines> = {};
   for (const list of RECORD_TOPICS[topic].lists) {
-    const { text, players } = listOf(list);
+    const { text, note, players } = listOf(list);
+    if (note) all[ruleLine(list)] = { who: "rae", text: note };
     all[listLine(list)] = { who: "rae", text: `${text}.` };
     for (const { name } of players) all[nameLine(topic, name)] = { who: "rae", text: `${name}.` };
     for (const name of known(list)) all[factLine(topic, name)] = { who: "skip", text: factAbout(name) };

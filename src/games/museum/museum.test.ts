@@ -1,10 +1,11 @@
 import { goOn, newFinale, pick, TESTS } from "./finale";
+import { nextStep, NOTES, proofNote, wayTo } from "./guide";
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
-import { INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
-import { FILM_SCENES, CLAIMS, LINES, packs, type PackId } from "./lines";
+import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
+import { FILM_SCENES, CLAIMS, LINES, packOf, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
-import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, placesIn, pressOpens, questioned, readCase, realCupFound, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type ClueId, type LieId } from "./plot";
+import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, endProofs, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, placesIn, pressOpens, questioned, readCase, realCupFound, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type Case, type ClueId, type LieId, type PlaceId } from "./plot";
 import { inOrder, newShelf, lift, lockIn } from "./order";
 import { listOf, openCabinet } from "./records";
 import { findPath, isFree, slide } from "./walk";
@@ -242,7 +243,72 @@ describe("the stolen cup", () => {
   });
 });
 
+describe("what to do next", () => {
+  /** Does what the guide says, and nothing else, until there is nothing left to do. */
+  const follow = (start: Case): { state: Case; steps: string[] } => {
+    let state = start;
+    const steps: string[] = [];
+    for (let i = 0; i < 80; i++) {
+      const step = nextStep(state);
+      if (!step) return { state, steps };
+      expect(LINES[step.line]?.who, step.line).toBe("rae");
+      expect(placesIn(state, state.area), `${step.place} in ${state.area}`).toContain(step.place);
+      steps.push(step.place);
+      const { place } = step;
+      const lead: Partial<Record<PlaceId, AreaId>> = { back: "museum", exit: "tunnel", down: "tunnel", dressing: "dressing", pitch: "press", leave: "press", stairs: "suite", out: "suite", bookcase: "records" };
+      if (place in CLUES) state = findClue(state, place as ClueId);
+      else if (SUSPECT_IDS.some((who) => who === place)) state = questioned(state, place as SuspectId, topicsOf(place as SuspectId)[0]!, 0);
+      else if (place === "board") state = boardRight(CUP_SEASONS.slice(0, 5).reduce((now, one) => boardWrong(now, `Team ${one}`), state));
+      else if (place === "door") {
+        expect(doorOpens(state)).toBe(true);
+        state = { ...state, finished: true, area: "tunnel" };
+      } else if (place === "safe") state = blame(state, state.cup.season);
+      else if (place === "cabinet") state = { ...state, drawers: { ...openCabinet("names-ipl"), forced: true } };
+      else if (place === "shelf") state = realCupFound(state) ? { ...state, finale: { ...newFinale(), step: "over" } } : { ...state, shelf: lift(lockIn(newShelf("order-ipl"))) };
+      else state = { ...state, area: lead[place]! };
+    }
+    throw new Error(`Went round in circles: ${steps.slice(-6).join(", ")}`);
+  };
+
+  it("leads from the first clue to the end, even for somebody who gets everything wrong", () => {
+    const { state, steps } = follow(newCase());
+    expect(steps[0]).toBe("case");
+    expect(state.finale!.step).toBe("over");
+    expect(state.clues).toHaveLength(Object.keys(CLUES).length);
+    expect(Object.keys(AREAS).length).toBe(6);
+  });
+  it("finds the way back from every place", () => {
+    for (const area of areaIds) for (const to of areaIds) if (area !== to) expect(AREAS[area].places).toContain(wayTo(area, to));
+    expect(nextStep({ ...newCase(), finished: true, area: "records" })!.place).toBe("out");
+  });
+  it("has a recorded line for every score that can be shown", () => {
+    for (const lie of Object.keys(LIES) as LieId[]) {
+      for (let worth = RULES.lieLeast; worth <= LIES[lie].points; worth++) expect(LINES).toHaveProperty([`worth-${worth}`]);
+      expect(LINES).toHaveProperty([LIES[lie].spare ? "bonus-call" : `bonus-${LIES[lie].seconds}`]);
+      expect(LINES).toHaveProperty([`note-lie-${lie}`]);
+    }
+    for (const who of SUSPECT_IDS) {
+      for (let right = 0; right <= INTERVIEW.mostAnswers; right++) for (const id of [`right-${right}`, `won-${answerPoints(right)}`]) expect(LINES).toHaveProperty([id]);
+      const extra = who === "commentator" || who === "owner" ? 0 : liesOf(who).reduce((sum, id) => sum + (LIES[id].seconds ?? 0), 0);
+      const most = Math.max(...areaIds.map((area) => AREAS[area].clues.length));
+      for (let clues = 0; clues <= most; clues++) for (let more = 0; more <= extra; more += 5) expect(LINES).toHaveProperty([`time-${seconds(clues, more)}`]);
+    }
+    for (let n = 1; n <= RULES.boardPoints; n++) for (const kind of ["worth", "still", "won"]) expect(LINES).toHaveProperty([`${kind}-${n}`]);
+    for (let n = 1; n <= RULES.doorNeeds; n++) expect(LINES).toHaveProperty([`need-${n}`]);
+    for (let n = 0; n <= MOST; n++) expect(LINES).toHaveProperty([`total-${n}`]);
+    for (const id of [...Object.keys(CLUES), "copy", "debts", "sale", "borrowed", "board"]) expect(NOTES, id).toHaveProperty([proofNote(id)]);
+  });
+  it("reads every note with the words that are in the notebook", () => {
+    for (const who of SUSPECT_IDS) for (const { after, note } of SUSPECTS[who].secrets) expect(LINES[`note-${who}-${after}`]!.text).toBe(note);
+    const everything = { ...newCase(), clues: Object.keys(CLUES) as ClueId[], board: 4, curator: { topic: topicsOf("curator")[0]!, right: 10 } };
+    for (const lie of Object.keys(LIES) as LieId[]) for (const { id, note } of accusations(everything, lie)) expect(LINES[proofNote(id)]!.text).toBe(note);
+    const owner = { ...everything, cup: { ...everything.cup, points: 2 }, owner: { topic: topicsOf("owner")[0]!, right: 10 } };
+    for (const [id, note] of Object.entries(endProofs(owner))) expect(LINES[proofNote(id)]!.text).toBe(note);
+  });
+});
+
 describe("the voices", () => {
+  const packed = packs(approved) as Record<string, object>;
   it("say everything a suspect can admit or answer", () => {
     for (const who of SUSPECT_IDS) {
       const { secrets, yes, no } = SUSPECTS[who];
@@ -259,6 +325,9 @@ describe("the voices", () => {
   const files = import.meta.glob<Record<string, { text: string; sound: string }>>("./voice/*.json", { eager: true, import: "default" });
   const recorded = Object.fromEntries(Object.entries(files).map(([path, pack]) => [path.slice(8, -5), pack])) as Record<PackId, Record<string, { text: string; sound: string }>>;
   it("have no recordings left over", () => expect(Object.keys(recorded).sort()).toEqual(Object.keys(packs(approved)).sort()));
+  it("are looked for in the file they are kept in", () => {
+    for (const [pack, lines] of Object.entries(packs(approved))) for (const id of Object.keys(lines)) expect(Object.keys(packed[packOf(id)]!), `${id} in ${pack}`).toContain(id);
+  });
   it("have a recording of every line, with the words that are on the screen", () => {
     for (const [pack, lines] of Object.entries(packs(approved)) as [PackId, Record<string, { text: string }>][]) {
       expect(Object.keys(recorded[pack])).toEqual(Object.keys(lines));

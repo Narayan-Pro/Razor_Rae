@@ -4,9 +4,10 @@ import { matchAny } from "../../shared/matchName";
 import { answerRight, answerWrong, count, currentQuestion, isOver, RULES as QUIZ, skip, type Question, type Round } from "../quiz/engine";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { boldClue, HELP, holdClock, moreTime } from "./helpers";
-import { packOf } from "./lines";
+import { slipSoon } from "./guide";
+import { answerLine, answerText, packOf } from "./lines";
 import { CallButton, Friends } from "./Phone";
-import { Speech, Speeches, useSay, Words } from "./Speech";
+import { Said, sayAll, Speech, Speeches, Words, type Bit } from "./Speech";
 import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, SUSPECTS, told, untilNext, type SuspectId, type TopicId } from "./interview";
 import { cluesIn, SEASONS, type AreaId, type Case } from "./plot";
 
@@ -31,10 +32,11 @@ interface Props {
 }
 
 /** Everything a suspect admitted, once their questions are over. */
-export function Told({ who, right, of, back }: { who: SuspectId; right: number; of: "answer" | "call" | null; back: () => void }) {
+export function Told({ who, right, back }: { who: SuspectId; right: number; back: () => void }) {
   const { name, job } = SUSPECTS[who];
   const secrets = told(who, right);
   const after = useRef<HTMLButtonElement>(null);
+  const score = [`won-${answerPoints(right)}`, ...(untilNext(who, right) === null ? [] : ["still-hiding"])];
   // The button that was pressed last has gone, so the keyboard needs a new place.
   useEffect(() => {
     if (document.activeElement === document.body) after.current?.focus({ preventScroll: true });
@@ -43,12 +45,9 @@ export function Told({ who, right, of, back }: { who: SuspectId; right: number; 
     <>
       <h2 id="panel-name">{name}, {job}</h2>
       <div role="status" className="admits">
-        <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} />
+        <Speeches ids={secrets.slice(secrets.length > 1 ? 1 : 0).map((secret) => `${who}-secret-${secret.after}`)} then={score} />
       </div>
-      <p className="noted">
-        {of ? `${right} right ${right === 1 ? of : `${of}s`}, worth ${answerPoints(right)} evidence.` : `Worth ${answerPoints(right)} evidence.`}
-        {untilNext(who, right) !== null && " He’s still hiding something."}
-      </p>
+      <Said bits={score} />
       <div className="row">
         <button ref={after} className="main-button" onClick={back}>Keep looking</button>
       </div>
@@ -62,12 +61,14 @@ export function Interview({ who, area, extra = 0, opening, questions, state, bac
   const time = seconds(clues, extra);
   const [asking, setAsking] = useState<{ topic: TopicId; round: Round } | null>(null);
   const done = state[who];
+  /** The first talk is where Rae tells the player about the phone. */
+  const introduce = who === "curator" || state.curator === null;
   useEffect(() => {
     void fetchVoices("calls").catch(() => {});
     return () => hold(false);
   }, []);
 
-  if (done) return <Told who={who} right={done.right} of="answer" back={back} />;
+  if (done) return <Told who={who} right={done.right} back={back} />;
 
   if (asking) {
     return (
@@ -88,14 +89,14 @@ export function Interview({ who, area, extra = 0, opening, questions, state, bac
   return (
     <>
       <h2 id="panel-name">{name}, {job}</h2>
-      <Opening ids={opening} friends={who === "curator"} />
+      <Speeches ids={opening} then={[`time-${time}`, extra > 0 ? "time-extra" : "time-bonus", ...(introduce ? ["friends", "friends-quiz"] : []), `pick-${who}`]} />
       <ul className="facts">
         <li><strong>{time}</strong> seconds</li>
         <li><strong>{INTERVIEW.pointsPerAnswer}</strong> evidence per right answer</li>
         <li><strong>+{clues * INTERVIEW.secondsPerClue + extra || INTERVIEW.secondsPerClue}</strong> seconds {extra > 0 ? "for catching him out and your clues" : clues > 0 ? "from your clues" : "per clue you find first"}</li>
       </ul>
-      <Friends boomer="narrows it down to two answers" chase={`gets you ${HELP.chaseMs / 1000} more seconds at the end`} />
-      <p className="question" id="topic-name">What will you talk about?</p>
+      {introduce && <Friends boomer="narrows it down to two answers" chase={`gets me ${HELP.chaseMs / 1000} more seconds at the end`} />}
+      <p className="question" id="topic-name">What will we talk about?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
         {topics.map((topic) => (
           <button
@@ -122,24 +123,18 @@ export function Interview({ who, area, extra = 0, opening, questions, state, bac
   );
 }
 
-/** The first suspect is where Rae tells the player about the phone. */
-function Opening({ ids, friends }: { ids: string[]; friends: boolean }) {
-  useSay(friends ? [...ids, "friends"] : ids);
-  return ids.map((id) => <Speech key={id} id={id} />);
-}
-
 function Questions({ who, first, react, finish }: { who: SuspectId; first: Round; react: Props["react"]; finish: (right: number, asked: string[]) => void }) {
   const { name, yes, no } = SUSPECTS[who];
   const [round, setRound] = useState(first);
   const [typed, setTyped] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<Bit[]>([]);
   const field = useRef<HTMLInputElement>(null);
   const ended = useRef(false);
   const asked = useRef<string | null>(null);
-  const reply = useRef<string | null>(null);
+  /** What is said about the last answer, before the next question. */
+  const reply = useRef<Bit[]>([]);
   const { now, left } = useClock(round.endsAt);
   const right = count(round, "right");
-  const next = untilNext(who, right);
   const question = currentQuestion(round);
   /** Boomer's two answers, once he has been called, and the question they are for. */
   const [bold, setBold] = useState<{ id: string; two: string[] } | null>(null);
@@ -162,10 +157,8 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
   useEffect(() => {
     if (!question || stopped || asked.current === question.id) return;
     asked.current = question.id;
-    const next = { who: "rae", id: question.id } as const;
-    if (reply.current) void say({ who, id: reply.current }, next);
-    else void say(next);
-    reply.current = null;
+    sayAll(...reply.current, question);
+    reply.current = [];
   }, [question, stopped]);
   useEffect(() => hush, []);
   // Chase speaks once the screen before has gone, because that hushes everybody.
@@ -189,24 +182,28 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
   const answer = (guess: string) => {
     if (!guess || stopped) return;
     const verdict = matchAny(guess, question.answers);
-    if (verdict === "unclear") return setMessage("That could be more than one. Give the full name.");
+    if (verdict === "unclear") {
+      setMessage(["unclear"]);
+      return sayAll("unclear");
+    }
     const at = Date.now();
     if (verdict === "right") {
       setRound(answerRight(round, at));
-      setMessage(`Yes, ${question.answers[0]}.`);
       react("right");
       effect(told(who, right + 1).length > told(who, right).length ? "admit" : "right");
-      reply.current = `${who}-yes-${right % yes.length}`;
+      reply.current = [`${who}-yes-${right % yes.length}`, ...slipSoon(who, right + 1)];
+      setMessage(reply.current);
     } else {
       const next = answerWrong(round, guess, at);
       // Only one of Boomer's two is left, so there is nothing more to guess.
-      setRound(two ? skip(next, at) : next);
-      setMessage(two ? `No, it was ${question.answers[0]}.` : `Not ${guess}. Try again or pass.`);
+      setRound(two ? holdClock(skip(next, at), HELP.answerMs) : next);
       react("wrong");
       effect("wrong");
       const nope = `${who}-no-${round.misses.length % no.length}`;
-      if (two) reply.current = nope;
-      else void say({ who, id: nope });
+      const says: Bit[] = two ? [nope, { id: answerLine(question), text: answerText(question) }] : [nope, "try-again"];
+      setMessage(says);
+      if (two) reply.current = says;
+      else sayAll(...says);
     }
     setTyped("");
   };
@@ -215,16 +212,14 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
     return (
       <div className="stack" ref={box} tabIndex={-1}>
         <h2 id="panel-name">Time’s up</h2>
-        <Speeches ids={["time-up"]} />
-        <p className="verdict">
-          {right} right so far. {next !== null && `${next} more and he lets something slip.`}
-        </p>
+        <Speeches ids={["time-up"]} then={[`right-${right}`, ...slipSoon(who, right)]} />
+        <Said className="verdict" bits={[`right-${right}`, ...slipSoon(who, right)]} />
         <div className="row tight">
           <CallButton
             who="chase"
             call={() => {
               setRound(moreTime(round, Date.now()));
-              setMessage("");
+              setMessage([]);
               setChased(true);
             }}
           >
@@ -241,7 +236,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
     if (!clue) return;
     setBold({ id: question.id, two: clue });
     setRound(holdClock(round));
-    setMessage("");
+    setMessage([]);
     setTyped("");
     void say({ who: "boomer", id: `boomer-${who}` });
   };
@@ -281,17 +276,16 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
         />
         <button className="main-button">Answer</button>
       </form>}
-      <p className="verdict" role="status">
-        {message || (two ? "" : "Last names are fine.")} {next !== null && !two && `${next} more and he lets something slip.`}
-      </p>
+      <Said className="verdict" status bits={message} />
       <div className="row tight">
         {!bold && <CallButton who="boomer" call={callBoomer} />}
         <button
           className="quiet-button"
           onClick={() => {
             effect("skip");
-            setRound(skip(round, Date.now()));
-            setMessage(`It was ${question.answers.join(" or ")}.`);
+            setRound(holdClock(skip(round, Date.now()), HELP.answerMs));
+            reply.current = [{ id: answerLine(question), text: answerText(question) }];
+            setMessage(reply.current);
             setTyped("");
             field.current?.focus({ preventScroll: true });
           }}

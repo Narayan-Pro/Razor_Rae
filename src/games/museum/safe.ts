@@ -49,6 +49,8 @@ export const listLine = (heading: Heading) => `safe-list-${heading.id}`;
 export const nameLine = (heading: Heading, name: string) => `safe-name-${heading.id}-${slug(name)}`;
 export const factLine = (topic: SafeId, name: string) => `fact-${topic}-${slug(name)}`;
 
+export const rankText = (name: string, rank: string) => `${name}, ${rank.endsWith("=") ? "joint " : ""}number ${rank.replace("=", "")}.`;
+
 /** What is said about the lists, by the id of the recording: the owner asks, Rae answers, and Skip gives the hints. */
 export function safeLines(topic: SafeId): Record<string, { who: "owner" | "rae" | "skip"; text: string }> {
   const all: ReturnType<typeof safeLines> = {};
@@ -56,7 +58,7 @@ export function safeLines(topic: SafeId): Record<string, { who: "owner" | "rae" 
     all[listLine(heading)] = { who: "owner", text: `${title(heading)}. Name the top five.` };
     for (const { rank, names } of heading.places) {
       for (const name of names) {
-        all[nameLine(heading, name)] = { who: "rae", text: `${name}, ${rank.endsWith("=") ? "joint " : ""}number ${rank.replace("=", "")}.` };
+        all[nameLine(heading, name)] = { who: "rae", text: rankText(name, rank) };
         all[factLine(topic, name)] = { who: "skip", text: factAbout(name) };
       }
     }

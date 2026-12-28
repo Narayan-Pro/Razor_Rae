@@ -7,10 +7,9 @@ import { SUSPECT_IDS, SUSPECTS } from "./interview";
 import { AFTER, afterLine, endAsk, ENDINGS, endReal, LINES } from "./lines";
 import { endProofs, evidence, MOST, realWinners, type Case } from "./plot";
 import type { Question } from "../quiz/engine";
-import { PEOPLE, Speech, useSay, Words } from "./Speech";
+import { proofNote } from "./guide";
+import { PEOPLE, Said, Speech, useSay, Words } from "./Speech";
 
-/** How strong the case looks before it is made. */
-export const CASE: Record<Ending, string> = { weak: "Your case is still weak.", solid: "You have a solid case.", strong: "You have a strong case." };
 const PICTURES: Record<Step, PictureId> = { buyer: "buyer", who: "five", rich: "accused", sold: "accused", one: "accused", winner: "cup", over: "final" };
 
 interface Props {
@@ -36,7 +35,7 @@ export function Finale({ state, questions, change, stay, again }: Props) {
     [ending, season, questions],
   );
   useEffect(() => {
-    void fetchVoices("ending").catch(() => {});
+    for (const pack of ["ending", "notes", "score"] as const) void fetchVoices(pack).catch(() => {});
     void loadPictures(["buyer", "five", "accused", "cup", ...scenes.map(({ picture }) => picture)]);
   }, [ending]);
   const box = useRef<HTMLElement>(null);
@@ -91,13 +90,14 @@ function Buyer({ next }: { next: () => void }) {
 }
 
 type Choose = (choice: string, right: boolean) => void;
-const Worth = ({ finale }: { finale: Scene }) => <p className="verdict" role="status">{finale.misses.length > 0 && "Try again. "}Worth {stepWorth(finale)} evidence</p>;
+const worth = (finale: Scene) => `${finale.misses.length > 0 ? "still" : "worth"}-${stepWorth(finale)}`;
+const Worth = ({ finale }: { finale: Scene }) => <Said className="verdict" status bits={[worth(finale)]} />;
 
 function Who({ finale, choose }: { finale: Scene; choose: Choose }) {
   const last = finale.misses.at(-1);
   // Whoever is accused by mistake answers back.
   const says = last ? `end-who-${last}` : "end-who";
-  useSay([says]);
+  useSay([says, worth(finale)]);
   return (
     <>
       <h2 id="panel-name">Who planned it?</h2>
@@ -136,7 +136,8 @@ function Denies({ denial, finale, notes, choose, next }: DeniesProps) {
   const before = !earlier || finale.points[earlier] !== undefined ? [BEFORE[denial]] : [];
   const ask = proofs.length > 0 ? `end-${denial}-ask` : "end-none";
   const missed = finale.misses.length > 0;
-  const lines = missed ? ["end-nothing"] : [...before, `end-${denial}`, ask];
+  const score = proofs.length > 0 ? [worth(finale)] : [];
+  const lines = missed ? ["end-nothing", ...score] : [...before, `end-${denial}`, ask, ...proofs.map(({ id }) => proofNote(id)), ...score];
   useSay(lines, finale.misses.length);
   return (
     <>
@@ -148,7 +149,7 @@ function Denies({ denial, finale, notes, choose, next }: DeniesProps) {
         <>
           <div className="choices proofs" role="group" aria-label="Which clue proves it?">
             {proofs.map(({ id, proves }) => (
-              <button key={id} className="choice" disabled={finale.misses.includes(id)} onClick={() => choose(id, proves)}>{notes[id]}</button>
+              <button key={id} className="choice" disabled={finale.misses.includes(id)} onClick={() => choose(id, proves)}><Words id={proofNote(id)} text={notes[id]!} /></button>
             ))}
           </div>
           <Worth finale={finale} />
@@ -165,7 +166,7 @@ function Denies({ denial, finale, notes, choose, next }: DeniesProps) {
 function Winner({ finale, season, questions, choose }: { finale: Scene; season: number; questions: Question[]; choose: Choose }) {
   const missed = finale.misses.length > 0;
   const ask = `end-ask-${season}`;
-  const lines = missed ? ["end-winner-no"] : [...(finale.points.one === undefined ? [] : ["end-one-caught"]), "end-black", ask];
+  const lines = [...(missed ? ["end-winner-no"] : [...(finale.points.one === undefined ? [] : ["end-one-caught"]), "end-black", ask]), worth(finale)];
   useSay(lines, finale.misses.length);
   return (
     <>
@@ -185,13 +186,13 @@ function Winner({ finale, season, questions, choose }: { finale: Scene; season: 
 
 function Over({ title, ending, total, stay, again, watch }: { title: string; ending: Ending; total: number; stay: () => void; again: () => void; watch: () => void }) {
   const people = [GUILTY, ...AFTER];
-  useSay(people.map((who) => afterLine(who, ending)));
-  const more = untilBetter(total, MOST);
+  const better = untilBetter(total, MOST) === null ? [] : [`better-${ending}`];
+  useSay([`title-${ending}`, `total-${total}`, ...better, ...people.map((who) => afterLine(who, ending))]);
   return (
     <>
       <h2 id="panel-name">{title}</h2>
       <p className="total"><strong>{total}</strong> of {MOST} evidence</p>
-      {more !== null && <p className="noted">With {more} more, {ending === "weak" ? "he wouldn’t have walked free." : "the buyer wouldn’t have got away."}</p>}
+      {better.length > 0 && <Said bits={better} />}
       <ul className="after">
         {people.map((who) => (
           <li key={who}>

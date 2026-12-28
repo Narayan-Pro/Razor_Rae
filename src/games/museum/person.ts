@@ -37,9 +37,11 @@ import overallsFoldsUrl from "./files/groundsman/outfit_n.jpg?url";
 import groundsmanShoesUrl from "./files/groundsman/shoes.jpg?url";
 import groundsmanSkinUrl from "./files/groundsman/skin.jpg?url";
 import groundsmanLinesUrl from "./files/groundsman/skin_n.jpg?url";
+import bandUrl from "./files/rae/band.jpg?url";
+import bandLoopsUrl from "./files/rae/band_n.jpg?url";
+import beardUrl from "./files/rae/beard.webp?url";
 import browsUrl from "./files/rae/brows.webp?url";
 import eyesUrl from "./files/rae/eyes.webp?url";
-import hairUrl from "./files/rae/hair.webp?url";
 import lashesUrl from "./files/rae/lashes.webp?url";
 import shoesUrl from "./files/rae/shoes.jpg?url";
 import skinUrl from "./files/rae/skin.jpg?url";
@@ -56,6 +58,8 @@ interface Look {
   metalness?: number;
   cutOut?: number;
   tint?: number;
+  /** The picture is small and goes round again, like the towelling of the headband. */
+  repeats?: boolean;
 }
 
 /** The parts of each model and what they are made of. */
@@ -67,7 +71,8 @@ export const RAE: Record<string, Look> = {
   teeth: { map: teethUrl, roughness: 0.35 },
   brows: { map: browsUrl, roughness: 0.8, cutOut: 0.35 },
   lashes: { map: lashesUrl, roughness: 0.8, cutOut: 0.35 },
-  hair: { map: hairUrl, roughness: 0.78, cutOut: 0.55, tint: 0x9c8c80 },
+  beard: { map: beardUrl, roughness: 0.85, cutOut: 0.4 },
+  band: { map: bandUrl, bumps: bandLoopsUrl, bumpiness: 0.9, roughness: 0.97, repeats: true },
 };
 export const MEHRA: Record<string, Look> = {
   skin: { map: curatorSkinUrl, bumps: curatorLinesUrl, bumpiness: 0.6, roughness: 0.6 },
@@ -124,17 +129,18 @@ export type Looks = Map<string, THREE.MeshStandardMaterial>;
 
 export async function loadLooks(parts: Record<string, Look>): Promise<Looks> {
   const pictures = new THREE.TextureLoader();
-  const load = async (url: string, colour: boolean) => {
+  const load = async (url: string, colour: boolean, repeats = false) => {
     const picture = await counted(pictures.loadAsync(url));
     picture.flipY = false;
     picture.anisotropy = 8;
+    if (repeats) picture.wrapS = picture.wrapT = THREE.RepeatWrapping;
     if (colour) picture.colorSpace = THREE.SRGBColorSpace;
     return picture;
   };
   return new Map(
     await Promise.all(
       Object.entries(parts).map(async ([part, look]) => {
-        const [map, normalMap] = await Promise.all([look.map ? load(look.map, true) : null, look.bumps ? load(look.bumps, false) : null]);
+        const [map, normalMap] = await Promise.all([look.map ? load(look.map, true, look.repeats) : null, look.bumps ? load(look.bumps, false, look.repeats) : null]);
         const material = new THREE.MeshStandardMaterial({ map, normalMap, roughness: look.roughness, metalness: look.metalness ?? 0, color: look.tint ?? 0xffffff });
         if (look.bumpiness) material.normalScale.setScalar(look.bumpiness);
         if (look.cutOut) Object.assign(material, { alphaTest: look.cutOut, alphaToCoverage: true });
@@ -207,7 +213,7 @@ export class Person {
       const look = looks.get(mesh.name);
       if (!look) throw new Error(`Nothing says what ${mesh.name} looks like`);
       mesh.material = look;
-      mesh.castShadow = !["brows", "lashes", "eyes", "teeth", "glasses"].includes(mesh.name);
+      mesh.castShadow = !["brows", "lashes", "beard", "eyes", "teeth", "glasses"].includes(mesh.name);
       mesh.receiveShadow = mesh.name === "skin" || mesh.name === "outfit";
       mesh.frustumCulled = false;
       if (mesh.morphTargetDictionary) this.faces.push(mesh);

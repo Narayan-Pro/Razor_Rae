@@ -6,6 +6,9 @@ Mr Mehra is `bm_george`, Skip is `am_puck` and Mr Das, the groundsman, is `hm_om
 On the phone, Boomer is `am_fenrir` and Chase is `am_eric`. The game makes the helpers sound thin, like a phone call.
 The lines are split into small files by subject, so that the game only downloads the ones it needs.
 
+Rae also reads the rules, the score, the notebook and what to do next. Those words are in `src/games/museum/guide.ts`,
+in whole sentences for each number, so that nothing has to be spoken by the browser's own voice. If a screen shows new words, add a line for them there.
+
 The effects and the night in the background are made in the browser, in `src/games/museum/audio.ts`.
 
 ## Recording again after changing a line

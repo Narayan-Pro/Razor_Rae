@@ -5,9 +5,9 @@ import { effect, fetchVoices, hush, say, type Cue } from "./audio";
 import { SUSPECTS } from "./interview";
 import { Told, type Reaction } from "./Interview";
 import type { Talk } from "./plot";
-import { factAbout, factLine, listLine, missing, nameLine, newSafe, SAFE, safePoints, title, type SafeId } from "./safe";
+import { factAbout, factLine, listLine, missing, nameLine, newSafe, rankText, SAFE, safePoints, title, type SafeId } from "./safe";
 import { CallButton } from "./Phone";
-import { Speech, Speeches, Words } from "./Speech";
+import { Said, sayAll, Speech, Speeches, Words, type Bit } from "./Speech";
 
 const WHO = "owner";
 
@@ -29,7 +29,7 @@ export function Safe({ opening, spare, done, back, react, hold, light, finish }:
   const [playing, setPlaying] = useState<{ topic: SafeId; round: Round } | null>(null);
   useEffect(() => () => hold(false), []);
 
-  if (done) return <Told who={WHO} right={done.right} of={null} back={back} />;
+  if (done) return <Told who={WHO} right={done.right} back={back} />;
   if (playing) {
     return (
       <Names
@@ -50,14 +50,14 @@ export function Safe({ opening, spare, done, back, react, hold, light, finish }:
   return (
     <>
       <h2 id="panel-name">{name}, {job}</h2>
-      <Speeches ids={opening} />
+      <Speeches ids={opening} then={["how-safe", ...(spare > 0 ? ["spare-name"] : []), "pick-owner"]} />
       <ul className="facts">
         <li><strong>5</strong> names, no timer</li>
         <li><strong>{SAFE.namePoints}</strong> evidence per name</li>
         <li><strong>{SAFE.wrongCost}</strong> off for a wrong name or a hint</li>
         {spare > 0 && <li><strong>{spare}</strong> wrong name won’t count</li>}
       </ul>
-      <p className="question" id="topic-name">Which list will you try?</p>
+      <p className="question" id="topic-name">Which list will I try?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
         {topics.map(({ id, name: heading, about }) => (
           <button
@@ -87,7 +87,11 @@ export function Safe({ opening, spare, done, back, react, hold, light, finish }:
 function Names({ topic, first, spare, react, light, finish }: { topic: SafeId; first: Round; spare: number; react: Props["react"]; light: Props["light"]; finish: (right: number) => void }) {
   const [round, setRound] = useState(first);
   const [typed, setTyped] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<Bit[]>([]);
+  const tell = (...bits: Bit[]) => {
+    setMessage(bits);
+    sayAll(...bits);
+  };
   const field = useRef<HTMLInputElement>(null);
   const open = useRef<HTMLButtonElement>(null);
   const { heading, found, gaveUp } = round;
@@ -111,39 +115,38 @@ function Names({ topic, first, spare, react, light, finish }: { topic: SafeId; f
     if (!name || over) return;
     const { round: next, verdict } = tryName(round, name);
     setRound(next);
-    if (verdict === "unclear") return setMessage(`More than one player fits ${name}. Type the full name.`);
+    if (verdict === "unclear") return tell("unclear");
     setTyped("");
-    if (verdict === "level") return setMessage(`${name} is level with a player you named, so that lamp is on already.`);
-    if (verdict === "already") return setMessage(`You’ve tried ${name} already.`);
+    if (verdict === "level") return tell("level");
+    if (verdict === "already") return tell("already");
     if (verdict === "right") {
       const full = next.found.at(-1)!;
       effect("lamp");
       light(next.found.length);
       react("right");
-      setMessage(isComplete(next) ? "That’s all five. The safe is unlocked." : `${full} is on the list.`);
-      void say({ who: "rae", id: nameLine(heading, full) }, { who: WHO, id: `${WHO}-yes-${(next.found.length - 1) % yes.length}` });
+      const place = heading.places.find(({ names }) => names.includes(full))!;
+      tell({ id: nameLine(heading, full), text: rankText(full, place.rank) }, `${WHO}-yes-${(next.found.length - 1) % yes.length}`, ...(isComplete(next) ? ["safe-five", `won-${safePoints(next, spare)}`] : []));
     } else {
       const free = next.misses.length <= spare;
       effect("wrong");
       react("wrong");
-      setMessage(`${name} isn’t in the top five. ${free ? "This one doesn’t count." : "Try another."}`);
-      void say({ who: WHO, id: `${WHO}-no-${(next.misses.length - 1) % no.length}` });
+      tell(`${WHO}-no-${(next.misses.length - 1) % no.length}`, ...(free ? ["spared"] : []));
     }
   };
   const callSkip = () => {
     const next = askHint(round);
     setRound(next);
-    setMessage("");
+    setMessage([]);
     effect("tap");
     void say({ who: "skip", id: factLine(topic, next.hinted.at(-1)!) });
     field.current?.focus({ preventScroll: true });
   };
   const giveUp = () => {
     setRound({ ...round, gaveUp: true });
-    setMessage("");
+    setMessage([`won-${points}`]);
     react("wrong");
     const rest = missing(round).map((name): Cue => ({ who: "rae", id: nameLine(heading, name) }));
-    void say({ who: WHO, id: `${WHO}-enough` }, ...rest);
+    void say({ who: WHO, id: `${WHO}-enough` }, ...rest, { who: "rae", id: `won-${points}` });
   };
 
   const hinted = round.hinted.at(-1);
@@ -187,7 +190,7 @@ function Names({ topic, first, spare, react, light, finish }: { topic: SafeId; f
           <button className="main-button">Try it</button>
         </form>
       )}
-      <p className="verdict" role="status">{message} {over || found.length > 0 ? `${points} evidence so far.` : ""}</p>
+      <Said className="verdict" status bits={message} />
       <div className="row">
         {over ? (
           <button ref={open} className="main-button" onClick={() => finish(points)}>Open the safe</button>

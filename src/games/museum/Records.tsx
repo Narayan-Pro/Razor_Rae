@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { LINES } from "./lines";
-import { askSkip, CABINET, drawerPoints, factAbout, factLine, forceOpen, isOpen, listLine, listOf, nameLine, nameOne, nextHint, openCabinet, playersIn, RECORD_TOPICS, RECORDS_IDS, topicOf, type Drawers } from "./records";
+import { askSkip, CABINET, drawerPoints, factAbout, factLine, forceOpen, isOpen, listLine, listOf, nameLine, ruleLine, nameOne, nextHint, openCabinet, playersIn, RECORD_TOPICS, RECORDS_IDS, topicOf, type Drawers } from "./records";
 import { CallButton } from "./Phone";
-import { Speech, Speeches, useSay, Words } from "./Speech";
+import { Said, sayAll, Speech, Speeches, useSay, Words, type Bit } from "./Speech";
 
 const MISSES = ["names-no-0", "names-no-1", "names-no-2", "names-no-3"];
 
@@ -13,13 +13,11 @@ interface Props {
   change: (drawers: Drawers) => void;
   back: () => void;
   react: (how: "start" | "right" | "wrong" | "end") => void;
-  evidence: number;
-  most: number;
   /** Straight back to the museum, where the slip points. */
   hunt: () => void;
 }
 
-export function Records({ drawers, change, back, react, evidence, most, hunt }: Props) {
+export function Records({ drawers, change, back, react, hunt }: Props) {
   const box = useRef<HTMLDivElement>(null);
   /** The last name is still being read out, so the slip in the drawer can wait. */
   const [ending, setEnding] = useState(false);
@@ -61,7 +59,7 @@ export function Records({ drawers, change, back, react, evidence, most, hunt }: 
           }}
         />
       ) : (
-        <Slip evidence={evidence} most={most} back={back} hunt={hunt} />
+        <Slip back={back} hunt={hunt} />
       )}
     </div>
   );
@@ -71,13 +69,13 @@ function Choose({ back, choose }: { back: () => void; choose: (id: (typeof RECOR
   return (
     <>
       <h2 id="panel-name">The locked drawers</h2>
-      <Speeches ids={["drawers-look", "drawers-how"]} />
+      <Speeches ids={["drawers-look", "drawers-how"]} then={["how-drawers", "pick-records"]} />
       <ul className="facts">
         <li><strong>{CABINET.drawers}</strong> drawers, no timer</li>
         <li><strong>{CABINET.namePoints}</strong> evidence per name</li>
         <li><strong>0</strong> off for a wrong name</li>
       </ul>
-      <p className="question" id="topic-name">Which list will you try?</p>
+      <p className="question" id="topic-name">Which list will I try?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
         {RECORDS_IDS.map((id) => (
           <button key={id} className="choice topic" onClick={() => choose(id)}>
@@ -95,11 +93,15 @@ function Choose({ back, choose }: { back: () => void; choose: (id: (typeof RECOR
 
 function Names({ drawers, change, back, react, open }: { drawers: Drawers; change: (drawers: Drawers) => void; back: () => void; react: Props["react"]; open: () => void }) {
   const [typed, setTyped] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<Bit[]>([]);
+  const tell = (...bits: Bit[]) => {
+    setMessage(bits);
+    sayAll(...bits);
+  };
   const [misses, setMisses] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   const pull = useRef<HTMLButtonElement>(null);
-  const { list, named, hinted, forced } = drawers;
+  const { list, named, hinted } = drawers;
   const topic = topicOf(list);
   const { text, note } = listOf(list);
   const over = isOpen(drawers);
@@ -107,7 +109,7 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
   const points = drawerPoints(drawers);
 
   useEffect(() => {
-    void say({ who: "rae", id: listLine(list) });
+    void say({ who: "rae", id: listLine(list) }, ...(note ? [{ who: "rae", id: ruleLine(list) } as const] : []));
     field.current?.focus({ preventScroll: true });
     return hush;
   }, []);
@@ -121,36 +123,33 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
     const name = typed.trim();
     if (!name || over) return;
     const { drawers: next, verdict } = nameOne(drawers, name);
-    if (verdict === "unclear") return setMessage(`More than one player fits ${name}. Type the full name.`);
+    if (verdict === "unclear") return tell("unclear");
     setTyped("");
-    if (verdict === "already") return setMessage(`You’ve named ${name} already.`);
+    if (verdict === "already") return tell("already");
     if (verdict === "wrong") {
       effect("locked");
       react("wrong");
-      setMessage(`${name} isn’t on this list. It costs nothing, so try another.`);
       setMisses(misses + 1);
-      return void say({ who: "rae", id: MISSES[misses % MISSES.length]! });
+      return tell(MISSES[misses % MISSES.length]!);
     }
     const full = next.named.at(-1)!;
     const [left, helped] = [CABINET.drawers - next.named.length, hinted.includes(full)];
     effect("drawer");
     react("right");
-    setMessage(`${full} opens a drawer${helped ? ", but Skip helped, so it earns nothing" : ""}. ${left > 0 ? `${left} to go.` : "That’s all ten."}`);
-    void say({ who: "rae", id: nameLine(topic, full) }, ...(left === 5 ? [{ who: "rae" as const, id: "names-half" }] : left === 0 ? [{ who: "rae" as const, id: "names-all" }] : []));
+    tell({ id: nameLine(topic, full), text: `${full}.` }, ...(helped ? ["helped"] : []), ...(left === 5 ? ["names-half"] : left === 0 ? ["names-all", `won-${drawerPoints(next)}`] : []));
     change(next);
   };
   const callSkip = () => {
     const next = askSkip(drawers);
-    setMessage("");
+    setMessage([]);
     effect("tap");
     void say({ who: "skip", id: factLine(topic, next.hinted.at(-1)!) });
     field.current?.focus({ preventScroll: true });
     change(next);
   };
   const giveUp = () => {
-    setMessage("");
     effect("crack");
-    void say({ who: "rae", id: "names-forced" });
+    tell("names-forced", `won-${points}`);
     change(forceOpen(drawers));
   };
 
@@ -163,7 +162,7 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
         <h2 id="panel-name"><Words id={listLine(list)} text={`${text}.`} /></h2>
         <p className="step">{named.length} of {CABINET.drawers}</p>
       </div>
-      {note && !over && <p className="rule">{note}</p>}
+      {note && !over && <p className="rule said"><Words id={ruleLine(list)} text={note} /></p>}
       <ol className="drawers">
         {Array.from({ length: CABINET.drawers }, (_, i) => {
           const player = players[i];
@@ -175,7 +174,6 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
         })}
       </ol>
       {hint && <Speech id={factLine(topic, hint)} who="skip" text={factAbout(hint)} />}
-      {over && <Speech id={forced ? "names-forced" : "names-all"} />}
       {!over && (
         <form className="answer" onSubmit={submit}>
           <input
@@ -193,7 +191,7 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
           <button className="main-button">Try it</button>
         </form>
       )}
-      <p className="verdict" role="status">{message} {over || named.length > 0 ? `${points} evidence from these drawers.` : ""}</p>
+      <Said className="verdict" status bits={message} />
       <div className="row tight">
         {over ? (
           <button ref={pull} className="main-button" onClick={open}>Look in the last drawer</button>
@@ -210,14 +208,13 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
 }
 
 /** What was in the last drawer. It sends Rae back to the museum. */
-function Slip({ evidence, most, back, hunt }: { evidence: number; most: number; back: () => void; hunt: () => void }) {
+function Slip({ back, hunt }: { back: () => void; hunt: () => void }) {
   useSay(["drawers-slip", "records-end"]);
   return (
     <>
       <h2 id="panel-name">The last drawer</h2>
       <Speech id="drawers-slip" text={LINES["drawers-slip"]!.text} />
       <Speech id="records-end" />
-      <p className="total"><strong>{evidence}</strong> of {most} evidence</p>
       <div className="row">
         <button className="main-button" onClick={hunt}>Go back to the museum</button>
         <button className="quiet-button" onClick={back}>Stay in the records room</button>
