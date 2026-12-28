@@ -1,7 +1,7 @@
 // The sounds of the story: recorded voices, effects made in the browser, and a quiet night in the background.
 import { useEffect, useState } from "react";
 import { note, noise, wakeSound } from "../../shared/sound";
-import { packOf, type PackId, type Speaker } from "./lines";
+import { isHelper, packOf, type PackId, type Speaker } from "./lines";
 import type { AreaId } from "./plot";
 
 type Pack = Record<string, { text: string; sound: string }>;
@@ -32,6 +32,8 @@ let hum: GainNode;
 let area: AreaId = "museum";
 let meter: AnalyserNode;
 let wave: Uint8Array<ArrayBuffer>;
+/** Voices on the phone go through here, which leaves only the thin middle of the sound. */
+let phone: BiquadFilterNode;
 let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
@@ -49,6 +51,13 @@ export function startAudio() {
   meter.fftSize = 512;
   wave = new Uint8Array(meter.fftSize);
   voices.connect(meter).connect(output);
+  phone = context.createBiquadFilter();
+  phone.type = "highpass";
+  phone.frequency.value = 420;
+  const thin = context.createBiquadFilter();
+  thin.type = "lowpass";
+  thin.frequency.value = 3300;
+  phone.connect(thin).connect(voices);
   night = context.createGain();
   night.gain.value = 0;
   night.gain.linearRampToValueAtTime(NIGHT, context.currentTime + 4);
@@ -145,11 +154,17 @@ export async function say(...cues: Cue[]) {
       continue;
     }
     if (mine !== turn) return;
+    const calling = isHelper(cue.who);
+    if (calling) {
+      effect("ring");
+      await new Promise((done) => setTimeout(done, 700));
+      if (mine !== turn) return;
+    }
     night.gain.setTargetAtTime(NIGHT * 0.45, context.currentTime, 0.15);
     await new Promise<void>((done) => {
       const source = context.createBufferSource();
       source.buffer = buffer;
-      source.connect(voices);
+      source.connect(calling ? phone : voices);
       source.onended = () => done();
       source.start();
       now = { cue, source, from: context.currentTime, length: buffer.duration };
@@ -206,7 +221,7 @@ export function useSpoken(id: string): number | null {
 }
 
 let foot = false;
-export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "clink" | "rub" | "floodlights" | "shimmer" | "footsteps" | "sting" | "siren" | "crowd" | "boards" | "rug" | "concrete" | "mat" | "tile";
+export type Effect = "tap" | "clue" | "page" | "right" | "wrong" | "skip" | "admit" | "locked" | "door" | "lamp" | "safe" | "drawer" | "crack" | "clink" | "rub" | "floodlights" | "shimmer" | "footsteps" | "sting" | "siren" | "crowd" | "ring" | "boards" | "rug" | "concrete" | "mat" | "tile";
 
 export function effect(name: Effect) {
   if (!sound || sound.context.state !== "running") return;
@@ -312,6 +327,10 @@ export function effect(name: Effect) {
     for (const [pitch, loud, late] of [[480, 0.5, 0], [900, 0.42, 0.25], [1500, 0.2, 0.5]] as const) noise(pitch, at + late, 4.2, loud, 0.6, 0.9);
     for (let i = 0; i < 46; i++) noise(1300 + Math.random() * 1500, at + 0.5 + Math.random() * 3.6, 0.03, 0.1 * Math.random(), 2);
     for (const [late, pitch] of [[0.9, 440], [1.25, 440], [1.6, 587.3]] as const) note(pitch, at + late, 0.3, 0.035, "sawtooth");
+  } else if (name === "ring") {
+    // The phone buzzes, and somebody picks up.
+    for (let i = 0; i < 9; i++) note(i % 2 ? 480 : 440, at + i * 0.045, 0.05, 0.09, "sine");
+    noise(2600, at + 0.56, 0.02, 0.3, 4);
   } else if (name === "skip") noise(1200, at, 0.22, 0.25, 0.8, 0.09);
   else if (name === "admit") chime([293.7, 440, 587.3, 698.5], 0.11, 0.12);
   else if (name === "locked") {

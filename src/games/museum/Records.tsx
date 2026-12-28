@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { LINES } from "./lines";
 import { askSkip, CABINET, drawerPoints, factAbout, factLine, forceOpen, isOpen, listLine, listOf, nameLine, nameOne, nextHint, openCabinet, playersIn, RECORD_TOPICS, RECORDS_IDS, topicOf, type Drawers } from "./records";
+import { CallButton } from "./Phone";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 
 const MISSES = ["names-no-0", "names-no-1", "names-no-2", "names-no-3"];
@@ -198,7 +199,7 @@ function Names({ drawers, change, back, react, open }: { drawers: Drawers; chang
           <button ref={pull} className="main-button" onClick={open}>Look in the last drawer</button>
         ) : (
           <>
-            {nextHint(drawers) && <button className="quiet-button" onClick={callSkip}>Call Skip (that name earns 0)</button>}
+            {nextHint(drawers) && <CallButton who="skip" call={callSkip}>(that name earns 0)</CallButton>}
             <button className="quiet-button" onClick={giveUp}>I don’t know any more</button>
             <button className="quiet-button" onClick={back}>Come back later</button>
           </>

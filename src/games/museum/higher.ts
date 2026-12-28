@@ -118,6 +118,13 @@ export function winner(game: Game): { card: Card; wins: number; retires: boolean
   return { card, wins, retires: wins >= HIGHER.retiresAfter };
 }
 
+/** Chase's second try: one wrong call is forgotten, and there is one more to make. */
+export function secondTry(game: Game, random: () => number = Math.random): Game {
+  const wrong = game.turns.findLastIndex((turn) => !turn.right && !turn.forgiven);
+  if (!isDone(game) || wrong < 0) return game;
+  return nextPlayer({ ...game, turns: game.turns.map((turn, i) => (i === wrong ? { ...turn, forgiven: true } : turn)) }, random);
+}
+
 /** Brings on the next player, or a new list if the winner retires or nobody is left to play them. */
 export function nextPlayer(game: Game, random: () => number = Math.random): Game {
   if (!game.called || isDone(game)) return game;

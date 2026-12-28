@@ -1,6 +1,8 @@
 import { useEffect } from "react";
+import boomerFace from "./files/boomer.jpg";
 import buyerFace from "./files/buyer.jpg";
 import captainFace from "./files/captain.jpg";
+import chaseFace from "./files/chase.jpg";
 import commentatorFace from "./files/commentator.jpg";
 import curatorFace from "./files/curator.jpg";
 import groundsmanFace from "./files/groundsman.jpg";
@@ -8,7 +10,7 @@ import ownerFace from "./files/owner.jpg";
 import raeFace from "./files/rae.jpg";
 import skipFace from "./files/skip.jpg";
 import { hush, say, useSpoken, type Cue } from "./audio";
-import { LINES, type Speaker } from "./lines";
+import { isHelper, LINES, type Speaker } from "./lines";
 
 export const PEOPLE: Record<Speaker, { name: string; face: string }> = {
   rae: { name: "Rae", face: raeFace },
@@ -19,6 +21,8 @@ export const PEOPLE: Record<Speaker, { name: string; face: string }> = {
   owner: { name: "Ranjit Bhandari", face: ownerFace },
   buyer: { name: "The buyer", face: buyerFace },
   skip: { name: "Skip", face: skipFace },
+  boomer: { name: "Boomer", face: boomerFace },
+  chase: { name: "Chase", face: chaseFace },
 };
 
 /** Lights up each word as it is said. The whole line can always be read. */
@@ -41,9 +45,9 @@ export function Speech({ id, text = LINES[id]!.text, who = LINES[id]!.who }: { i
   const speaking = useSpoken(id) !== null;
   const { name, face } = PEOPLE[who];
   return (
-    <div className={`says ${who}${speaking ? " speaking" : ""}`}>
+    <div className={`says ${who}${isHelper(who) ? " phoned" : ""}${speaking ? " speaking" : ""}`}>
       <img src={face} alt="" width="60" height="60" />
-      <p className="speech"><span className="unseen">{name}: </span><Words id={id} text={text} /></p>
+      <p className="speech">{isHelper(who) ? <span className="caller">{name}, on the phone<span className="unseen">: </span></span> : <span className="unseen">{name}: </span>}<Words id={id} text={text} /></p>
     </div>
   );
 }

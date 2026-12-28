@@ -9,7 +9,10 @@ import type { Ending } from "./finale";
 import { AREAS, CLUES, CUP_SEASONS, liesOf, onTheCup, SEASONS, winners, type AreaId } from "./plot";
 import { SAFE_IDS, safeLines, type SafeId } from "./safe";
 
-export type Speaker = "rae" | "skip" | "buyer" | SuspectId;
+/** The friends Rae can phone. */
+export type Helper = "skip" | "boomer" | "chase";
+export const isHelper = (who: string): who is Helper => who === "skip" || who === "boomer" || who === "chase";
+export type Speaker = "rae" | Helper | "buyer" | SuspectId;
 export interface Line {
   who: Speaker;
   text: string;
@@ -148,6 +151,24 @@ const SHELF: Record<string, Line> = {
   "shelf-end": rae("So I’ve got the cup. But the buyer’s still on the way, and somebody’s going to be very surprised to see me."),
 };
 
+/** The phone calls. Skip's are with the games he helps in. */
+const CALLS: Record<string, Line> = {
+  friends: rae("If I get stuck, I can phone a friend. Each of them picks up once."),
+  "boomer-curator": { who: "boomer", text: "Rae! It’s one of these two. I’d bet my best bat on it!" },
+  "boomer-groundsman": { who: "boomer", text: "Easy! It has to be one of these. Come on, swing hard!" },
+  "boomer-captain": { who: "boomer", text: "Ha! I know this one! Well, nearly. It’s one of these two." },
+  "boomer-higher": { who: "boomer", text: "Higher! Always go big, my friend!" },
+  "boomer-lower": { who: "boomer", text: "Lower. And you know I never say that!" },
+  "time-up": rae("I’m out of time. But Chase never gives up on anything."),
+  "chase-curator": { who: "chase", text: "It’s not over yet. Keep him talking, Rae!" },
+  "chase-groundsman": { who: "chase", text: "I’ve won games from worse than this. Go again!" },
+  "chase-captain": { who: "chase", text: "Don’t stop now. One more push, and he’ll crack!" },
+  "last-call": rae("I didn’t get them all. But Chase always says there’s time for one more."),
+  "chase-commentator": { who: "chase", text: "One wrong? Forget it. Here comes another ball." },
+  "shelf-nearly": rae("Something’s still in the wrong place. I could leave it like this, or I could call Chase."),
+  "chase-shelf": { who: "chase", text: "It’s not over! Never settle for that. Take one more look." },
+};
+
 /** The pictures behind the last scene and after it. */
 export type EndScene = "buyer" | "five" | "accused" | "caught" | "free" | "final";
 /** How the story ends, by how strong the case is: the pictures, each with the line that Rae says over it. */
@@ -198,7 +219,7 @@ const ENDING: Record<string, Line> = {
 /** What everybody did next. */
 export const afterLine = (who: SuspectId, ending: Ending): string => (who === "owner" ? `after-owner-${ending}` : `after-${who}`);
 
-export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF, ...ENDING };
+export const LINES: Record<string, Line> = { ...FILM, ...STORY, ...TUNNEL, ...DRESSING, ...PRESS, ...SUITE, ...RECORDS, ...SHELF, ...CALLS, ...ENDING };
 /** Every lie the captain tells has a line with its name, and another for when he is caught. */
 export const CLAIMS = liesOf("captain");
 
@@ -215,8 +236,8 @@ const FAMILIES = {
   "world-wickets": /-wc-(top-)?wickets/,
   worlds: /-wc-/,
 };
-export type PackId = "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | "ending" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
-export const PACK_IDS = ["film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", "ending", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
+export type PackId = "calls" | "film" | "story" | "tunnel" | "dressing" | "press" | "suite" | "records" | "shelf" | "ending" | NumbersId | SafeId | RecordsId | OrderId | keyof typeof FAMILIES;
+export const PACK_IDS = ["calls", "film", "story", "tunnel", "dressing", "press", "suite", "records", "shelf", "ending", ...Object.keys(NUMBERS), ...SAFE_IDS, ...RECORDS_IDS, ...ORDER_IDS, ...Object.keys(FAMILIES)] as PackId[];
 
 const LIST_PACKS = new Map<string, SafeId | RecordsId | OrderId>([
   ...ORDER_IDS.flatMap((topic) => Object.keys(orderLines(topic)).map((id) => [id, topic] as const)),
@@ -235,6 +256,7 @@ export function packOf(id: string): PackId {
   if (id in SUITE || id.startsWith("cup-fake-")) return "suite";
   if (id in RECORDS) return "records";
   if (id in SHELF) return "shelf";
+  if (id in CALLS) return "calls";
   if (id in ENDING || /^end-(ask|real)-\d+$/.test(id)) return "ending";
   const list = LIST_PACKS.get(id);
   if (list) return list;

@@ -4,7 +4,8 @@ import { effect, fetchVoices, hush, say } from "./audio";
 import { CASE } from "./Finale";
 import { endingFor } from "./finale";
 import { total } from "./higher";
-import { askTotal, cardLine, inOrder, lift, lockIn, moveCard, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, orderTopic, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
+import { askTotal, cardLine, inOrder, lift, check, lockIn, tryAgain, moveCard, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, orderTopic, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
+import { CallButton } from "./Phone";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 
 export function Order({ shelf, change, back, react, evidence, most, over, close }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const step = shelf === null ? "choose" : shelf.points === null ? "cards" : shelf.lifted ? "found" : "told";
+  const step = shelf === null ? "choose" : shelf.points === null ? (shelf.second === "asked" ? "nearly" : "cards") : shelf.lifted ? "found" : "told";
   const was = useRef(step);
   useEffect(() => {
     if (was.current === step) return;
@@ -38,6 +39,7 @@ export function Order({ shelf, change, back, react, evidence, most, over, close 
           back={back}
           choose={(id) => {
             effect("tap");
+            void fetchVoices("calls").catch(() => {});
             void fetchVoices(id).catch(() => {});
             react("start");
             change(newShelf(id));
@@ -49,11 +51,20 @@ export function Order({ shelf, change, back, react, evidence, most, over, close 
           back={back}
           change={change}
           done={() => {
-            const next = lockIn(shelf!);
+            const next = check(shelf!);
             const good = pairsRight(next.stat, next.names) >= PAIRS * 0.7;
             effect(good ? "right" : "wrong");
             react(good ? "right" : "wrong");
             change(next);
+          }}
+        />
+      ) : step === "nearly" ? (
+        <Nearly
+          shelf={shelf!}
+          again={() => change(tryAgain(shelf!))}
+          settle={() => {
+            effect("tap");
+            change(lockIn(shelf!));
           }}
         />
       ) : step === "told" ? (
@@ -110,7 +121,7 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
   const heading = `${orderStat(stat)}. Fewest first.`;
 
   useEffect(() => {
-    void say({ who: "rae", id: statLine(stat) });
+    void say(shelf.second === "taken" ? { who: "chase", id: "chase-shelf" } : { who: "rae", id: statLine(stat) });
     return hush;
   }, []);
 
@@ -197,14 +208,14 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
         ))}
       </ol>
       <p className="end" aria-hidden="true">Most</p>
-      {hinted && <Speech id="shelf-skip" />}
+      {hinted ? <Speech id="shelf-skip" /> : shelf.second === "taken" && <Speech id="chase-shelf" />}
       <p className="unseen" role="status">{message}</p>
       <div className="row tight">
         <button className="main-button" onClick={done}>That’s the order</button>
         {!hinted && (
-          <button
-            className="quiet-button"
-            onClick={() => {
+          <CallButton
+            who="skip"
+            call={() => {
               const next = askTotal(shelf);
               effect("tap");
               setMessage(`${next.hinted} has ${total(valueOf(stat, next.hinted!))}.`);
@@ -212,10 +223,25 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
               change(next);
             }}
           >
-            Call Skip for one total ({ORDER.hintCost} evidence)
-          </button>
+            for one total ({ORDER.hintCost} evidence)
+          </CallButton>
         )}
         <button className="quiet-button" onClick={back}>Come back later</button>
+      </div>
+    </>
+  );
+}
+
+/** Not every card is right, but Chase can still be called. */
+function Nearly({ shelf, again, settle }: { shelf: Shelf; again: () => void; settle: () => void }) {
+  return (
+    <>
+      <h2 id="panel-name">{orderStat(shelf.stat)}</h2>
+      <Speeches ids={["shelf-nearly"]} />
+      <p className="verdict"><strong>{pairsRight(shelf.stat, shelf.names)}</strong> of {PAIRS} pairs are the right way round.</p>
+      <div className="row tight">
+        <CallButton who="chase" call={again}>for a second try</CallButton>
+        <button className="quiet-button" onClick={settle}>Leave it like this</button>
       </div>
     </>
   );

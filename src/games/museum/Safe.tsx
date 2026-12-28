@@ -6,6 +6,7 @@ import { SUSPECTS } from "./interview";
 import { Told, type Reaction } from "./Interview";
 import type { Talk } from "./plot";
 import { factAbout, factLine, listLine, missing, nameLine, newSafe, SAFE, safePoints, title, type SafeId } from "./safe";
+import { CallButton } from "./Phone";
 import { Speech, Speeches, Words } from "./Speech";
 
 const WHO = "owner";
@@ -192,7 +193,7 @@ function Names({ topic, first, spare, react, light, finish }: { topic: SafeId; f
           <button ref={open} className="main-button" onClick={() => finish(points)}>Open the safe</button>
         ) : (
           <>
-            {canHint && <button className="quiet-button" onClick={callSkip}>Call Skip for a hint ({SAFE.hintCost} evidence)</button>}
+            {canHint && <CallButton who="skip" call={callSkip}>for a hint ({SAFE.hintCost} evidence)</CallButton>}
             <button className="quiet-button" onClick={giveUp}>I don’t know the rest</button>
           </>
         )}

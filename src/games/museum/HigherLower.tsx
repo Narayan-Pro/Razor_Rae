@@ -1,11 +1,12 @@
 // The commentator's game: whose total is higher? The winner stays on, and he lets things slip as he loses.
 import { useEffect, useRef, useState } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
-import { askLine, callsMade, HIGHER, isDone, listLine, makeCall, newGame, nextPlayer, rightCalls, statName, tellLine, total, winner, type Call, type Card, type Game, type NumbersId } from "./higher";
+import { askLine, callsMade, HIGHER, isDone, listLine, makeCall, newGame, nextPlayer, rightCalls, secondTry, statName, tellLine, total, winner, type Call, type Card, type Game, type NumbersId } from "./higher";
 import { INTERVIEW, SUSPECTS, told, untilNext } from "./interview";
 import { Told, type Reaction } from "./Interview";
 import type { Talk } from "./plot";
-import { Speeches } from "./Speech";
+import { CallButton, Friends } from "./Phone";
+import { Speech, Speeches } from "./Speech";
 
 const WHO = "commentator";
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -24,7 +25,10 @@ interface Props {
 export function HigherLower({ opening, spare, done, back, react, hold, finish }: Props) {
   const { name, job, topics } = SUSPECTS[WHO];
   const [playing, setPlaying] = useState<{ topic: NumbersId; game: Game } | null>(null);
-  useEffect(() => () => hold(false), []);
+  useEffect(() => {
+    void fetchVoices("calls").catch(() => {});
+    return () => hold(false);
+  }, []);
 
   if (done) return <Told who={WHO} right={done.right} of="call" back={back} />;
   if (playing) {
@@ -51,6 +55,7 @@ export function HigherLower({ opening, spare, done, back, react, hold, finish }:
         <li><strong>{INTERVIEW.pointsPerAnswer}</strong> evidence per right call</li>
         {spare > 0 && <li><strong>{spare}</strong> wrong call won’t count</li>}
       </ul>
+      <Friends boomer="shouts higher or lower" chase="gets you one more call at the end" />
       <p className="question" id="topic-name">Which numbers will you take on?</p>
       <div className="choices topics" role="group" aria-labelledby="topic-name">
         {topics.map(({ id, name: title, about }) => (
@@ -81,18 +86,26 @@ export function HigherLower({ opening, spare, done, back, react, hold, finish }:
 function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game; react: Props["react"]; finish: (right: number) => void }) {
   const [game, setGame] = useState(first);
   const buttons = useRef<HTMLDivElement>(null);
+  /** The player that Boomer has called about. */
+  const [bold, setBold] = useState<string | null>(null);
+  const [chased, setChased] = useState(false);
+  const chaseSpeaks = useRef(false);
   const { left, next, called, wins } = game;
   const right = rightCalls(game);
   const slip = untilNext(WHO, right);
   const stat = statName(left.stat);
   const best = winner(game);
   const newList = game.wins === 0;
+  /** The calls are over, but Chase can still be called. */
+  const lastChance = isDone(game) && right < HIGHER.calls && !chased;
+  const tip = `boomer-${next.value > left.value ? "higher" : "lower"}`;
 
   // The button that was pressed is replaced each time, so give the keyboard the first of the new ones.
   useEffect(() => buttons.current?.querySelector("button")?.focus({ preventScroll: true }), [called]);
   useEffect(() => {
     const cue = (id: string) => ({ who: WHO, id }) as const;
-    if (!called) void say(...(newList ? [cue(listLine(left.stat)), cue(tellLine(left))] : []), cue(askLine(topic, next)));
+    if (!called) void say(...(chaseSpeaks.current ? [{ who: "chase", id: "chase-commentator" } as const] : []), ...(newList ? [cue(listLine(left.stat)), cue(tellLine(left))] : []), cue(askLine(topic, next)));
+    if (!called) chaseSpeaks.current = false;
   }, [left, next, called]);
   useEffect(() => hush, []);
 
@@ -105,7 +118,7 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
     react(ok ? "right" : "wrong");
     effect(!ok ? "wrong" : told(WHO, now).length > told(WHO, right).length ? "admit" : "right");
     const misses = after.turns.length - now;
-    void say({ who: WHO, id: ok ? `${WHO}-yes-${(now - 1) % yes.length}` : `${WHO}-no-${(misses - 1) % no.length}` }, { who: WHO, id: tellLine(next) });
+    void say({ who: WHO, id: ok ? `${WHO}-yes-${(now - 1) % yes.length}` : `${WHO}-no-${(misses - 1) % no.length}` }, { who: WHO, id: tellLine(next) }, ...(isDone(after) && now < HIGHER.calls && !chased ? [{ who: "rae", id: "last-call" } as const] : []));
   };
   const goOn = () => {
     if (isDone(game)) return finish(right);
@@ -131,7 +144,7 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
       <p className="verdict" role="status">
         {!called && (
           <>
-            Does {next.name} have more {stat} than {left.name}, or fewer? {slip !== null && `${slip} more right and he lets something slip.`}
+            Does {next.name} have more {stat} than {left.name}, or fewer? {slip !== null && bold !== next.name && `${slip} more right and he lets something slip.`}
           </>
         )}
         {called && (
@@ -142,7 +155,19 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
           </>
         )}
       </p>
-      <div className="row calls" ref={buttons}>
+      {bold === next.name && !called && <Speech id={tip} />}
+      {lastChance && <Speech id="last-call" />}
+      <div className={lastChance ? "row tight" : "row calls"} ref={buttons}>
+        {lastChance && (
+          <CallButton
+            who="chase"
+            call={() => {
+              chaseSpeaks.current = true;
+              setChased(true);
+              setGame(secondTry(game));
+            }}
+          />
+        )}
         {called ? (
           <button key="on" className="main-button" onClick={goOn}>{isDone(game) ? "Hear what he says" : best.retires ? "New list" : "Next player"}</button>
         ) : (
@@ -152,6 +177,18 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
           </>
         )}
       </div>
+      {bold === null && !called && (
+        <div className="row tight">
+          <CallButton
+            who="boomer"
+            call={() => {
+              setBold(next.name);
+              void say({ who: "boomer", id: tip });
+              buttons.current?.querySelector("button")?.focus({ preventScroll: true });
+            }}
+          />
+        </div>
+      )}
     </>
   );
 }

@@ -16,6 +16,7 @@ import { Order } from "./Order";
 import { Records } from "./Records";
 import { Safe } from "./Safe";
 import { boardFound, CLAIMS, cupFake, LINES } from "./lines";
+import { CallButton } from "./Phone";
 import { Speech, Speeches, useSay, Words } from "./Speech";
 import {
   accusations,
@@ -1000,9 +1001,9 @@ function Board(props: {
       <p className="verdict" role="status">{message || `Worth ${boardWorth(state)} evidence`}</p>
       <div className="row">
         {!state.hinted && (
-          <button className="quiet-button" onClick={() => { setMessage(""); hint(); }}>
-            Call Skip for a hint ({boardWorth(state) - boardWorth(callSkip(state))} evidence)
-          </button>
+          <CallButton who="skip" call={() => { setMessage(""); hint(); }}>
+            for a hint ({boardWorth(state) - boardWorth(callSkip(state))} evidence)
+          </CallButton>
         )}
         <button className="quiet-button" onClick={back}>Come back later</button>
       </div>

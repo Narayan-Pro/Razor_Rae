@@ -56,6 +56,8 @@ export interface Shelf {
   names: string[];
   /** The player Skip gave the total of. */
   hinted: string | null;
+  /** Chase offers a second try if the first is not right, and can only be called once. */
+  second: "asked" | "taken" | null;
   /** The evidence, once the player has said that the order is right. */
   points: number | null;
   /** Rae has picked up the cups, and found the real one. */
@@ -86,7 +88,7 @@ export function newShelf(topic: OrderId, random: () => number = Math.random): Sh
   // Turned round, a lucky start becomes an unlucky one.
   if (pairsRight(stat, names) > PAIRS / 2) names = names.reverse();
   while (pairsRight(stat, names) > ORDER.headStart) names = shuffle(names, random);
-  return { stat, names, hinted: null, points: null, lifted: false };
+  return { stat, names, hinted: null, second: null, points: null, lifted: false };
 }
 
 export const inOrder = ({ stat, names }: Shelf): string[] => [...names].sort((a, b) => valueOf(stat, a) - valueOf(stat, b));
@@ -104,6 +106,11 @@ export function moveCard(shelf: Shelf, name: string, to: number): Shelf {
 /** Skip knows the total in the middle, which helps with the most pairs. */
 export const askTotal = (shelf: Shelf): Shelf => (shelf.points !== null || shelf.hinted ? shelf : { ...shelf, hinted: inOrder(shelf)[Math.floor(shelf.names.length / 2)]! });
 
+/** The player says the order is right. The first time that it is not, Chase can still be called. */
+export const check = (shelf: Shelf): Shelf => (shelf.second === null && pairsRight(shelf.stat, shelf.names) < PAIRS ? { ...shelf, second: "asked" } : lockIn(shelf));
+
+export const tryAgain = (shelf: Shelf): Shelf => (shelf.second === "asked" && shelf.points === null ? { ...shelf, second: "taken" } : shelf);
+
 export const lockIn = (shelf: Shelf): Shelf =>
   shelf.points !== null ? shelf : { ...shelf, points: Math.max(0, pairsRight(shelf.stat, shelf.names) * ORDER.pairPoints - (shelf.hinted ? ORDER.hintCost : 0)) };
 
@@ -116,7 +123,7 @@ export function readShelf(saved: Partial<Shelf> | null | undefined): Shelf | nul
   const names = [...new Set(saved.names)];
   if (names.length !== ORDER.players || !names.every((name) => pool(stat).some((player) => player.name === name))) return null;
   const points = Number.isInteger(saved.points) && saved.points! >= 0 && saved.points! <= PAIRS ? saved.points! : null;
-  return { stat, names, hinted: names.includes(saved.hinted!) ? saved.hinted! : null, points, lifted: points !== null && saved.lifted === true };
+  return { stat, names, hinted: names.includes(saved.hinted!) ? saved.hinted! : null, second: saved.second === "asked" || saved.second === "taken" ? saved.second : null, points, lifted: points !== null && saved.lifted === true };
 }
 
 const slug = (name: string) => name.toLowerCase().replace(/[^a-z]+/g, "-");
