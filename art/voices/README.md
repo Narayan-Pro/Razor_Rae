@@ -10,6 +10,7 @@ Rae also reads the rules, the score, the notebook and what to do next. Those wor
 in whole sentences for each number, so that nothing has to be spoken by the browser's own voice. If a screen shows new words, add a line for them there.
 
 The effects and the night in the background are made in the browser, in `src/games/museum/audio.ts`.
+The music and the crowd are recordings in `src/games/museum/music/`, made by the scripts in `art/music/`.
 
 ## Recording again after changing a line
 

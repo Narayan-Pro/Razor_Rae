@@ -51,9 +51,11 @@ def make_owner(textures=True,down=27):
     b,o,rig=make(brow=BROW,hair=HAIR,textures=False,painter=painter if textures else None,down=down,skin=SKIN,outfit="male_elegantsuit01",shoes="shoes01",macro=BODY,face=FACE_)
     o["outfit"].data.materials.clear(); o["outfit"].data.materials.append(mat("suit",tex="out/outfit.jpg",normal="out/outfit_n.jpg",rough=.9)); bpy.data.objects.remove(o.pop("hair")); shoulders(o,rig); return b,o,rig
 def owner_clips(rig):
-    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}
-    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,flat=True,twist=20,apart=3.6); A["think"]=M.clip("think","111_28",r(288,384),loop=16,flat=True,apart=1.4)
-    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,level=True,flat=True,apart=1.4); return A
+    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}; feet=dict(plant=(0.12,13,(.0,.02)))
+    # one hand held in the other, in front of him
+    front={sd:dict(at=(g*.085,-.235-.04*(g<0),-.035),elbow=(g*.9,.25,-.1),fingers=(-g*.7,.0,-.7),palm=(-g*.2,1,0),grip=1.7,to="pelvis") for sd,g in(("l",1),("r",-1))}
+    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,hands=front,**feet); A["think"]=M.clip("think","111_28",r(288,384),loop=16,**feet)
+    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,hands=move.hips(),**feet); return A
 if __name__=="__main__":
     try:
         setup(); b,o,rig=make_owner(); A=owner_clips(rig); s=bpy.context.scene; c=studio(400,560,12)

@@ -200,7 +200,7 @@ def evening(k=1):
 def go():
     if name=="ground": stadium(); view((-9,-99,27),(1,0,3.5),24) if not TALL else view((-3,-86.5,25),(0,0,15),14)
     if name=="rae":
-        stadium(); person("rae","think",.35,(0,-40,0),-14,{"smile":.4}); lights(.24)
+        stadium(); person("rae","proud",.35,(0,-40,0),-14,{"smile":.4}); lights(.24)
         # the light comes from one side, as it would under the lamps
         area((1.7,-42.0,2.6),(0,-40,1.60),.8,125,"ffe6c8"); area((-2.2,-41.4,1.9),(0,-40,1.5),1.4,20,"a9c4ff"); spot((-1.9,-37.8,2.9),(0,-40,1.5),420,50,"dfe8ff",.2); spot((2.0,-38.0,2.9),(0,-40,1.5),260,50,"dfe8ff",.2)
         view((-.75,-42.5,1.50),(-.32,-40,1.50),50,1.4) if not TALL else view((-.1,-43.0,1.45),(0,-40,1.22),36,1.6)
@@ -250,7 +250,7 @@ def go():
         case(118); lights(.8); person("rae","think",.5,(cx+1.0,cy-.10,0),-62,{"brows":.7,"open":.2})
         view((cx-1.15,cy-2.75,1.62),(cx+.42,cy,1.30),30,4) if not TALL else view((cx-.95,cy-3.3,1.6),(cx+.42,cy,1.18),30,4)
     if name=="five":
-        tidy(); lights(.16); gone("shade"); W_=[("curator","think",.4,8,{"brows":.7}),("captain","stand",.3,6,{"frown":.6}),("owner","proud",.4,0,{"frown":.7}),("commentator","think",.5,-6,{"smile":.4}),("groundsman","proud",.5,-8,{"frown":.8})]
+        tidy(); lights(.16); gone("shade"); W_=[("curator","stand",.4,8,{"brows":.7}),("captain","stand",.3,6,{"frown":.6}),("owner","stand",.4,0,{"frown":.7}),("commentator","think",.5,-6,{"smile":.4}),("groundsman","proud",.5,-8,{"frown":.8})]
         L=[(-1.62,.1),(-.80,-.28),(.04,.12),(.86,-.28),(1.66,.1)] if not TALL else [(-.86,.62),(-.46,-.62),(.02,.30),(.52,-.50),(.98,.55)]
         # an empty corner of the museum, with only the light above
         for o in list(D.objects):

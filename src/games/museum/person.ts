@@ -235,6 +235,8 @@ export class Person {
       if (name === "walk") action.timeScale = 0;
       else if (calm) action.timeScale = 0;
       else if (name === "crouch" || name === "cheer" || name === "proud") action.timeScale = 0.55;
+      // Nobody sways in step with anybody else.
+      if (name !== "walk" && !calm) action.time = Math.random() * clip.duration;
       this.clips.set(name, { action, share: name === "stand" ? 1 : 0 });
     }
     this.update(0.001, 0);

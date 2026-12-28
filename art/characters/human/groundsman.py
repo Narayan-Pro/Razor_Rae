@@ -1,12 +1,12 @@
 # Builds the groundsman: a sturdy, sunburnt man in muddy green overalls, with a greying beard. Run it in his own working folder.
 from hero import *
 from PIL import Image,ImageFilter
-FACE_={"head/head-square":.55,"nose/nose-scale-horiz-incr":.45,"nose/nose-hump-incr":.15,"chin/chin-width-incr":.35,"eyebrows/eyebrows-trans-down":.35,"torso/torso-scale-horiz-decr":.25}
+FACE_={"head/head-square":.55,"nose/nose-scale-horiz-incr":.45,"nose/nose-hump-incr":.15,"chin/chin-width-incr":.35,"eyebrows/eyebrows-trans-down":.35,"torso/torso-scale-horiz-incr":.35}
 BODY=dict(gender=1.0,age=.74,muscle=.62,weight=.66,proportions=.55,height=.47,race=dict(asian=.2,caucasian=.6,african=.2))
 SKIN="middleage_lightskinned_male_diffuse2"; HAIR="short02"; BROW="eyebrow001"; SUIT="male_worksuit01"
 load=lambda f,n=2048:np.asarray(Image.open(f).convert("RGB").resize((n,n),Image.LANCZOS)).astype(float)/255
 soft=lambda a,r:np.asarray(Image.fromarray((np.clip(a,0,1)*255).astype("uint8")).filter(ImageFilter.GaussianBlur(r))).astype(float)/255
-def overalls(ob):
+def overalls(ob,rig):
     A=f"assets/clothes/{SUIT}/{SUIT}_"; d=load(A+"diffuse.png"); L=d@[.3,.59,.11]; st=paint.st; N=2048
     ao=np.asarray(Image.open(A+"ao.png").convert("L").resize((N,N))).astype(float)/255
     uv,t,co,vi=tri(ob); P,hit=paint.spread(uv,t,co[vi],N); x,y,z=np.moveaxis(P,-1,0)
@@ -20,7 +20,12 @@ def overalls(ob):
     green=green*(1-mud)+np.array([.20,.135,.08])*(.8+.2*det)[...,None]*mud
     # a checked work shirt, drawn from the front so the lines hang straight
     s=lambda q,p,w:(np.abs((q/p)%1-.5)<w)*1.
-    a=soft(np.maximum(s(x,.05,.17),0),1.2); b=soft(s(z,.05,.17),1.2); c1=soft(s(x+.0125,.05,.028),.8); c2=soft(s(z+.0125,.05,.028),.8)
+    # on the sleeves the checks run along and around the arm, from a seam at the shoulder
+    u,v_=x.copy(),z.copy()
+    for sd,g in(("l",1),("r",-1)):
+        q=rig.data.bones[f"upperarm_{sd}"]; top,end=np.array(q.head_local),np.array(q.tail_local); d=(end-top)/np.linalg.norm(end-top); w=P-top; along=w@d; off=w-along[...,None]*d; e1=np.cross(d,[0,1.,0]); e1/=np.linalg.norm(e1); turn=np.arctan2(off@e1,off[...,1]); arm=along>-.004
+        arm&=(x*g>top[0]*g-.02)&(np.linalg.norm(off,axis=-1)<.12); u=np.where(arm,turn/(2*np.pi)*.05*8,u); v_=np.where(arm,along,v_)
+    a=soft(s(u,.05,.17),1.2); b=soft(s(v_,.05,.17),1.2); c1=soft(s(u+.0125,.05,.028),.8); c2=soft(s(v_+.0125,.05,.028),.8)
     base=np.array([.56,.50,.40]); red=np.array([.36,.10,.07]); k=(a+b)[...,None]*.5; shirt=base*(1-k)+red*k; ln=np.clip(c1+c2,0,1)[...,None]*.55; shirt=shirt*(1-ln)+np.array([.10,.09,.12])*ln
     shirt=shirt*(1+.05*paint.fuzz(N,.7))[...,None]*(.5+.5*ao)[...,None]
     c=np.where(L[...,None]<.2,d*.8,d*.6); c=c*(1-blue[...,None])+green*blue[...,None]; c=c*(1-white[...,None])+shirt*white[...,None]
@@ -46,15 +51,20 @@ def painter(b,o,lips):
     paint.normals(np.clip(.5+(f-soft(f,9))*1.2+bb*.5,0,1),2.2).save("out/skin_n.jpg",quality=85)
     paint.rest(BROW,HAIR); paint.cut(f"assets/hair/{HAIR}/{HAIR}_diffuse.png","hair",1024,[.026,.022,.019]); paint.cut(f"assets/eyebrows/{BROW}/{BROW}.png","brows",512,[.045,.036,.03])
     q=load("assets/clothes/shoes01/shoes01_diffuse.png",512); mm=(paint.st(-.6,1.0,paint.fuzz(512,7)))[...,None]*.7; Image.fromarray(((q*.6*(1-mm)+np.array([.24,.17,.10])*mm).clip(0,1)*255).astype("uint8")).save("out/shoes.jpg",quality=88)
-    overalls(o["outfit"])
+    overalls(o["outfit"],b.parent)
+def shoulders(o,rig):
+    """Broad, square shoulders under the shirt."""
+    j=np.array(rig.data.bones["upperarm_l"].head_local); st=paint.st
+    for v in o["outfit"].data.vertices:
+        x=abs(v.co.x); w=float(st(j[0]-.10,j[0]-.01,x)*(1-st(j[0]+.02,j[0]+.085,x))*st(j[2]-.05,j[2]+.03,v.co.z)); v.co.z+=.016*w
 def make_groundsman(textures=True,down=27):
     if not os.path.exists("out/whites.jpg"): [Image.new("RGB",(4,4)).save(f"out/{n}.jpg") for n in("whites","whites_n")]
     b,o,rig=make(brow=BROW,hair=HAIR,painter=painter if textures else None,textures=False,down=down,skin=SKIN,outfit=SUIT,shoes="shoes01",macro=BODY,face=FACE_)
-    o["outfit"].data.materials.clear(); o["outfit"].data.materials.append(mat("overalls",tex="out/outfit.jpg",normal="out/outfit_n.jpg",rough=.95)); return b,o,rig
+    o["outfit"].data.materials.clear(); shoulders(o,rig); o["outfit"].data.materials.append(mat("overalls",tex="out/outfit.jpg",normal="out/outfit_n.jpg",rough=.95)); return b,o,rig
 def groundsman_clips(rig):
-    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}
-    A["stand"]=M.clip("stand","111_28",r(100,250),loop=20,flat=True,twist=20,apart=4); A["think"]=M.clip("think","111_28",r(288,384),loop=16,flat=True,apart=2)
-    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,level=True,flat=True); return A
+    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}; feet=dict(plant=(0.125,13,(.02,-.02)))
+    A["stand"]=M.clip("stand","111_28",r(100,250),loop=20,twist=20,drop=1,**feet); A["think"]=M.clip("think","111_28",r(288,384),loop=16,drop=1,**feet)
+    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,hands=move.hips(),drop=1,**feet); return A
 if __name__=="__main__":
     try:
         setup(); b,o,rig=make_groundsman(); A=groundsman_clips(rig); s=bpy.context.scene; c=studio(400,560,16)

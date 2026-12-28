@@ -243,6 +243,36 @@ describe("the stolen cup", () => {
   });
 });
 
+describe("getting about", () => {
+  it("walks to everything without a long way round", () => {
+    for (const area of areaIds) {
+      const spots = [STARTS[area], ...AREAS[area].places.map((id) => PLACES[id].stand)];
+      for (const from of spots) {
+        for (const to of spots) {
+          let walked = 0;
+          let at: { x: number; z: number } = from;
+          for (const next of findPath(FLOORS[area], from, to)) {
+            walked += Math.hypot(next.x - at.x, next.z - at.z);
+            at = next;
+          }
+          const straight = Math.hypot(from.x - to.x, from.z - to.z);
+          expect(walked, `${area}: ${JSON.stringify(from)} to ${JSON.stringify(to)}`).toBeLessThan(straight + 1.3);
+        }
+      }
+    }
+  });
+  it("goes from the old match balls straight to the curator", () => {
+    expect(findPath(FLOORS.museum, PLACES.balls.stand, PLACES.curator.stand)).toHaveLength(1);
+  });
+  it("leaves out the rooms on the way when the story goes on further away", () => {
+    const records = { ...newCase(), finished: true, drawers: { ...openCabinet("names-ipl"), forced: true } };
+    for (const area of ["records", "suite", "press", "dressing"] as const) expect(nextStep({ ...records, area })!.far).toBe("museum");
+    expect(nextStep({ ...records, area: "tunnel" })!.far).toBeUndefined();
+    expect(nextStep({ ...records, area: "museum" })!.place).toBe("shelf");
+    expect(RETURNS.museum).toHaveProperty("records");
+  });
+});
+
 describe("what to do next", () => {
   /** Does what the guide says, and nothing else, until there is nothing left to do. */
   const follow = (start: Case): { state: Case; steps: string[] } => {

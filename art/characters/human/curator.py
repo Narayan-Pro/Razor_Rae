@@ -59,9 +59,11 @@ def make_curator(textures=True,hair=None,down=27):
     b,o,rig=make(brow=BROW,hair=HAIR,textures=False,painter=painter if textures else None,down=down,skin=SKIN,outfit="male_elegantsuit01",shoes="shoes01",macro=BODY,face=FACE_)
     o["outfit"].data.materials.clear(); o["outfit"].data.materials.append(mat("suit",tex="out/outfit.jpg",normal="out/outfit_n.jpg",rough=.9)); glasses(b,o,rig); shoulders(o,rig); return b,o,rig
 def curator_clips(rig):
-    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}
-    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,flat=True,twist=20,apart=3.2); A["think"]=M.clip("think","111_28",r(288,384),loop=16,flat=True,apart=1)
-    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,level=True,flat=True); return A
+    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}; feet=dict(plant=(0.112,11,(.0,.01)))
+    # he waits with his hands behind his back, as people who look after museums do
+    back={sd:dict(at=(g*.06,.185+.035*(g<0),.05),elbow=(g*.8,.5,.1),fingers=(-g*.6,-.12,-.8),palm=(-g*.25,1,0),grip=2.1,to="pelvis") for sd,g in(("l",1),("r",-1))}
+    A["stand"]=M.clip("stand","111_28",r(100,250),loop=20,hands=back,**feet); A["think"]=M.clip("think","111_28",r(288,384),loop=16,**feet)
+    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,hands=move.hips(),**feet); return A
 if __name__=="__main__":
     try:
         setup(); b,o,rig=make_curator(); A=curator_clips(rig); s=bpy.context.scene; c=studio(400,560,16)

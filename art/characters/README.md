@@ -17,6 +17,8 @@ For the museum page, the files go in `src/games/museum/files/`:
 
 The five old cups under the winners' board are part of the room. The fourth is the real one, painted black. The game draws the gold over it in `room.ts`, so if its shape or place changes in `room.py`, change it there too.
 
+The three pictures on the museum's walls are in `pictures/`, with where they came from.
+
 The players' tunnel is made the same way, with `tunnel.py` in place of `room.py`, then `python pack_room.py tunnel`.
 The dressing room is `dressing.py`, which borrows its tools from `tunnel.py`, then `python pack_room.py dressing`.
 The press box is `press.py`, which borrows from `tunnel.py` too, then `python pack_room.py press`.
@@ -27,6 +29,7 @@ The records room behind the bookcase is `records.py`, which borrows from all thr
 The six pictures that open the story are drawn by `opening.py`, from the museum, a stadium of its own and the people in the game:
 `python opening.py ground wide 900 40`, then the same with `tall 1280 40`, for `ground`, `cup`, `rae`, `visitor`, `empty` and `five`.
 The pictures for the ending are made the same way: `buyer`, `accused`, `caught`, `free` and `final`.
+The blurred figure in `visitor` is `visitor.glb`, the plain man that `make()` in `human/hero.py` gives. Export him the way `human/export.py` does the others.
 `python pack_film.py` then saves them into the game, each with a map of how near everything is, which the camera uses to drift through them.
 
 If furniture moves in `room.py`, `tunnel.py`, `dressing.py`, `press.py`, `suite.py` or `records.py`, move it in `src/games/museum/places.ts` too.

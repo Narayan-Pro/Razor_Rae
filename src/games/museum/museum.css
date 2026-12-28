@@ -1381,6 +1381,19 @@ a {
   .aside .topics {
     grid-template-columns: 1fr;
   }
+
+  /* The talks have more to say, so they get all the room under the buttons at the top. */
+  .panel.aside.talk {
+    top: 76px;
+    bottom: auto;
+    width: min(32rem, 43vw);
+    max-height: calc(100dvh - 92px);
+    transform: none;
+  }
+
+  .talk .topics {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 600px) {

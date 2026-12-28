@@ -65,9 +65,25 @@ def make(brow="eyebrow012",hair="short01",textures=True,painter=None,down=27,tai
     for k in("brows","lashes","hair"): put(o[k],mat(k,tex="blend/"+k+".png",alpha=True,rough=.75))
     lower_arms(b,o,rig,down)
     return b,o,rig
+def ease_shoulders(ob,rig,far=.17,rounds=26):
+    """Spreads the bend of each shoulder over the cloth around it, so that it neither folds nor balloons."""
+    me=ob.data; n=len(me.vertices); names=[q.name for q in ob.vertex_groups]; use=[i for i,q in enumerate(names) if q in rig.data.bones]; at={g:k for k,g in enumerate(use)}; W=np.zeros((n,len(use))); co=np.zeros(n*3); me.vertices.foreach_get("co",co); co=co.reshape(-1,3)
+    for v in me.vertices:
+        for q in v.groups:
+            if q.group in at: W[v.index,at[q.group]]=q.weight
+    W/=np.maximum(W.sum(1,keepdims=True),1e-6); e=np.array([x.vertices[:] for x in me.edges]); m=np.zeros(n)
+    for sd in "lr": m=np.maximum(m,1-paint.st(far*.55,far,np.linalg.norm(co-np.array(rig.data.bones[f"upperarm_{sd}"].head_local),axis=1)))
+    for _ in range(rounds):
+        s=W.copy(); c=np.ones(n); np.add.at(s,e[:,0],W[e[:,1]]); np.add.at(s,e[:,1],W[e[:,0]]); np.add.at(c,e[:,0],1); np.add.at(c,e[:,1],1); W+=(s/c[:,None]-W)*m[:,None]
+    for i in np.nonzero(m)[0]:
+        top=set(np.argsort(W[i])[-4:]); t=W[i][list(top)].sum()
+        for k,g in enumerate(use):
+            if k in top and W[i,k]>1e-3: ob.vertex_groups[g].add([int(i)],W[i,k]/t,"REPLACE")
+            else: ob.vertex_groups[g].remove([int(i)])
 def lower_arms(b,o,rig,down=27):
     """Makes 'arms nearly down' the model's own shape, so hanging arms do not swell the shoulders."""
     from mathutils import Matrix
+    ease_shoulders(o["outfit"],rig)
     bpy.context.view_layer.objects.active=rig; bpy.context.view_layer.update()
     for sd,g in(("l",1),("r",-1)):
         for q,a in((f"clavicle_{sd}",5),(f"upperarm_{sd}",down)):
@@ -84,8 +100,11 @@ def lower_arms(b,o,rig,down=27):
     bpy.ops.object.mode_set(mode="POSE"); bpy.ops.pose.armature_apply(selected=False); bpy.ops.object.mode_set(mode="OBJECT")
 def clips(rig):
     M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}
-    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,flat=True,twist=20,apart=3.2)
+    feet=dict(plant=(.112,9,(.035,-.02)))
+    # one hand at the beard, with the other arm folded under it: nobody else thinks like this
+    chin=dict(r=dict(at=(-.055,-.238,.268),elbow=(-.45,-.15,-1),fingers=(.35,.25,.9),palm=(.25,1,.1),grip=2.6),l=dict(at=(-.075,-.215,-.012),elbow=(.7,.15,-.7),fingers=(-1,-.15,.12),palm=(-.1,.35,1)))
+    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,twist=20,**feet)
     a,l=move.cycle("08_01",8,24); A["walk"]=M.clip("walk","08_01",r(a,a+l+1),loop=0,inplace=True,twist=20,apart=1)
-    A["crouch"]=M.clip("crouch","77_08",r(74,106),loop=8,level=False); A["think"]=M.clip("think","111_28",r(288,384),loop=16,flat=True,apart=1)
-    A["cheer"]=M.clip("cheer","79_69",r(92,126),loop=10,level=False,flat=True)
-    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,level=True,flat=True); return A
+    A["crouch"]=M.clip("crouch","77_08",r(74,106),loop=8,level=False); A["think"]=M.clip("think","111_28",r(288,384),loop=16,hands=chin,**feet)
+    A["cheer"]=M.clip("cheer","79_69",r(92,126),loop=10,level=False,**feet)
+    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,hands=move.hips(),**feet); return A

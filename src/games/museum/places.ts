@@ -28,7 +28,7 @@ export const STARTS: Record<AreaId, Spot & { heading: number }> = {
 };
 /** Where Rae stands after coming back to the first place from the second. */
 export const RETURNS: Partial<Record<AreaId, Partial<Record<AreaId, Spot & { heading: number }>>>> = {
-  museum: { tunnel: { x: 4.05, z: -0.1, heading: -0.7 }, records: { x: 0.95, z: 0.55, heading: 0.1 } },
+  museum: { tunnel: { x: 4.05, z: -0.1, heading: -0.7 }, ...Object.fromEntries((["dressing", "press", "suite", "records"] as const).map((from) => [from, { x: 0.95, z: 0.55, heading: 0.1 }])) },
   press: { suite: { x: 4.0, z: -1.05, heading: -0.6 } },
   suite: { records: { x: 2.9, z: -1.15, heading: -0.3 } },
   tunnel: { dressing: { x: -4.65, z: -1.1, heading: 0.5 }, press: { x: 4.75, z: 0.3, heading: -0.9 } },
@@ -36,7 +36,7 @@ export const RETURNS: Partial<Record<AreaId, Partial<Record<AreaId, Spot & { hea
 
 /** Where the suspects wait, and which way they face (0 is towards the viewer). */
 export const WAITING: Record<SuspectId, Spot & { heading: number; area: AreaId; seated?: true }> = {
-  curator: { x: -0.72, z: -2.12, heading: 0.35, area: "museum" },
+  curator: { x: 0.1, z: -2.1, heading: -0.15, area: "museum" },
   groundsman: { x: 1.95, z: -1.1, heading: 0.3, area: "tunnel" },
   captain: { x: 1.9, z: -1.22, heading: 0.2, area: "dressing", seated: true },
   commentator: { x: -1.25, z: -0.86, heading: 0.35, area: "press" },
@@ -44,9 +44,9 @@ export const WAITING: Record<SuspectId, Spot & { heading: number; area: AreaId; 
 };
 
 export const PLACES: Record<PlaceId, Place> = {
-  curator: { marker: [-0.72, 1.98, -2.12], stand: { x: 0.18, z: -1.62 }, look: [-0.72, 1.62, -2.12], camera: [-1.0, 1.72, 0.85], aim: [-0.3, 1.32, -1.9] },
+  curator: { marker: [0.1, 1.98, -2.1], stand: { x: -0.78, z: -1.7 }, look: [0.1, 1.62, -2.1], camera: [-0.8, 1.72, 1.2], aim: [-0.34, 1.32, -1.9] },
   case: { marker: [0.3, 1.95, -0.55], stand: { x: 1.15, z: -0.2 }, look: [0.3, 1.1, -0.55], camera: [0.9, 1.95, 2.7], aim: [0.68, 1.3, -0.5] },
-  prints: { marker: [2.75, 0.35, -0.12], stand: { x: 2.55, z: -0.95 }, look: [2.45, 0, 0.1], camera: [1.75, 2.15, 2.75], aim: [2.35, 0.6, -0.45] },
+  prints: { marker: [2.75, 0.35, -0.12], stand: { x: 2.55, z: -0.95 }, look: [2.45, 0, 0.1], camera: [1.6, 2.2, 3.7], aim: [2.4, 0.82, -0.45] },
   book: { marker: [-3.95, 1.25, -1.1], stand: { x: -2.72, z: -0.85 }, look: [-3.95, 0.8, -1.15], camera: [-3.15, 2.1, 1.6], aim: [-3.28, 1.2, -1] },
   balls: { marker: [-2.55, 1.45, -2.3], stand: { x: -1.75, z: -1.55 }, look: [-2.6, 1, -2.36], camera: [-1.9, 1.85, 1], aim: [-2.2, 1.3, -2.2] },
   board: { marker: [2.35, 2.1, -2.6], stand: { x: 1.15, z: -1.95 }, look: [2.35, 1.9, -2.75], camera: [2.05, 1.95, 0.75], aim: [2.05, 1.95, -2.75] },
@@ -97,14 +97,14 @@ export const FLOORS: Record<AreaId, Floor> = {
     maxZ: 3.1,
     blocks: [
       [0.3, -0.55, 0.4, 0.4], // the case
-      [-0.72, -2.12, 0.24, 0.2], // the curator
+      [0.1, -2.1, 0.24, 0.2], // the curator
       [-3.95, -1.15, 0.8, 0.42], // the desk
       [-3.95, -1.9, 0.27, 0.27], // its chair
       [-2.55, -2.36, 0.95, 0.3], // the glass cabinet
       [2.35, -2.55, 0.97, 0.22], // the low cabinet with the old cups
       [3.1, 1.75, 0.75, 0.25], // the bench
       [4.45, -2.25, 0.34, 0.18], // the stumps
-      [-1.05, -0.58, 0.14, 1.24], // the rope that is still up
+      [-1.05, -0.3, 0.14, 0.99], // the rope that is still up
       [-0.65, 0.62, 0.36, 0.08],
       [1.95, 0.83, 0.5, 0.2], // the post that was knocked over
     ],

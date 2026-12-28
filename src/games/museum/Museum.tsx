@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode, t
 import { matchAny } from "../../shared/matchName";
 import type { Question } from "../quiz/engine";
 import { setSound, soundIsOn } from "../../shared/sound";
-import { effect, fetchVoices, hush, setArea, startAudio, voice } from "./audio";
+import { effect, fetchSound, fetchVoices, hush, setArea, setTune, startAudio, voice } from "./audio";
 import { answerPoints, SUSPECT_IDS, SUSPECTS, told, type SuspectId } from "./interview";
 import { Interview, type Reaction } from "./Interview";
 import { onLoading } from "./loading";
@@ -113,22 +113,31 @@ const NAMES: Record<PlaceId, string> = {
   shelf: "The old cups",
 };
 const isSuspect = (id: PlaceId): id is SuspectId => SUSPECT_IDS.some((who) => who === id);
+/** On a wide screen these panels sit at the side, so that the faces and the cups stay in view. */
+const beside = (id: PlaceId) => id === "shelf" || isSuspect(id);
 /** How to get around, for a finger or for a mouse and keys. */
 const HOW = matchMedia("(hover: none)").matches ? "how-tap" : "how-keys";
 const OPENING: Record<AreaId, string> = { museum: "intro", tunnel: "tunnel-in", dressing: "dressing-in", press: "press-in", suite: "suite-in", records: "records-in" };
 const TITLES: Record<AreaId, string> = { museum: "the museum", tunnel: "the players’ tunnel", dressing: "the dressing room", press: "the press box", suite: "the owner’s suite", records: "the records room" };
 /** How each suspect waits, and how they look when the questions begin. */
-const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"], commentator: ["proud", "smirk"], owner: ["proud", "stern"] };
+const WAITS: Record<SuspectId, [Mood, Face]> = { curator: ["rest", "worried"], groundsman: ["proud", "stern"], captain: ["rest", "worried"], commentator: ["proud", "smirk"], owner: ["proud", "stern"] };
 const BEGINS: Record<SuspectId, [Mood, Face]> = { curator: ["think", "smirk"], groundsman: ["proud", "stern"], captain: ["proud", "stern"], commentator: ["proud", "smirk"], owner: ["proud", "stern"] };
 
 /** Where a doorway leads, once it is open. */
 function wayThrough(id: PlaceId, state: Case): AreaId | null {
+  if (leadsHome(id, state)) return "museum";
   if (id === "back") return "museum";
   if (id === "exit" || id === "down") return "tunnel";
   if (id === "leave" || (id === "pitch" && pressOpens(state))) return "press";
   if (id === "out" || (id === "stairs" && suiteOpens(state))) return "suite";
   if (id === "bookcase" && recordsOpen(state)) return "records";
   return id === "dressing" && dressingOpens(state) ? "dressing" : null;
+}
+
+/** When the story ends in the museum, the marked door leads straight there. Everything on the way has been seen already. */
+function leadsHome(id: PlaceId, state: Case): boolean {
+  const step = nextStep(state);
+  return step?.far === "museum" && step.place === id;
 }
 
 type Proof = Parameters<typeof accuse>[2];
@@ -280,6 +289,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         }
         if (!left) setStatus("ready");
         for (const pack of ["steps", "story", "score", "talks", "notes"] as const) await fetchVoices(pack).catch(() => {});
+        for (const name of ["search", "question", "below"] as const) await fetchSound(name).catch(() => {});
         // The other open rooms come one at a time, so that they never hold up what the player is doing.
         const now = latest.current;
         const open: [AreaId, boolean][] = [["tunnel", finished], ["dressing", dressingOpens(now)], ["press", pressOpens(now)], ["suite", suiteOpens(now)], ["records", recordsOpen(now)]];
@@ -305,6 +315,13 @@ export function Museum({ questions }: { questions: Question[] }) {
   }, [state]);
 
   useEffect(() => hush, []);
+  // The last scene picks its own music.
+  const tense = here !== null && (isSuspect(here) || here === "safe" || here === "cabinet");
+  const tune = film || !started ? "story" : tense ? "question" : state.area === "museum" ? "search" : "below";
+  useEffect(() => {
+    if (!closing) setTune(tune);
+  }, [tune, closing]);
+  useEffect(() => () => setTune(null), []);
   useEffect(() => room.current?.setDoor(state.finished), [state.finished, status]);
   useEffect(() => room.current?.setSafe(safeOpens(state) ? 5 : 0, safeOpens(state)), [safeOpens(state), status]);
   useEffect(() => room.current?.setDrawers(state.drawers?.named ?? [], slipFound(state)), [state.drawers, status, state.area]);
@@ -322,7 +339,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     box.focus({ preventScroll: true });
     const watch = new ResizeObserver(() => {
       // On a phone held sideways the panel sits at the side instead.
-      if (innerHeight <= 520 || (here === "shelf" && innerWidth >= 1000)) room.current?.setCovered(box.offsetWidth, 0);
+      if (innerHeight <= 520 || (beside(here) && innerWidth >= 1000)) room.current?.setCovered(box.offsetWidth, 0);
       else room.current?.setCovered(0, innerWidth >= 900 ? box.offsetHeight * 0.6 : box.offsetHeight);
     });
     watch.observe(box);
@@ -373,6 +390,8 @@ export function Museum({ questions }: { questions: Question[] }) {
 
   /** The places Rae has said something about already. */
   const heard = useRef(new Set<AreaId>(["museum"]));
+  /** Rae has said what the last search in the museum is for. */
+  const returned = useRef(false);
   /** What Rae says on coming in, before what to do next. */
   const greeting = useRef<string[]>([]);
   /** The last thing Rae said about what to do next. */
@@ -414,12 +433,12 @@ export function Museum({ questions }: { questions: Question[] }) {
         setArea(to);
         setState((now) => ({ ...now, area: to }));
         setWalking("");
-        const back = to === "museum" && slipFound(latest.current) && !realCupFound(latest.current);
+        const back = to === "museum" && slipFound(latest.current) && !realCupFound(latest.current) && !returned.current;
+        if (back) returned.current = true;
         const first = !heard.current.has(to);
         heard.current.add(to);
         setTip(first || back ? to : null);
         greeting.current = back ? ["museum-again"] : first ? [OPENING[to]] : [];
-        spoken.current = "";
       } catch (error) {
         console.error(error);
         if (room.current === made && mine === trip.current) setWalking("failed");
@@ -428,6 +447,13 @@ export function Museum({ questions }: { questions: Question[] }) {
         if (mine === trip.current) made.hold(false);
       }
     })();
+  };
+  /** To what comes next. Rooms that Rae would only pass through are left out. */
+  const follow = ({ place, far }: Step) => {
+    if (!far) return visit(place);
+    setTip(null);
+    effect("door");
+    go.current(far);
   };
   useEffect(() => {
     if (slipFound(state)) void fetchVoices("shelf").catch(() => {});
@@ -462,6 +488,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     room.current?.rest(false);
     room.current?.hold(false);
     setStarted(true);
+    if (state.area === "museum" && hunting) returned.current = true;
     // Every other place is reached through the tunnel.
     if (state.area !== "museum") heard.current.add("tunnel").add(state.area);
     if (state.captain) heard.current.add("dressing");
@@ -572,6 +599,7 @@ export function Museum({ questions }: { questions: Question[] }) {
       setArea("museum");
     }
     heard.current = new Set(["museum"]);
+    returned.current = false;
     setTip("museum");
     watch();
     SUSPECT_IDS.forEach((who) => room.current?.suspectReact(who, ...WAITS[who]));
@@ -625,7 +653,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {found(id) ? <path d="m6 12.5 4 4 8-9" /> : isSuspect(id) ? <path d="M5 6h14v9h-7l-4 4v-4H5Z" /> : <path d="M10.5 5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm4 9.5L19 19" />}
               </svg>
-              <span>{id === step?.place && <span className="next-word">Next: </span>}{id === "pitch" && pressOpens(state) ? "Up to the press box" : id === "bookcase" && recordsOpen(state) ? "Light behind the bookcase" : id === "shelf" && realCupFound(state) ? "The real cup" : NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
+              <span>{id === step?.place && <span className="next-word">Next: </span>}{leadsHome(id, state) ? NAMES.back : id === "pitch" && pressOpens(state) ? "Up to the press box" : id === "bookcase" && recordsOpen(state) ? "Light behind the bookcase" : id === "shelf" && realCupFound(state) ? "The real cup" : NAMES[id]}<span className="unseen">{found(id) ? " (done)" : ""}</span></span>
             </button>
           ))}
         </nav>
@@ -639,7 +667,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               {evidence(state) === 0 && <p><Words id={HOW} text={LINES[HOW]!.text} /></p>}
             </div>
           )}
-          {step && <NextStep step={step} go={() => visit(step.place)} />}
+          {step && <NextStep step={step} go={() => follow(step)} />}
         </div>
       )}
 
@@ -705,7 +733,7 @@ export function Museum({ questions }: { questions: Question[] }) {
       </div>
 
       {here && !wayThrough(here, state) && !walking && (
-        <section className={here === "shelf" ? "panel aside" : "panel"} ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
+        <section className={isSuspect(here) ? "panel aside talk" : beside(here) ? "panel aside" : "panel"} ref={panel} tabIndex={-1} aria-labelledby="panel-name" key={here}>
           {isClue(here) && <ClueCard id={here} back={goBack} />}
           {here === "curator" && (
             <Interview

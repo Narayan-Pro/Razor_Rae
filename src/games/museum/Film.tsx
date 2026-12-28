@@ -1,6 +1,6 @@
 // The films of the story: pictures that the camera drifts through while Rae talks. There is one at the start and one at the end.
 import { useEffect, useRef, useState } from "react";
-import { effect, fetchVoices, hush, say, type Effect } from "./audio";
+import { effect, fetchSound, fetchVoices, hush, quiet, say, type Effect } from "./audio";
 import { FILM_SCENES, LINES, type EndScene, type FilmScene } from "./lines";
 import { Words } from "./Speech";
 
@@ -58,7 +58,7 @@ function fetchPair(scene: PictureId, shape: Shape): Promise<Pair> {
 /** Starts to download pictures, so that they are ready when they are wanted. */
 export const loadPictures = (scenes: readonly PictureId[]): Promise<unknown> => Promise.allSettled(scenes.map((scene) => fetchPair(scene, shapeNow())));
 
-export const loadFilm = (): Promise<unknown> => Promise.allSettled([fetchVoices("film"), loadPictures(FILM_SCENES)]);
+export const loadFilm = (): Promise<unknown> => Promise.allSettled([fetchVoices("film"), loadPictures(FILM_SCENES), fetchSound("story"), fetchSound("crowd")]);
 
 const VERTEX = "attribute vec2 at; varying vec2 uv; void main() { uv = at * 0.5 + 0.5; gl_Position = vec4(at, 0.0, 1.0); }";
 // Each picture comes with a map of how near everything is. Near things slide further than far ones, so the still picture has depth.
@@ -187,6 +187,7 @@ export function Picture({ scene, time, shown }: { scene: PictureId; time: number
     addEventListener("resize", redraw);
     return () => {
       gone = true;
+      quiet();
       cancelAnimationFrame(frame);
       removeEventListener("resize", redraw);
       box.removeEventListener("webglcontextlost", lost);
@@ -288,6 +289,8 @@ export function Reel({ name, frames, end, done, skip }: ReelProps) {
     if (frame.picture === "visitor") effect("door");
     await wait(500);
     if (mine !== turn.current) return;
+    // Rae is talking about tomorrow, and for a moment the empty stands are full.
+    if (frame.picture === "ground") effect("crowd");
     await Promise.all([say({ who: "rae", id: frame.line }), wait(reading(text))]);
     await wait(700);
     // With less motion switched on, nothing changes until the player asks.

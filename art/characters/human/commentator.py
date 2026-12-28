@@ -86,9 +86,9 @@ def make_commentator(textures=True,down=27):
     b,o,rig=make(brow=BROW,hair=HAIR,textures=False,painter=painter if textures else None,down=down,skin=SKIN,outfit="male_elegantsuit01",shoes="shoes01",macro=BODY,face=FACE_)
     o["outfit"].data.materials.clear(); o["outfit"].data.materials.append(mat("suit",tex="out/outfit.jpg",normal="out/outfit_n.jpg",rough=.9)); shoulders(o,rig); headset(b,o,rig); return b,o,rig
 def commentator_clips(rig):
-    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}
-    A["stand"]=M.clip("stand","111_28",r(2,165),loop=20,flat=True,twist=20,apart=3.2); A["think"]=M.clip("think","111_28",r(288,384),loop=16,flat=True,apart=1)
-    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,level=True,flat=True); return A
+    M=move.Mover(rig); r=lambda a,z:list(range(a,z)); A={}; feet=dict(plant=(0.112,12,(-.02,.04)))
+    A["stand"]=M.clip("stand","111_28",r(100,250),loop=20,twist=20,**feet); A["think"]=M.clip("think","111_28",r(288,384),loop=16,**feet)
+    A["proud"]=M.clip("proud","79_69",r(48,74),loop=8,hands=move.hips(),**feet); return A
 if __name__=="__main__":
     try:
         setup(); b,o,rig=make_commentator(); A=commentator_clips(rig); s=bpy.context.scene; c=studio(400,560,14)

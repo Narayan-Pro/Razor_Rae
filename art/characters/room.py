@@ -58,7 +58,7 @@ def frame(x,z,w,h,img=None,m=None,y=Y1):
     if img:
         bpy.ops.mesh.primitive_plane_add(size=1,location=(x,y-.03,z),rotation=(math.pi/2,0,0)); q=bpy.context.object; q.scale=(w*2,h*2,1); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); q.data.materials.append(tex("pic"+img+str(x),img,.5)); GR["props"].append(q)
     else: cube_((x,y-.02,z),(w,.02,h),m,0)
-frame(-2.55,2.15,.82,.50,"as/pic1.jpg"); frame(-4.35,2.12,.36,.50,"../style/up/evening-c.jpg"); frame(.55,2.35,.36,.50,"../style/up/evening-b.jpg"); frame(2.35,2.10,.80,.80,None,mat("board","2a130a",.5)); frame(4.25,2.12,.52,.62,None,cream)
+frame(-2.55,2.15,.82,.50,"pictures/ground-1861.jpg"); frame(-4.35,2.12,.36,.50,"pictures/grace.jpg"); frame(.55,2.35,.36,.50,"pictures/nannultera.jpg"); frame(2.35,2.10,.80,.80,None,mat("board","2a130a",.5)); frame(4.25,2.12,.52,.62,None,cream)
 # framed old shirt
 sh=mat("shirt","f0b51c",.9,bump=("noise",30,.01)); nv=mat("navy","1d2c5e",.9)
 cube_((4.25,Y1-.055,2.08),(.21,.016,.36),sh,.014)
@@ -118,14 +118,14 @@ foot(sw[4],.07,.06); lathe_([(0,.06),(.05,.06),(.045,.075),(.014,.095),(.014,.12
 for x in sw: o=cube_((x,sy-.145,sz+.045),(.158,.004,.045),cream,.002); o.rotation_euler[0]=-.18    # name cards, written in the game
 # rope: two posts still up, one knocked over
 def post(x,y): cyl_((x,y,.5),.02,1,gold); cyl_((x,y,.015),.14,.03,gold); bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=10,radius=.038,location=(x,y,1.02)); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(gold); GR["props"].append(o)
-post(-1.05,-.55); post(-1.05,1.7)
+post(-1.05,-.55); post(-1.05,1.15)   # it ends early, so that there is a straight way to the curator
 M_=Matrix.Translation((1.55,-.62,.03))@Matrix.Rotation(math.radians(-24),4,"Z")@Matrix.Rotation(math.radians(88),4,"Y")
 for r_,d,z in((.02,1,.5),(.14,.03,.0)): o=cyl_((0,0,0),r_,d,gold); o.matrix_world=M_@Matrix.Translation((-.10,0,z))
 def rope(pts):
     c=D.curves.new("r","CURVE"); c.dimensions="3D"; c.bevel_depth=.022; c.bevel_resolution=2; sp=c.splines.new("POLY"); sp.points.add(len(pts)-1)
     for p,q in zip(sp.points,pts): p.co=(*q,1)
     o=D.objects.new("r",c); bpy.context.collection.objects.link(o); c.materials.append(vel); GR["props"].append(o)
-rope([(-1.05,-.55+2.25*u,.94-.30*4*u*(1-u)) for u in np.linspace(0,1,20)]); rope([(-1.05+2.75*u+.12*math.sin(u*9),-.55-.25*math.sin(u*3.1)-.1*u,max(.024,.94*(1-u*3.2)**2 if u<.31 else .024)) for u in np.linspace(0,1,40)])
+rope([(-1.05,-.55+1.7*u,.94-.30*4*u*(1-u)) for u in np.linspace(0,1,20)]); rope([(-1.05+2.75*u+.12*math.sin(u*9),-.55-.25*math.sin(u*3.1)-.1*u,max(.024,.94*(1-u*3.2)**2 if u<.31 else .024)) for u in np.linspace(0,1,40)])
 # picture lamps
 for x,z in((-2.55,2.78),(-4.35,2.75),(.55,2.98),(2.35,3.03),(4.25,2.87)): cyl_((x,Y1-.17,z),.022,.34,gold,(1,0,0)); cyl_((x,Y1-.08,z+.02),.008,.17,gold,(0,1,0))
 # ---- light

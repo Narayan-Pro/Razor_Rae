@@ -42,10 +42,11 @@ def along(rig,sd,P):
     q=rig.data.bones[f"upperarm_{sd}"]; a,z=np.array(q.head_local),np.array(q.tail_local); d=z-a; n=np.linalg.norm(d); d/=n; w=P-a; t=w@d; return t/n,w-t[...,None]*d,d,n,a
 def trim(rig,uv,t,pos):
     """A green and a gold line round the end of each sleeve."""
-    c=np.asarray(Image.open("out/whites.jpg")).astype(float)/255; P,hit=paint.spread(uv,t,pos,c.shape[0]); st=paint.st
+    c=np.asarray(Image.open("out/whites.jpg")).astype(float)/255; st=paint.st
     for sd,g in(("l",1),("r",-1)):
-        s,off,_,n,_=along(rig,sd,P); far=(CUT-s)*n; on=hit*(P[...,0]*g>.12)*(np.linalg.norm(off,axis=-1)<.13)*(P[...,2]>1.0)
-        for lo,hi,col in((.004,.016,[.035,.19,.12]),(.019,.022,[.72,.50,.16])): k=(st(lo-.0008,lo+.0008,far)*(1-st(hi-.0008,hi+.0008,far))*on)[...,None]; c=c*(1-k)+np.array(col)*(.4+.6*c)*k
+        # only the sleeve itself, because other bits of cloth share its place in the picture
+        s,off,_,_,_=along(rig,sd,pos); near=(pos[:,0]*g>.12)&(np.linalg.norm(off,axis=-1)<.13)&(pos[:,2]>1.0)&(s<CUT+.04); P,hit=paint.spread(uv,t[near[t].all(-1)],pos,c.shape[0]); s,off,_,n,_=along(rig,sd,P); far=(CUT-s)*n; on=hit*(P[...,0]*g>.12)*(np.linalg.norm(off,axis=-1)<.13)*(P[...,2]>1.0)
+        for lo,hi,col in((-.05,.016,[.035,.19,.12]),(.019,.022,[.72,.50,.16])): k=(st(lo-.0008,lo+.0008,far)*(1-st(hi-.0008,hi+.0008,far))*on)[...,None]; c=c*(1-k)+np.array(col)*(.4+.6*c)*k
     Image.fromarray((c.clip(0,1)*255).astype("uint8")).save("out/whites.jpg",quality=88)
 def tailor(b,o,rig):
     """Cuts the long sleeves short, with a loose hem, and says which skin that uncovers."""
@@ -53,7 +54,9 @@ def tailor(b,o,rig):
     for sd,g in(("l",1),("r",-1)):
         s,off,d,n,a=along(rig,sd,co); arm={b.vertex_groups[k].index for k in(f"upperarm_{sd}",f"lowerarm_{sd}",f"hand_{sd}") if k in b.vertex_groups}|{q.index for q in b.vertex_groups if q.name.endswith("_"+sd) and any(k in q.name for k in("arm","hand","thumb","index","middle","ring","pinky"))}
         for v in b.data.vertices:
-            if s[v.index]>CUT-.28 and sum(q.weight for q in v.groups if q.group in arm)>.5: bare.add(v.index)
+            if s[v.index]>CUT-.28 and sum(q.weight for q in v.groups if q.group in arm)>.5:
+                bare.add(v.index); slim=float(1-paint.st(CUT-.14,CUT-.03,s[v.index]))   # inside the sleeve the arm keeps clear of the cloth
+                if slim>0: v.co-=Vector(off[v.index]/np.linalg.norm(off[v.index])*.012*slim)
         bm=bmesh.new(); bm.from_mesh(ob.data); dl=bm.verts.layers.deform.active; names={q.index for q in ob.vertex_groups if any(k in q.name for k in("upperarm_"+sd,"lowerarm_"+sd,"hand_"+sd))}; ms={v for v in bm.verts if sum(w for q,w in v[dl].items() if q in names)>.35}; mine=list(ms)
         geom=mine+[e for e in bm.edges if all(v in ms for v in e.verts)]+[f for f in bm.faces if all(v in ms for v in f.verts)]; at=Vector(a+d*n*CUT)
         r=bmesh.ops.bisect_plane(bm,geom=geom,plane_co=at,plane_no=Vector(d),clear_outer=True)
@@ -67,6 +70,9 @@ def tailor(b,o,rig):
         e=bmesh.ops.extrude_edge_only(bm,edges=rim)["geom"]
         for v in [v for v in e if isinstance(v,bmesh.types.BMVert)]: w=Vector(along(rig,sd,np.array(v.co[:]))[1]); v.co-=w.normalized()*.004+Vector(d)*.014
         print("sleeve",sd,len(rim)); bm.to_mesh(ob.data); bm.free()
+    # nobody sees the waist, so it is drawn in to keep clear of the shirt
+    for v in b.data.vertices:
+        if .86<v.co.z<1.32 and abs(v.co.x)<.21: k=1-.14*float(paint.st(.86,.94,v.co.z)*(1-paint.st(1.2,1.32,v.co.z))); v.co.x*=k; v.co.y=.01+(v.co.y-.01)*k
     return bare
 def towel():
     n=512; a=paint.fuzz(n,1.1)*.6+paint.fuzz(n,2.2)*.5; a=(a+np.roll(a,(n//2,n//2),(0,1)))/2; y,x=np.mgrid[0:n,0:n]; a=a+.55*np.sin(x*2*np.pi*32/n)*(.6+.4*np.sin(y*2*np.pi*40/n))

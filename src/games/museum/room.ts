@@ -144,6 +144,8 @@ export class Room {
   private resting = false;
   private ready: Partial<Record<AreaId, Promise<void>>> = { museum: Promise.resolve() };
   /** While this is on, Rae stays put. */
+  /** How much longer Rae stays down at something on the floor, in seconds. */
+  private down = 0;
   private held = false;
   /** How far Rae has walked, in metres. */
   private ground = 0;
@@ -217,7 +219,7 @@ export class Room {
     this.dust();
 
     this.rae = new Person(rae, looks, this.calm);
-    this.addSuspect("curator", curator, curatorLooks, "think", "worried");
+    this.addSuspect("curator", curator, curatorLooks, "rest", "worried");
     this.scene.add(this.rae.group);
     this.ring = new THREE.Mesh(
       new THREE.RingGeometry(0.17, 0.21, 40).rotateX(-Math.PI / 2),
@@ -1343,6 +1345,7 @@ export class Room {
   private depart() {
     if (!this.here) return;
     this.here = null;
+    this.down = 0;
     this.rae.mood = "rest";
     this.rae.glance = { side: 0, down: 0 };
     this.rae.setFace("smirk");
@@ -1410,6 +1413,8 @@ export class Room {
   react(mood: Mood, face: Face) {
     this.rae.mood = mood;
     this.rae.setFace(face);
+    // A look at the floor does not take long, and then Rae stands up again.
+    this.down = mood === "crouch" ? 2.2 : 0;
   }
 
   suspectReact(who: SuspectId, mood: Mood, face: Face) {
@@ -1419,7 +1424,6 @@ export class Room {
     person.setFace(face);
   }
 
-  /** Keeps Rae where they are, for a talk that a stray tap should not end. */
   /** Stops drawing while something else covers the whole screen. */
   rest(on: boolean) {
     this.resting = on;
@@ -1427,6 +1431,7 @@ export class Room {
     if (!this.gone && this.rae) this.renderer.setAnimationLoop(on ? null : (now) => this.frame(now));
   }
 
+  /** Keeps Rae where they are, for a talk that a stray tap should not end. */
   hold(on: boolean) {
     this.held = on;
     if (on) this.keys.clear();
@@ -1484,6 +1489,7 @@ export class Room {
       const step = this.calm ? 1 : dt * 1.1;
       this.swing(THREE.MathUtils.clamp(this.wantOpen, this.open - step, this.open + step));
     }
+    if (this.down > 0 && (this.down -= dt) <= 0) this.rae.mood = "think";
     this.turnSafe(dt);
     this.slideDrawers(dt);
     this.shineCup(dt);

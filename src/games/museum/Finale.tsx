@@ -1,6 +1,6 @@
 // The last scene: everybody is in the museum, the buyer is at the door, and Rae says who did it.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { effect, fetchVoices } from "./audio";
+import { effect, fetchVoices, setTune } from "./audio";
 import { endingFor, goOn, GUILTY, isDenial, pick, proofsFor, stepWorth, untilBetter, type Denial, type EndProof, type Ending, type Finale as Scene, type Step } from "./finale";
 import { loadPictures, Picture, Reel, type PictureId } from "./Film";
 import { SUSPECT_IDS, SUSPECTS } from "./interview";
@@ -38,6 +38,7 @@ export function Finale({ state, questions, change, stay, again }: Props) {
     for (const pack of ["ending", "notes", "score"] as const) void fetchVoices(pack).catch(() => {});
     void loadPictures(["buyer", "five", "accused", "cup", ...scenes.map(({ picture }) => picture)]);
   }, [ending]);
+  useEffect(() => setTune(step !== "over" ? "question" : ending === "weak" ? "story" : "proud"), [step, ending]);
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
     if (film) return;

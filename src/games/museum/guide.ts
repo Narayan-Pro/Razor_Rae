@@ -94,12 +94,16 @@ export interface Step {
   place: PlaceId;
   /** What Rae says about it. */
   line: string;
+  /** Where the story goes on, when that is more than one door away. */
+  far?: AreaId;
 }
 
 export function nextStep(state: Case, area: AreaId = state.area): Step | null {
   const next = goal(state);
   if (!next) return null;
-  return next.area === area ? { place: next.place, line: next.line } : { place: wayTo(area, next.area), line: `go-${next.area}` };
+  if (next.area === area) return { place: next.place, line: next.line };
+  const place = wayTo(area, next.area);
+  return { place, line: `go-${next.area}`, ...(WAYS[area][next.area] ? {} : { far: next.area }) };
 }
 
 const upTo = (from: number, to: number, line: (n: number) => [string, string], step = 1) =>

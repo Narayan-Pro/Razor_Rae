@@ -38,6 +38,9 @@ let turn = 0;
 let now: { cue: Cue; source: AudioBufferSourceNode; from: number; length: number } | null = null;
 
 const NIGHT = 0.13;
+/** How loud the music is, on its own and while somebody speaks. */
+const MUSIC = 0.4;
+const MUSIC_LOW = 0.15;
 const HUM: Record<AreaId, number> = { museum: 0, tunnel: 0.07, dressing: 0.035, press: 0.03, suite: 0, records: 0.025 };
 
 /** Call this from a button press. */
@@ -60,9 +63,121 @@ export function startAudio() {
   phone.connect(thin).connect(voices);
   night = context.createGain();
   night.gain.value = 0;
-  night.gain.linearRampToValueAtTime(NIGHT, context.currentTime + 4);
+  night.gain.linearRampToValueAtTime(nightLevel(), context.currentTime + 4);
   night.connect(output);
   playNight(context);
+  music = context.createGain();
+  music.gain.value = MUSIC;
+  music.connect(output);
+  void fetchSound("crowd").catch(() => {});
+  if (tune) void playTune(tune);
+}
+
+/** The music, by where it is heard: the opening, the museum, the other rooms, face to face with a suspect, and the end. */
+export type Tune = "story" | "search" | "below" | "question" | "proud";
+/** The exact length of each tune in seconds, so that it repeats on the beat. art/music/score.py prints them. */
+const TUNES: Record<Tune, number> = { story: (64 * 60) / 76, search: (80 * 60) / 108, below: (64 * 60) / 84, question: (64 * 60) / 96, proud: (64 * 60) / 112 };
+/** Every file starts a little before the loop does, because some browsers keep the short silence at the start of an MP3. */
+const LEAD = 0.12;
+let music: GainNode;
+let tune: Tune | null = null;
+let playing: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+
+const SOUNDS = import.meta.glob<string>("./music/*.mp3", { eager: true, import: "default", query: "?url" });
+const files = new Map<string, Promise<ArrayBuffer>>();
+/** Downloads a tune or the crowd once. A failed download is tried again next time, and the game plays on without it. */
+export function fetchSound(name: Tune | "crowd"): Promise<ArrayBuffer> {
+  let file = files.get(name);
+  if (!file) {
+    file = fetch(SOUNDS[`./music/${name}.mp3`]!).then((response) => {
+      if (!response.ok) throw new Error(`The sound ${name} did not arrive`);
+      return response.arrayBuffer();
+    });
+    file.catch(() => files.delete(name));
+    files.set(name, file);
+  }
+  return file;
+}
+/** Decoding empties the file it is given, so it gets a copy. */
+const decoded = async (name: Tune | "crowd") => sound!.context.decodeAudioData((await fetchSound(name)).slice(0));
+
+/** Fades from one tune to another. Before the first tap it only remembers which one. */
+export function setTune(to: Tune | null) {
+  if (to === tune) return;
+  tune = to;
+  if (!sound) return;
+  const { context } = sound;
+  if (!now) night.gain.setTargetAtTime(nightLevel(), context.currentTime, 0.6);
+  if (playing) {
+    const { source, gain } = playing;
+    gain.gain.cancelScheduledValues(context.currentTime);
+    gain.gain.setTargetAtTime(0, context.currentTime, 0.45);
+    source.stop(context.currentTime + 2.5);
+    playing = null;
+  }
+  if (to) void playTune(to);
+}
+
+async function playTune(name: Tune) {
+  let buffer: AudioBuffer;
+  try {
+    buffer = await decoded(name);
+  } catch {
+    return;
+  }
+  // Another tune may have been asked for while this one was on its way.
+  if (tune !== name || playing) return;
+  const { context } = sound!;
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  source.loopStart = LEAD;
+  source.loopEnd = LEAD + TUNES[name];
+  gain.gain.value = 0;
+  gain.gain.setTargetAtTime(1, context.currentTime, 0.7);
+  source.connect(gain).connect(music);
+  source.start(0, LEAD);
+  playing = { source, gain };
+}
+
+/** The clock and the wind belong to the rooms, not to the big music at the start and the end. */
+const nightLevel = () => (tune === "story" || tune === "proud" ? 0 : NIGHT);
+
+/** Makes room for a voice, or lets the music come back. */
+function duck(speaking: boolean) {
+  const { currentTime } = sound!.context;
+  night.gain.setTargetAtTime(nightLevel() * (speaking ? 0.45 : 1), currentTime, speaking ? 0.15 : 0.6);
+  music.gain.setTargetAtTime(speaking ? MUSIC_LOW : MUSIC, currentTime, speaking ? 0.15 : 0.8);
+  roar?.under.gain.setTargetAtTime(speaking ? 0.5 : 1, currentTime, speaking ? 0.2 : 0.8);
+}
+
+let roar: { source: AudioBufferSourceNode; gain: GainNode; under: GainNode } | null = null;
+/** The whole stadium: a murmur that swells into a roar. art/music/crowd.py makes it out of hundreds of voices. */
+async function cheer() {
+  const buffer = await decoded("crowd");
+  quiet();
+  const { context, output } = sound!;
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  const under = context.createGain();
+  source.buffer = buffer;
+  under.gain.value = now ? 0.5 : 1;
+  source.connect(gain).connect(under).connect(output);
+  const mine = { source, gain, under };
+  source.onended = () => {
+    if (roar === mine) roar = null;
+  };
+  source.start();
+  roar = mine;
+}
+/** The crowd stops when its picture goes. */
+export function quiet() {
+  if (!roar || !sound) return;
+  const { source, gain } = roar;
+  gain.gain.setTargetAtTime(0, sound.context.currentTime, 0.35);
+  source.stop(sound.context.currentTime + 2);
+  roar = null;
 }
 
 /** Two low notes that drift slowly, a little wind, and the tick of an old clock. */
@@ -160,7 +275,7 @@ export async function say(...cues: Cue[]) {
       await new Promise((done) => setTimeout(done, 700));
       if (mine !== turn) return;
     }
-    night.gain.setTargetAtTime(NIGHT * 0.45, context.currentTime, 0.15);
+    duck(true);
     await new Promise<void>((done) => {
       const source = context.createBufferSource();
       source.buffer = buffer;
@@ -174,7 +289,7 @@ export async function say(...cues: Cue[]) {
     now = null;
     tell();
   }
-  night.gain.setTargetAtTime(NIGHT, context.currentTime, 0.6);
+  duck(false);
 }
 
 export function hush() {
@@ -183,7 +298,7 @@ export function hush() {
   const { source } = now;
   now = null;
   source.stop();
-  night.gain.setTargetAtTime(NIGHT, sound.context.currentTime, 0.6);
+  duck(false);
   tell();
 }
 
@@ -323,10 +438,10 @@ export function effect(name: Effect) {
     // Two notes, over and over, coming up the road outside.
     for (let i = 0; i < 8; i++) note(i % 2 ? 466 : 622, at + i * 0.42, 0.44, 0.03 + i * 0.006, "triangle");
   } else if (name === "crowd") {
-    // The whole stadium roars, claps and blows its horns.
-    for (const [pitch, loud, late] of [[480, 0.5, 0], [900, 0.42, 0.25], [1500, 0.2, 0.5]] as const) noise(pitch, at + late, 4.2, loud, 0.6, 0.9);
-    for (let i = 0; i < 46; i++) noise(1300 + Math.random() * 1500, at + 0.5 + Math.random() * 3.6, 0.03, 0.1 * Math.random(), 2);
-    for (const [late, pitch] of [[0.9, 440], [1.25, 440], [1.6, 587.3]] as const) note(pitch, at + late, 0.3, 0.035, "sawtooth");
+    void cheer().catch(() => {
+      // Without the recording, a plainer roar has to do.
+      for (const [pitch, loud, late] of [[480, 0.5, 0], [900, 0.42, 0.25], [1500, 0.2, 0.5]] as const) noise(pitch, sound!.context.currentTime + late, 4.2, loud, 0.6, 0.9);
+    });
   } else if (name === "ring") {
     // The phone buzzes, and somebody picks up.
     for (let i = 0; i < 9; i++) note(i % 2 ? 480 : 440, at + i * 0.045, 0.05, 0.09, "sine");
