@@ -496,7 +496,7 @@ export function Museum({ questions }: { questions: Question[] }) {
     if (recordsOpen(state)) heard.current.add("suite");
     // The last scene goes on where it stopped.
     if (state.finale && state.finale.step !== "over") return close();
-    greeting.current = [state.area === "museum" ? (hunting ? "museum-again" : line) : OPENING[state.area], ...(evidence(state) === 0 ? [HOW] : [])];
+    greeting.current = state.finale ? [] : [state.area === "museum" ? (hunting ? "museum-again" : line) : OPENING[state.area], ...(evidence(state) === 0 ? [HOW] : [])];
     spoken.current = "";
   };
   useEffect(() => {
@@ -661,7 +661,7 @@ export function Museum({ questions }: { questions: Question[] }) {
 
       {roaming && (
         <div className="guide">
-          {tip === state.area && (
+          {tip === state.area && !state.finale && (
             <div className="tip">
               <p className="intro"><Words id={opening(tip)} text={LINES[opening(tip)]!.text} /></p>
               {evidence(state) === 0 && <p><Words id={HOW} text={LINES[HOW]!.text} /></p>}
