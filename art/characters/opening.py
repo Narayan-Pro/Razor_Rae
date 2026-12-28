@@ -33,7 +33,7 @@ def person(who,clip,t,loc,turn,face=None,shadow=False):
         part=o.name.split(".")[0]; o.data.materials.clear()
         if part not in PARTS and part not in("glasses","headset"): bpy.data.objects.remove(o); continue
         if part in("glasses","headset"): o.data.materials.append(mat(part,"4a3a28" if part=="glasses" else "1b1d20",.4,metal=.7 if part=="glasses" else 0)); continue
-        pic=next((p for d in(who,"rae") for x in("webp","jpg") for p in[f"{FILES}{d}/{'whites' if part=='outfit' and d=='rae' else part}.{x}"] if os.path.exists(p)),None); rough,bump=PARTS[part]
+        pic=next((p for d in(who,"rae","captain") for x in("webp","jpg") for p in[f"{FILES}{d}/{'whites' if part=='outfit' and d=='rae' else part}.{x}"] if os.path.exists(p)),None); rough,bump=PARTS[part]
         m=D.materials.new(who+part); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; b=n["Principled BSDF"]; b.inputs["Roughness"].default_value=rough; i=n.new("ShaderNodeTexImage"); i.image=D.images.load(os.path.abspath(pic)); i.image.alpha_mode="CHANNEL_PACKED"; c=i.outputs[0]
         l.new(c,b.inputs["Base Color"])
         if part in("brows","lashes","eyes","beard"): l.new(i.outputs[1],b.inputs["Alpha"])
