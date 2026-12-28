@@ -202,6 +202,36 @@ a {
   }
 }
 
+.pause {
+  width: min(22rem, 100% - 2 * var(--edge));
+}
+
+.pause .page {
+  display: grid;
+  gap: 10px;
+}
+
+.second {
+  justify-self: center;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border: 2px solid var(--brass);
+  border-radius: 12px;
+  color: var(--paper);
+  background: rgb(5 14 12 / 0.6);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lost {
+  z-index: 2;
+}
+
+.lost p {
+  max-width: 28rem;
+}
+
 /* What Rae says about the place, and what to do next. */
 .guide {
   position: absolute;

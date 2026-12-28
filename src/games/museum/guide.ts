@@ -113,6 +113,10 @@ const names = (who: SuspectId) => {
 export const GUIDE: Record<string, string> = {
   ...Object.fromEntries(Object.entries(NEXT).map(([place, text]) => [`next-${place}`, text])),
   ...Object.fromEntries(Object.entries(GO).map(([area, text]) => [`go-${area}`, text])),
+  "sure-again": "All my evidence will be gone, and the case starts from the very beginning.",
+  "lost-picture": "The picture’s dropped out. Give it a moment, or open the game again. My evidence is saved.",
+  "room-slow": "The next room is still on its way.",
+  "room-failed": "The next room couldn’t open. Check the connection, then try again.",
   "how-tap": "Tap the floor to walk, or tap a marker to look closer. The gold trail shows where to go next.",
   "how-keys": "Click the floor or use the arrow keys to walk. Click a marker to look closer. The gold trail shows where to go next.",
 
@@ -204,7 +208,7 @@ export const slipSoon = (who: SuspectId, right: number): string[] => (untilNext(
 
 /** The lines for small files, so that the game only downloads what it is about to need. */
 const GROUPS = {
-  steps: /^(next|go)-|^how-(tap|keys)$/,
+  steps: /^(next|go)-|^how-(tap|keys)$|^(sure-again|lost-picture|room-slow|room-failed)$/,
   score: /^(won|worth|still|need|door)-/,
   talks: /^(time|right|slip|bonus)-|^pick-(curator|groundsman|captain)$|^(friends-quiz|try-again|try-clue|unclear|already)$/,
   games: /./,

@@ -66,10 +66,12 @@ import {
   type LieId,
   type PlaceId,
 } from "./plot";
+import { Lost, PauseMenu, type Menu } from "./Pause";
+import { pauseClock, resumeClock, soundInMenu } from "./gameClock";
 import type { Mood } from "./person";
 import type { BoardRow, Room } from "./room";
+import { SAVE } from "./save";
 
-const SAVE = "museum-test";
 const NAMES: Record<PlaceId, string> = {
   curator: "The curator",
   case: CLUES.case.place,
@@ -164,7 +166,14 @@ export function Museum({ questions }: { questions: Question[] }) {
   /** The line at the bottom of the screen, until the player does something. */
   const [tip, setTip] = useState<AreaId | null>(state.area);
   /** The screen is dark while Rae walks from one place to the other. */
-  const [walking, setWalking] = useState<"" | "dark" | "failed">("");
+  const [walking, setWalking] = useState<"" | "dark" | "slow" | "failed">("");
+  /** Goes up with every walk, so that one that was called off is ignored when it is ready at last. */
+  const trip = useRef(0);
+  const [menu, setMenu] = useState<Menu | null>(null);
+  /** The browser has taken the 3D picture away. */
+  const [lost, setLost] = useState(false);
+  /** Goes up when the opening starts over. */
+  const [showing, setShowing] = useState(0);
   const [started, setStarted] = useState(false);
   /** The opening pictures are on the screen. */
   const [film, setFilm] = useState(false);
@@ -238,6 +247,7 @@ export function Museum({ questions }: { questions: Question[] }) {
               }
             },
             leave: () => setHere(null),
+            lost: (gone) => !left && setLost(gone),
             step: effect,
             voice,
             markers: (at) => {
@@ -388,15 +398,18 @@ export function Museum({ questions }: { questions: Question[] }) {
   const go = useRef<(to: AreaId) => void>(() => {});
   go.current = (to) => {
     const made = room.current;
-    if (!made || walking === "dark") return;
+    if (!made || walking === "dark" || walking === "slow") return;
+    const mine = ++trip.current;
     hush();
     setWalking("dark");
     made.hold(true);
+    // A dark screen without a word would look broken.
+    const slow = setTimeout(() => mine === trip.current && setWalking("slow"), 3000);
     void (async () => {
       try {
         // Wait for the screen to go dark, and for the next place if it is still on its way.
         await Promise.all([new Promise((done) => setTimeout(done, 450)), made.prepare(to)]);
-        if (room.current !== made) return;
+        if (room.current !== made || mine !== trip.current) return;
         made.enter(to);
         setArea(to);
         setState((now) => ({ ...now, area: to }));
@@ -409,9 +422,10 @@ export function Museum({ questions }: { questions: Question[] }) {
         spoken.current = "";
       } catch (error) {
         console.error(error);
-        if (room.current === made) setWalking("failed");
+        if (room.current === made && mine === trip.current) setWalking("failed");
       } finally {
-        made.hold(false);
+        clearTimeout(slow);
+        if (mine === trip.current) made.hold(false);
       }
     })();
   };
@@ -461,7 +475,7 @@ export function Museum({ questions }: { questions: Question[] }) {
   useEffect(() => {
     if (status === "ready" && waiting !== null) begin(waiting);
     else if ((status === "ready" || filmReady) && !film) start.current?.focus();
-  }, [status, film, filmReady, waiting]);
+  }, [status, film, filmReady, waiting, started]);
   useEffect(() => {
     if (status !== "loading") return;
     setSlow(false);
@@ -485,8 +499,70 @@ export function Museum({ questions }: { questions: Question[] }) {
     room.current?.rest(false);
     room.current?.hold(false);
   };
+  const pause = () => {
+    pauseClock();
+    room.current?.rest(true);
+    setMenu("paused");
+  };
+  const unpause = () => {
+    resumeClock();
+    room.current?.rest(film || closing);
+    setMenu(null);
+  };
+  const stayHere = () => {
+    trip.current++;
+    setWalking("");
+    room.current?.stepBack();
+    room.current?.hold(false);
+  };
+  /** Back to the title. Everything found so far is kept. */
+  const exit = () => {
+    unpause();
+    hush();
+    room.current?.stepBack();
+    room.current?.rest(false);
+    setFilm(false);
+    setClosing(false);
+    setWaiting(null);
+    setStarted(false);
+    setTip(state.area);
+  };
+  // Rae stays put behind the title. This comes after any talk that was going on has let go.
+  useEffect(() => {
+    if (!started) room.current?.hold(true);
+  }, [started]);
+  /** Asks first, because the evidence would be gone. */
+  const restart = () => {
+    if (evidence(state) === 0) return startAgain();
+    hush();
+    soundInMenu();
+    setMenu("sure");
+  };
+  // On the whole window, because after a tap on the floor nothing on the page has the focus.
+  useEffect(() => {
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || menu || walking || notebook.current?.open) return;
+      if (here && !talking.current) goBack();
+      else if (started && !film) {
+        // Or the same press would close the menu again.
+        event.preventDefault();
+        pause();
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  });
+  // Nobody can answer a question from another tab.
+  useEffect(() => {
+    const away = () => document.hidden && talking.current && pause();
+    document.addEventListener("visibilitychange", away);
+    return () => document.removeEventListener("visibilitychange", away);
+  });
   const startAgain = () => {
-    notebook.current?.close();
+    unpause();
+    trip.current++;
+    setWalking("");
+    setShowing((now) => now + 1);
     setClosing(false);
     hush();
     setState(newCase());
@@ -504,7 +580,7 @@ export function Museum({ questions }: { questions: Question[] }) {
   const found = (id: PlaceId) => (isSuspect(id) ? state[id] !== null : id === "board" ? state.board !== null : id === "safe" ? state.cup.points !== null : id === "cabinet" ? slipFound(state) : id === "shelf" ? realCupFound(state) : id === "door" ? state.finished : isClue(id) && state.clues.includes(id));
 
   return (
-    <main className="museum" onKeyDown={(event) => event.key === "Escape" && here && !talking.current && !notebook.current?.open && goBack()}>
+    <main className="museum">
       <h1 className="unseen">The Stolen Trophy: {TITLES[state.area]}</h1>
       <canvas ref={canvas} className="stage" aria-hidden="true" />
 
@@ -512,17 +588,9 @@ export function Museum({ questions }: { questions: Question[] }) {
         <a className="chip" href="../">Home</a>
         {(started || film) && (
           <div className="chips">
-            <button
-              className="chip round"
-              aria-label={loud ? "Turn sound off" : "Turn sound on"}
-              onClick={() => {
-                setSound(!loud);
-                setLoud(!loud);
-              }}
-            >
+            <button className="chip round" aria-label="Pause" onClick={pause}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5H4Z" />
-                {loud ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+                <path d="M8.5 6v12M15.5 6v12" />
               </svg>
             </button>
         {!film && <button
@@ -575,7 +643,7 @@ export function Museum({ questions }: { questions: Question[] }) {
         </div>
       )}
 
-      {film && <Film done={begin} />}
+      {film && <Film key={showing} done={begin} />}
       {closing && state.finale && (
         <Finale state={state} questions={questions} change={(finale) => setState((now) => ({ ...now, finale }))} stay={stay} again={startAgain} />
       )}
@@ -587,7 +655,15 @@ export function Museum({ questions }: { questions: Question[] }) {
             <>
               <p className="hook">One night. One missing cup. Everybody is hiding something.</p>
               <button ref={start} className="begin" onClick={evidence(state) > 0 ? () => begin() : watch}>{evidence(state) > 0 ? "Carry on" : "Start the case"}</button>
-              {evidence(state) > 0 && <button className="again" onClick={watch}>Watch the opening</button>}
+              {evidence(state) > 0 && (
+                <>
+                  <button className="second" onClick={() => {
+                    startAudio();
+                    setMenu("sure");
+                  }}>Start a new game</button>
+                  <button className="again" onClick={watch}>Watch the opening</button>
+                </>
+              )}
               <p className="hint">Best with the sound on</p>
             </>
           ) : status !== "failed" ? (
@@ -616,16 +692,14 @@ export function Museum({ questions }: { questions: Question[] }) {
       <div className={walking ? "curtain shut" : "curtain"} role="status">
         {walking === "failed" && (
           <>
-            <p>The next room could not open. Check your connection.</p>
-            <button
-              className="main-button"
-              onClick={() => {
-                setWalking("");
-                room.current?.stepBack();
-              }}
-            >
-              Stay here
-            </button>
+            <Trouble id="room-failed" />
+            <button className="main-button" onClick={stayHere}>Stay here</button>
+          </>
+        )}
+        {walking === "slow" && (
+          <>
+            <Trouble id="room-slow" />
+            <button className="main-button" onClick={stayHere}>Stay here</button>
           </>
         )}
       </div>
@@ -767,9 +841,31 @@ export function Museum({ questions }: { questions: Question[] }) {
         </section>
       )}
 
-      <Notebook dialog={notebook} state={state} again={startAgain} />
+      <Notebook dialog={notebook} state={state} />
+      {lost && started && !film && !closing && !menu && <Lost />}
+      {menu && (
+        <PauseMenu
+          menu={menu}
+          loud={loud}
+          playing={started}
+          carryOn={unpause}
+          restart={restart}
+          sound={() => {
+            setSound(!loud);
+            setLoud(!loud);
+          }}
+          exit={exit}
+          startAgain={startAgain}
+        />
+      )}
     </main>
   );
+}
+
+/** What went wrong on the way to the next room. */
+function Trouble({ id }: { id: string }) {
+  useSay([id]);
+  return <p><Words id={id} text={LINES[id]!.text} /></p>;
 }
 
 /** Always on the screen while Rae walks around: what to do next, and a button that goes there. */
@@ -1134,7 +1230,7 @@ function Cup({ questions, state, back, accuse }: { questions: Question[]; state:
   );
 }
 
-function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElement | null>; state: Case; again: () => void }) {
+function Notebook({ dialog, state }: { dialog: RefObject<HTMLDialogElement | null>; state: Case }) {
   // What a suspect admitted, with the points for the answers it took.
   const admitted = (who: SuspectId) => {
     const right = state[who]?.right;
@@ -1192,7 +1288,6 @@ function Notebook({ dialog, state, again }: { dialog: RefObject<HTMLDialogElemen
         <div className="row">
           <button className="main-button" onClick={() => dialog.current?.close()}>Close</button>
           {notes.length > 0 && <button className="quiet-button" onClick={() => sayAll(...notes.map(({ id }) => id))}>Read my notes aloud</button>}
-          {notes.length > 0 && <button className="quiet-button" onClick={again}>Start again</button>}
         </div>
       </div>
     </dialog>

@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import { useClock } from "../../shared/clock";
 import { matchAny } from "../../shared/matchName";
 import { answerRight, answerWrong, count, currentQuestion, isOver, RULES as QUIZ, skip, type Question, type Round } from "../quiz/engine";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { boldClue, HELP, holdClock, moreTime } from "./helpers";
+import { gameNow, useGameClock } from "./gameClock";
 import { slipSoon } from "./guide";
 import { answerLine, answerText, packOf } from "./lines";
 import { CallButton, Friends } from "./Phone";
@@ -108,7 +108,7 @@ export function Interview({ who, area, extra = 0, opening, questions, state, bac
               const asked = questionsFor(topic.id, questions, SEASONS, state.asked);
               for (const pack of new Set(asked.map((question) => packOf(question.id)))) void fetchVoices(pack).catch(() => {});
               react("start");
-              setAsking({ topic: topic.id, round: startInterview(asked, time, Date.now()) });
+              setAsking({ topic: topic.id, round: startInterview(asked, time, gameNow()) });
             }}
           >
             {topic.name}
@@ -133,7 +133,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
   const asked = useRef<string | null>(null);
   /** What is said about the last answer, before the next question. */
   const reply = useRef<Bit[]>([]);
-  const { now, left } = useClock(round.endsAt);
+  const { now, left } = useGameClock(round.endsAt);
   const right = count(round, "right");
   const question = currentQuestion(round);
   /** Boomer's two answers, once he has been called, and the question they are for. */
@@ -186,7 +186,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
       setMessage(["unclear"]);
       return sayAll("unclear");
     }
-    const at = Date.now();
+    const at = gameNow();
     if (verdict === "right") {
       setRound(answerRight(round, at));
       react("right");
@@ -218,7 +218,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
           <CallButton
             who="chase"
             call={() => {
-              setRound(moreTime(round, Date.now()));
+              setRound(moreTime(round, gameNow()));
               setMessage([]);
               setChased(true);
             }}
@@ -283,7 +283,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
           className="quiet-button"
           onClick={() => {
             effect("skip");
-            setRound(holdClock(skip(round, Date.now()), HELP.answerMs));
+            setRound(holdClock(skip(round, gameNow()), HELP.answerMs));
             reply.current = [{ id: answerLine(question), text: answerText(question) }];
             setMessage(reply.current);
             setTyped("");

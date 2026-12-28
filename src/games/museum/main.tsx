@@ -6,5 +6,6 @@ import "@fontsource/rokkitt/latin-800.css";
 import approved from "../quiz/questions.json";
 import "./museum.css";
 import { Museum } from "./Museum";
+import { Rescue } from "./Pause";
 
-createRoot(document.getElementById("root")!).render(<Museum questions={approved} />);
+createRoot(document.getElementById("root")!).render(<Rescue><Museum questions={approved} /></Rescue>);

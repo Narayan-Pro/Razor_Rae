@@ -15,6 +15,8 @@ let output: GainNode;
 let hiss: AudioBuffer;
 let on = load("sound", true);
 let wanted = false;
+/** The game is paused, so everything waits where it is. */
+let frozen = false;
 let playing: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
 let tune: Promise<AudioBuffer> | undefined;
 
@@ -113,12 +115,19 @@ export function wakeSound(): { context: AudioContext; output: GainNode } {
     const samples = hiss.getChannelData(0);
     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) void context!.suspend();
+      if (document.hidden || frozen) void context!.suspend();
       else void context!.resume();
     });
   }
   void context.resume();
   return { context, output };
+}
+
+/** Holds every sound where it is, or lets it go on. */
+export function freezeSound(value: boolean) {
+  frozen = value;
+  if (value) void context?.suspend();
+  else if (!document.hidden) void context?.resume();
 }
 
 /** Starts the music. Call this from a button press too. */

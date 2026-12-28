@@ -63,6 +63,8 @@ interface Events {
   step(on: Ground): void;
   /** Who is speaking right now, and how loudly. */
   voice(): { who: string; level: number } | null;
+  /** The browser has taken the 3D picture away, or given it back. */
+  lost(gone: boolean): void;
   /** Where each marker goes on the screen now, in CSS pixels. Places out of sight wait at the edge. */
   markers(at: Map<PlaceId, MarkerSpot>): void;
 }
@@ -177,6 +179,16 @@ export class Room {
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = 1.1;
     this.scene.background = new THREE.Color(0x0b1614);
+    // The renderer picks up again by itself, but the reflections were only ever on the graphics card.
+    const lost = () => !this.gone && this.events.lost(true);
+    const back = () => {
+      if (this.gone) return;
+      this.reflect();
+      this.events.lost(false);
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", back);
+    this.stops.push(() => canvas.removeEventListener("webglcontextlost", lost), () => canvas.removeEventListener("webglcontextrestored", back));
     this.watch = new ResizeObserver(() => this.resize());
     this.watch.observe(canvas);
   }
@@ -374,6 +386,7 @@ export class Room {
     this.bound = null;
     this.keys.clear();
     const tunnel = area === "tunnel";
+    if (from !== area) this.unload(from);
     this.lamp.color.set(tunnel ? 0xffdcae : 0xffe0b0);
     this.lamp.intensity = tunnel ? 1.9 : 2.3;
     // Away from the museum the cold light is not the moon, but the floodlights outside.
@@ -385,11 +398,23 @@ export class Room {
     this.moveCamera(1);
   }
 
-  private light() {
+  private reflect() {
     const mirror = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = mirror.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.22;
     mirror.dispose();
+  }
+
+  /** Gives back the graphics memory of a place Rae has left. It is filled again on the way in. */
+  private unload(area: AreaId) {
+    this.areas[area].traverse((node) => {
+      const { material } = node as THREE.Mesh;
+      for (const one of material ? [material].flat() : []) for (const value of Object.values(one)) if (value instanceof THREE.Texture) value.dispose();
+    });
+  }
+
+  private light() {
+    this.reflect();
+    this.scene.environmentIntensity = 0.22;
     this.scene.add(new THREE.HemisphereLight(0xbcd0e8, 0x6a3c22, 1.15));
     const lamp = new THREE.DirectionalLight(0xffe0b0, 2.3);
     lamp.castShadow = true;

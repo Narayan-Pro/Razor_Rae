@@ -111,6 +111,8 @@ function projector(canvas: HTMLCanvasElement) {
   }
   let aspect = 1;
   return {
+    /** Browsers only allow a few of these at once, and would take the museum's away for a new one. */
+    close: () => gl.getExtension("WEBGL_lose_context")?.loseContext(),
     load(pair: Pair) {
       pair.forEach((image, unit) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -172,6 +174,14 @@ export function Picture({ scene, time, shown }: { scene: PictureId; time: number
       if (move.sound) effect(move.sound);
       tell.current?.();
     })();
+    // If the browser takes the drawing away, the plain picture still tells the story.
+    const lost = () => {
+      if (gone) return;
+      tools.current = null;
+      void fetchPair(scene, shapeNow()).then(([picture]) => !gone && setPlain(picture.src), () => {});
+    };
+    const box = canvas.current!;
+    box.addEventListener("webglcontextlost", lost);
     // A still picture is drawn again when the window changes its size.
     const redraw = () => calm && tools.current?.draw(MOVES[scene], 0.5, 1);
     addEventListener("resize", redraw);
@@ -179,8 +189,11 @@ export function Picture({ scene, time, shown }: { scene: PictureId; time: number
       gone = true;
       cancelAnimationFrame(frame);
       removeEventListener("resize", redraw);
+      box.removeEventListener("webglcontextlost", lost);
     };
   }, [scene]);
+  // After the one above, so that closing it is not mistaken for losing it.
+  useEffect(() => () => tools.current?.close(), []);
   return (
     <>
       <canvas ref={canvas} aria-hidden="true" />
