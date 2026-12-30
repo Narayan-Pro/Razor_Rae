@@ -1106,6 +1106,34 @@ h2 {
   background: radial-gradient(rgb(255 253 246 / 0.9), rgb(255 253 246 / 0.35) 35%, transparent 68%);
 }
 
+/* Everything grows with a big screen. */
+@media (min-width: 1400px) and (min-height: 720px) {
+  html {
+    font-size: clamp(16px, min(1.17vw, 2.29vh), 32px);
+  }
+
+  .tally svg {
+    width: 2.5rem;
+    height: 2.25rem;
+  }
+
+  .stump {
+    width: 1.5rem;
+    height: 2.75rem;
+  }
+
+  .says img {
+    width: 4rem;
+    height: 4rem;
+  }
+}
+
+@media (min-width: 800px) {
+  .front h1 {
+    white-space: nowrap;
+  }
+}
+
 /* Phones */
 
 @media (max-width: 799px) {
@@ -1160,7 +1188,7 @@ h2 {
   .front h1 {
     max-width: 6.5em;
     margin-right: 34px;
-    font-size: min(3.5rem, 14.2vw);
+    font-size: min(3.5rem, 13.2vw);
     line-height: 0.9;
     text-align: center;
     -webkit-text-stroke-width: 1.2px;
@@ -1447,6 +1475,40 @@ h2 {
   .rounds .over > strong {
     top: 8px;
     font-size: 2.75rem;
+  }
+}
+
+@media (max-width: 349px) {
+  .name {
+    font-size: 1.1875rem;
+  }
+
+  .today .drawing {
+    display: none;
+  }
+}
+
+/* A phone with its keyboard open */
+@media (max-width: 559px) and (max-height: 460px) {
+  .play .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+    column-gap: 12px;
+  }
+
+  .play .board li {
+    gap: 6px;
+    min-height: 30px;
+    font-size: 1.0625rem;
+  }
+
+  .play h1 {
+    font-size: 1.375rem;
+  }
+
+  .question {
+    min-height: 0;
   }
 }
 
