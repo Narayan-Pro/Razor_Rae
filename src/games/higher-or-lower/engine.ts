@@ -9,10 +9,12 @@ export interface Run {
   game: Game;
   right: number;
   wrong: number;
+  /** In Today's five the game stops after this many calls, right or wrong. */
+  calls?: number;
 }
 
-export const startRun = (topic: NumbersId, random?: () => number): Run => ({ topic, game: newGame(topic, 0, random), right: 0, wrong: 0 });
-export const isOver = (run: Run) => run.wrong >= RULES.lives;
+export const startRun = (topic: NumbersId, random?: () => number, calls?: number): Run => ({ topic, game: newGame(topic, 0, random), right: 0, wrong: 0, calls });
+export const isOver = (run: Run) => (run.calls ? run.right + run.wrong >= run.calls : run.wrong >= RULES.lives);
 export const livesLeft = (run: Run) => RULES.lives - run.wrong;
 
 export function call(run: Run, made: Call): Run {

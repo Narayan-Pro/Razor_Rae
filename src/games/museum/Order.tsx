@@ -4,7 +4,7 @@ import { effect, fetchVoices, hush, say } from "./audio";
 import { CardList } from "./CardList";
 import { endingFor } from "./finale";
 import { total } from "./higher";
-import { askTotal, inOrder, lift, check, lockIn, tryAgain, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
+import { askTotal, cardLine, inOrder, lift, check, lockIn, tryAgain, newShelf, ORDER, ORDER_IDS, ORDER_TOPICS, orderStat, orderTopic, PAIRS, pairsRight, statLine, totalLine, valueOf, type OrderId, type Shelf } from "./order";
 import { CallButton } from "./Phone";
 import { Said, Speech, Speeches, useSay, Words } from "./Speech";
 
@@ -121,7 +121,7 @@ function Cards({ shelf, change, back, done }: { shelf: Shelf; change: (shelf: Sh
     <>
       <h2 id="panel-name"><Words id={statLine(stat)} text={heading} /></h2>
       <Said className="rule" bits={["how-cards"]} />
-      <CardList shelf={shelf} change={change} />
+      <CardList shelf={shelf} change={change} read={(name) => void say({ who: "rae", id: cardLine(orderTopic(shelf.stat), name) })} clink={() => effect("clink")} />
       {hinted ? <Speech id="shelf-skip" /> : shelf.second === "taken" && <Speech id="chase-shelf" />}
       <div className="row tight">
         <button className="main-button" onClick={done}>That’s the order</button>
