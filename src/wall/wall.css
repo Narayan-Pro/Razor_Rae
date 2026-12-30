@@ -1164,11 +1164,16 @@ h2 {
   /* The pavement is at the end of the front page, and only just in sight behind a game. */
   .bricks {
     height: 122lvh;
-    object-position: 50% 0;
+    object-fit: fill;
+  }
+
+  .wall:has(.long) .bricks {
+    object-fit: cover;
   }
 
   .at-front .bricks {
     position: absolute;
+    object-fit: cover;
     height: 100%;
     object-position: 50% 100%;
   }
@@ -1536,6 +1541,7 @@ h2 {
   .at-front .bricks {
     position: fixed;
     height: 190lvh;
+    object-fit: cover;
     object-position: 50% 0;
   }
 
