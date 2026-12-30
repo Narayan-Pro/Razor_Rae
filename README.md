@@ -17,6 +17,7 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 
 - `src/home.tsx` and `src/home/`: the front page and its pictures, which are made by `art/characters/opening.py`
 - `src/games/museum/`: The Stolen Trophy
+- `public/share.jpg`: the picture shown beside a shared link, made by `node art/share.cjs`. Its words, and the site's address, are in `vite.config.ts`.
 - `src/shared/styles.css`: the look of the quick games, with the colours at the top
 - `src/shared/Shell.tsx` and `src/shared/room/`: the museum wall behind the quick games, and Rae, who stands beside them. `rae.ts` changes the pose.
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
