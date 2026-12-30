@@ -52,7 +52,7 @@ export const playersIn = ({ list, named }: Drawers): Player[] => named.map((name
 
 export function nameOne(drawers: Drawers, typed: string): { drawers: Drawers; verdict: Verdict } {
   if (isOpen(drawers)) return { drawers, verdict: "already" };
-  const { round, verdict } = tryName({ ...startRound(listOf(drawers.list), Infinity), found: playersIn(drawers) }, typed, 0);
+  const { round, verdict } = tryName({ ...startRound(listOf(drawers.list)), found: playersIn(drawers) }, typed);
   return { drawers: verdict === "right" ? { ...drawers, named: round.found.map(({ name }) => name) } : drawers, verdict };
 }
 

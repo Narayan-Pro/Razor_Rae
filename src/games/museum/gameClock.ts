@@ -1,6 +1,6 @@
 // The clock of the game, which stands still while the game is paused.
 import { useEffect, useState } from "react";
-import { freezeSound, play } from "../../shared/sound";
+import { freezeSound, tick } from "../../shared/sound";
 
 let stoppedAt: number | null = null;
 let missed = 0;
@@ -31,7 +31,7 @@ export function useGameClock(endsAt: number): { now: number; left: number } {
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
-    if (left > 0 && left <= 5) play("tick");
+    if (left > 0 && left <= 5) tick();
   }, [left]);
   return { now, left };
 }

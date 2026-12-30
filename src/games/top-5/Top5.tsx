@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
+import picture from "../../home/cups.jpg";
 import { pickFresh } from "../../shared/pick";
-import { play, startMusic, stopMusic } from "../../shared/sound";
+import { Intro } from "../../shared/Intro";
+import { pose } from "../../shared/rae";
 import { load, save } from "../../shared/storage";
-import { RULES, startRound, type Heading, type Round } from "./engine";
+import { effect, setTune, startAudio } from "../museum/audio";
+import { isComplete, RULES, startRound, type Heading, type Round } from "./engine";
 import { MatchDay } from "./MatchDay";
 import { SimplePlaying, SimpleResult } from "./Simple";
 
@@ -18,7 +21,10 @@ export function Top5({ headings }: { headings: Heading[] }) {
   }, []);
 
   function begin() {
-    startMusic();
+    startAudio();
+    effect("tap");
+    setTune("question");
+    pose("think");
     const seen = load<string[]>("top5-seen", []);
     const heading = pickFresh(headings, seen);
     save("top5-seen", [...seen.filter((id) => id !== heading.id), heading.id]);
@@ -27,13 +33,12 @@ export function Top5({ headings }: { headings: Heading[] }) {
   }
 
   function finish(last: Round) {
-    stopMusic();
-    play("end");
+    setTune("search");
+    pose(isComplete(last) ? "cheer" : "proud");
+    effect(isComplete(last) ? "crowd" : "admit");
     setRound(last);
     setFinished(true);
   }
-
-  useEffect(() => stopMusic, []);
 
   if (!round) return <HowToPlay onPlay={begin} />;
   if (has3d) {
@@ -56,18 +61,13 @@ export function Top5({ headings }: { headings: Heading[] }) {
 
 function HowToPlay({ onPlay }: { onPlay: () => void }) {
   return (
-    <section className="intro glass">
-      <h1>Top 5</h1>
-      <p className="lead">
-        You get one record. Name the five players at the top of it, in any order, and each one goes to the right
-        place. Stuck? Ask for a hint. There is no clock, but you have only {RULES.lives} lives.
-      </p>
-      <dl className="rules">
-        <div><dt className="rule-right">+{RULES.namePoints}</dt><dd>for each player you name</dd></div>
-        <div><dt className="rule-wrong">−1 life</dt><dd>for a wrong name</dd></div>
-        <div><dt className="rule-right">+{RULES.lifePoints}</dt><dd>for each life left when you get all five</dd></div>
-      </dl>
-      <button className="big-button" onClick={onPlay}>Start</button>
-    </section>
+    <Intro
+      name="Top 5"
+      picture={picture}
+      lead={`You get one record. Name the five players at the top of it, in any order. Stuck? Ask for a hint. There is no clock, but you have only ${RULES.lives} lives.`}
+      rules={[[`+${RULES.namePoints}`, "for each player you name"], ["−1 life", "for a wrong name"], [`+${RULES.lifePoints}`, "for each life left when you get all five"]]}
+    >
+      <button className="main-button" onClick={onPlay}>Start</button>
+    </Intro>
   );
 }

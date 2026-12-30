@@ -1,9 +1,10 @@
 // The game on match day: the ground and the glass screens in 3D, with the words and buttons on top.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnswerBox } from "../../shared/AnswerBox";
-import { Board, colours, Lives, Title } from "./Board";
+import { Lives } from "../../shared/Lives";
+import { Board, colours, Title } from "./Board";
 import { throwConfetti } from "./confetti";
-import { isComplete, livesLeft, score, type Round } from "./engine";
+import { isComplete, livesLeft, RULES, score, type Round } from "./engine";
 import { creditsFor } from "./match/photos";
 import type { MatchScene } from "./match/scene";
 import { useRound } from "./useRound";
@@ -142,17 +143,17 @@ function Controls({ start, scene, onChange, onWin, onFinish }: ControlsProps) {
 
   return (
     <>
-      <div className="hidden-text"><Board round={round} /></div>
+      <div className="unseen"><Board round={round} /></div>
       <p role="status" className={`match-say match-${message ? message.kind ?? "plain" : fact ? "fact" : "plain"}`}>
         {message?.text ?? (fact ? `Hint for number ${fact.rank}: ${fact.text}` : "Name the five, in any order")}
       </p>
       <div className="match-bar">
-        <Lives left={livesLeft(round)} />
-        <button className="match-button" onPointerDown={(event) => event.preventDefault()} onClick={giveUp} disabled={over}>
+        <Lives left={livesLeft(round)} of={RULES.lives} />
+        <button className="quiet-button" onPointerDown={(event) => event.preventDefault()} onClick={giveUp} disabled={over}>
           Give up
         </button>
         <button
-          className="hint"
+          className="quiet-button"
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => {
             const place = hint();
@@ -178,11 +179,11 @@ function Over({ round, onPlay }: { round: Round; onPlay: () => void }) {
   return (
     <div className="match-over">
       <h2>{all ? "You got the top 5" : round.gaveUp ? "Round over" : "Out of lives"}</h2>
-      <p className="match-score"><span className="big-number">{score(round)}</span> points</p>
+      <p className="match-score"><strong>{score(round)}</strong> points</p>
       <p>{round.found.length} of 5 named{all && `, with ${lives} ${lives === 1 ? "life" : "lives"} left`}</p>
       {round.misses.length > 0 && <p>Not in the top 5: {round.misses.join(", ")}</p>}
-      <div className="hidden-text"><Board round={round} reveal /></div>
-      <button className="big-button" onClick={onPlay}>Play another</button>
+      <div className="unseen"><Board round={round} reveal /></div>
+      <button className="main-button" onClick={onPlay}>Play another</button>
       <button className="match-link" onClick={() => credits.current?.showModal()}>Photo credits</button>
       <dialog ref={credits} className="match-credits" aria-label="Photo credits">
         <h2>Photo credits</h2>
@@ -196,7 +197,7 @@ function Over({ round, onPlay }: { round: Round; onPlay: () => void }) {
             </li>
           ))}
         </ul>
-        <form method="dialog"><button className="big-button">Close</button></form>
+        <form method="dialog"><button className="main-button">Close</button></form>
       </dialog>
     </div>
   );

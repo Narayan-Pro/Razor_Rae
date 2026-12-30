@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     rollupOptions: {
-      input: ["index.html", "one-minute-quiz/index.html", "name-them-all/index.html", "top-5/index.html", "museum/index.html"],
+      input: ["index.html", "one-minute-quiz/index.html", "name-them-all/index.html", "top-5/index.html", "arrange-in-order/index.html", "higher-or-lower/index.html", "museum/index.html"],
     },
   },
 });

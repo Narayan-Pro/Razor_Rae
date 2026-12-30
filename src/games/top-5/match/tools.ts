@@ -55,7 +55,7 @@ interface Line { text: string; x: number; y: number; size: number; room: number;
 
 /** Writes one line, made smaller if it would not fit. */
 export function write(c: CanvasRenderingContext2D, { text, x, y, size, room, colour, align = "left" }: Line) {
-  const font = (px: number) => `700 ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  const font = (px: number) => `800 ${px}px Rokkitt, Georgia, serif`;
   c.fillStyle = colour;
   c.textAlign = align;
   c.textBaseline = "middle";

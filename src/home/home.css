@@ -143,10 +143,24 @@ h2 {
 
 .wall ul {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3.4vw, 3.25rem);
-  margin-top: clamp(1.25rem, 2.4vw, 2rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(1.75rem, 3vw, 2.75rem) clamp(1.5rem, 3.4vw, 3.25rem);
+  max-width: 84rem;
+  margin: clamp(1.25rem, 2.4vw, 2rem) auto 0;
   list-style: none;
+}
+
+/* Two pictures above three. */
+.wall li {
+  grid-column: span 2;
+}
+
+.wall li:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
+.wall li:nth-child(-n + 2) img {
+  aspect-ratio: 2 / 1;
 }
 
 .wall li > p {
@@ -233,6 +247,10 @@ footer a {
   .wall ul {
     grid-template-columns: minmax(0, 1fr);
     gap: 2.25rem;
+  }
+
+  .wall li:nth-child(n) {
+    grid-column: auto;
   }
 
   .main-link {

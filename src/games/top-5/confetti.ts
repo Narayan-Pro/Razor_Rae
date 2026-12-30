@@ -4,7 +4,7 @@ export function throwConfetti(stage: HTMLElement | null, colour: string) {
   for (let i = 0; i < 70; i++) {
     const paper = document.createElement("i");
     paper.className = "confetti";
-    paper.style.background = [colour, "#e6b450", "#f0f4f8"][i % 3]!;
+    paper.style.background = [colour, "#e9bd5c", "#f5ebd2"][i % 3]!;
     paper.style.left = `${Math.random() * 100}%`;
     stage.append(paper);
     paper.animate(

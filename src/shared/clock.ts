@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { play } from "./sound";
+import { tick } from "./sound";
 
 /** Counts down to endsAt, ticking through the last five seconds. Returns the time now and the seconds left. */
 export function useClock(endsAt: number): { now: number; left: number } {
@@ -12,7 +12,7 @@ export function useClock(endsAt: number): { now: number; left: number } {
   }, []);
 
   useEffect(() => {
-    if (left > 0 && left <= 5) play("tick");
+    if (left > 0 && left <= 5) tick();
   }, [left]);
 
   return { now, left };

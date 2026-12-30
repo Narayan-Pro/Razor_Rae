@@ -4,22 +4,22 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
 import type { Heading } from "../engine";
-import { leatherBall } from "../../../shared/three/ball";
-import groundDepth from "./files/ground-depth.jpg";
-import groundPhoto from "./files/ground.jpg";
-import leather from "../../../shared/three/files/leather.jpg";
+import { leatherBall } from "./ball";
+import groundDepth from "../../museum/files/film/ground-wide-depth.jpg";
+import groundPhoto from "../../museum/files/film/ground-wide.jpg";
+import leather from "./files/leather.jpg";
 import light from "./files/light.hdr?url";
 import { BrokenGlass } from "./glass";
 import { inkOn } from "./ink";
 import { picturesOf, sparePicture } from "./photos";
-import { between, calm, easeBoth, Moves, paint, slowDown, standBack, write, type Room } from "../../../shared/three/tools";
+import { between, calm, easeBoth, Moves, paint, slowDown, standBack, write, type Room } from "./tools";
 
-export type { Room } from "../../../shared/three/tools";
+export type { Room } from "./tools";
 
 /** The opening of one screen. The player is taller than it, so the head comes out at the top. */
 const WIDTH = 1.5, HEIGHT = 2.02, PLAYER_WIDTH = 1.59, PLAYER_HEIGHT = 2.5;
-/** Width divided by height of the ground photo. */
-const GROUND_SHAPE = 1.887;
+/** Width divided by height of the ground picture, which is the stadium from the story. */
+const GROUND_SHAPE = 1.778;
 const MISSED_COLOUR = "#3a3f47";
 
 /** Three ways to place the screens, in rank order: x, y and size. The one that shows them largest is used. */
@@ -87,7 +87,7 @@ function groundBehind(photo: THREE.Texture, depth: THREE.Texture) {
 }
 
 function numberPicture(rank: string) {
-  return paint(512, 512, (c) => write(c, { text: rank, x: 256, y: 268, size: 420, room: 480, colour: "#ffffff", align: "center" }));
+  return paint(512, 512, (c) => write(c, { text: rank, x: 256, y: 268, size: 420, room: 480, colour: "#f0cc78", align: "center" }));
 }
 
 /** The words on a name strip. Two names are written when players are level and neither was named. */
@@ -105,8 +105,8 @@ function namePicture(rank: string, names: string[], colour: string) {
     }
     const words = names[0]!.split(" ");
     const last = words.splice(words.length > 2 ? 1 : words.length - 1).join(" ");
-    write(c, { text: words.join(" "), x: 224, y: 74, size: 74, room: 760, colour });
-    write(c, { text: last.toUpperCase(), x: 224, y: words.length ? 178 : 142, size: 142, room: 770, colour });
+    write(c, { text: words.join(" "), x: 224, y: 70, size: 98, room: 760, colour });
+    write(c, { text: last.toUpperCase(), x: 224, y: words.length ? 180 : 142, size: 140, room: 770, colour });
   });
 }
 
@@ -178,7 +178,7 @@ export async function startScene(canvas: HTMLCanvasElement): Promise<MatchScene>
       loader.loadAsync(leather),
       new HDRLoader().loadAsync(light),
       colourPicture(sparePicture),
-      document.fonts.load('700 40px "Barlow Condensed"'),
+      document.fonts.load('800 40px Rokkitt'),
     ]);
   } catch (error) {
     renderer.dispose();
@@ -199,10 +199,10 @@ export async function startScene(canvas: HTMLCanvasElement): Promise<MatchScene>
   const backdrop = groundBehind(ground, depth);
 
   const smoked = new THREE.MeshPhysicalMaterial({
-    color: "#0a0e14", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.8, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.8,
+    color: "#0b2620", roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.8, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.8,
   });
-  const metal = new THREE.MeshStandardMaterial({ color: "#2a2e35", metalness: 0.95, roughness: 0.32, envMapIntensity: 1.6 });
-  const chrome = new THREE.MeshStandardMaterial({ color: "#d5dae0", metalness: 1, roughness: 0.18, envMapIntensity: 1.5 });
+  const metal = new THREE.MeshStandardMaterial({ color: "#e0a63f", metalness: 0.9, roughness: 0.3, envMapIntensity: 1.6 });
+  const chrome = new THREE.MeshStandardMaterial({ color: "#f0cc78", metalness: 1, roughness: 0.18, envMapIntensity: 1.5 });
   const screens = Array.from({ length: 5 }, () => makeScreen(metal, smoked, chrome));
   const glass = new BrokenGlass();
   const ball = leatherBall(bumps);

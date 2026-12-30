@@ -1,38 +1,20 @@
 import { useState, type ReactNode } from "react";
 import { setSound, soundIsOn } from "./sound";
-import "@fontsource/barlow/latin-400.css";
-import "@fontsource/barlow/latin-600.css";
-import "@fontsource/barlow/latin-700.css";
-import "@fontsource/barlow-condensed/latin-700.css";
+import { useMood, type Mood } from "./rae";
+import cheer from "./room/cheer.webp";
+import oops from "./room/oops.webp";
+import proud from "./room/proud.webp";
+import think from "./room/think.webp";
+import wallTall from "./room/wall-tall.jpg";
+import wallWide from "./room/wall-wide.jpg";
+import "@fontsource/karla/latin-400.css";
+import "@fontsource/karla/latin-700.css";
+import "@fontsource/rokkitt/latin-700.css";
+import "@fontsource/rokkitt/latin-800.css";
+import "../games/museum/tables.css";
 import "./styles.css";
 
-function ThemeButton() {
-  const [theme, setTheme] = useState(document.documentElement.dataset.theme);
-  const next = theme === "dark" ? "light" : "dark";
-  return (
-    <button
-      className="icon-button"
-      aria-label={`Switch to ${next} theme`}
-      onClick={() => {
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem("theme", next);
-        } catch {
-          // The theme still changes for this visit.
-        }
-        setTheme(next);
-      }}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        {theme === "dark" ? (
-          <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" />
-        ) : (
-          <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" />
-        )}
-      </svg>
-    </button>
-  );
-}
+const POSES: Record<Mood, string> = { think, cheer, proud, oops };
 
 function SoundButton() {
   const [on, setOn] = useState(soundIsOn());
@@ -53,17 +35,28 @@ function SoundButton() {
   );
 }
 
-/** The frame around the quick games. */
+function Rae() {
+  const mood = useMood();
+  return (
+    <div className={`rae rae-${mood}`} aria-hidden="true">
+      {(Object.keys(POSES) as Mood[]).map((name) => <img key={name} src={POSES[name]} alt="" className={name === mood ? "now" : undefined} />)}
+    </div>
+  );
+}
+
+/** The frame around the quick games: the museum's wall, with Rae standing beside the board. */
 export function Shell({ home, children }: { home: string; children: ReactNode }) {
   return (
     <div className="shell">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcSet={wallTall} />
+        <img className="wall" src={wallWide} alt="" />
+      </picture>
       <header className="top-bar">
         <a className="brand" href={home}>Razor Rae</a>
-        <div className="top-bar-buttons">
-          <SoundButton />
-          <ThemeButton />
-        </div>
+        <SoundButton />
       </header>
+      <Rae />
       <main>{children}</main>
       <footer className="footer">
         Match data from <a href="https://cricsheet.org/">Cricsheet</a>, used under the{" "}

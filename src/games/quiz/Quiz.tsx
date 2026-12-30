@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import picture from "../../home/watch.jpg";
 import { AnswerBox } from "../../shared/AnswerBox";
 import { useClock } from "../../shared/clock";
 import { matchAny } from "../../shared/matchName";
-import { bowled, hitSix, Stadium } from "../../shared/Stadium";
-import { play, startMusic, stopMusic } from "../../shared/sound";
+import { Intro } from "../../shared/Intro";
+import { pose, react } from "../../shared/rae";
 import { load, save } from "../../shared/storage";
+import { effect, setTune, startAudio } from "../museum/audio";
 import {
   answerRight, answerWrong, buildDeck, closeRound, count, countMisses, currentQuestion, isOver, RULES, skip,
   startRound,
@@ -21,23 +23,24 @@ export function Quiz({ questions }: { questions: Question[] }) {
   const [finished, setFinished] = useState(false);
 
   function begin() {
-    startMusic();
+    startAudio();
+    effect("tap");
+    setTune("question");
+    pose("think");
     const seen = new Set(load<string[]>("quiz-seen", []));
     setFinished(false);
     setRound(startRound(buildDeck(questions, seen), Date.now()));
   }
 
   function finish(last: Round) {
-    stopMusic();
-    play("end");
+    setTune("search");
+    pose("proud");
     // Remember recent questions, but only half of them, so the order keeps changing.
     const seen = [...load<string[]>("quiz-seen", []), ...last.turns.map((t) => t.question.id)];
     save("quiz-seen", [...new Set(seen)].slice(-Math.ceil(questions.length / 2)));
     setRound(last);
     setFinished(true);
   }
-
-  useEffect(() => stopMusic, []);
 
   if (!round) return <HowToPlay ready={questions.length >= FEWEST_QUESTIONS} onPlay={begin} />;
   if (finished) return <Result round={round} onPlay={begin} />;
@@ -46,23 +49,18 @@ export function Quiz({ questions }: { questions: Question[] }) {
 
 function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
   return (
-    <section className="intro glass">
-      <h1>One-Minute Quiz</h1>
-      <p className="lead">
-        Type as many answers as you can before the clock runs out. A surname is usually enough, and small
-        spelling mistakes are fine. All the answers are shown when the minute is over.
-      </p>
-      <dl className="rules">
-        <div><dt className="rule-right">+{RULES.rightPoints}</dt><dd>for a right answer</dd></div>
-        <div><dt className="rule-wrong">−{RULES.wrongPoints}</dt><dd>for a wrong answer, then try again</dd></div>
-        <div><dt className="rule-skip">−{RULES.skipCostMs / 1000}s</dt><dd>off the clock if you skip</dd></div>
-      </dl>
+    <Intro
+      name="One-Minute Quiz"
+      picture={picture}
+      lead="Type as many answers as you can before the clock runs out. A surname is usually enough, and small spelling mistakes are fine. You see all the answers at the end."
+      rules={[[`+${RULES.rightPoints}`, "for a right answer"], [`−${RULES.wrongPoints}`, "for a wrong answer, then try again"], [`−${RULES.skipCostMs / 1000}s`, "off the clock if you skip"]]}
+    >
       {ready ? (
-        <button className="big-button" onClick={onPlay}>Start the clock</button>
+        <button className="main-button" onClick={onPlay}>Start the clock</button>
       ) : (
-        <p className="notice">The questions are still being checked. Come back soon to play.</p>
+        <p className="soft">The questions are still being checked. Come back soon to play.</p>
       )}
-    </section>
+    </Intro>
   );
 }
 
@@ -76,7 +74,6 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   const question = currentQuestion(round)!;
   const { now, left } = useClock(round.endsAt);
   const ended = useRef(false);
-  const stage = useRef<HTMLDivElement>(null);
 
   function moveOn(next: Round) {
     setShown(undefined);
@@ -103,13 +100,12 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     const time = Date.now();
     const next = verdict === "right" ? answerRight(round, time) : answerWrong(round, typed.trim(), time);
     if (next === round) return;
-    play(verdict);
+    effect(verdict);
+    react(verdict === "right");
     if (verdict === "right") {
-      hitSix(stage.current);
       setShown(next);
       return;
     }
-    bowled(stage.current);
     setRound(next);
     setTyped("");
     setHint("");
@@ -120,7 +116,7 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     if (shown) return;
     const next = skip(round, Date.now());
     if (next === round) return;
-    play("skip");
+    effect("skip");
     if (isOver(next, Date.now())) end(next);
     else moveOn(next);
   }
@@ -139,41 +135,33 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   }, [shown]);
 
   return (
-    <Stadium
-      stage={stage}
-      screen={
-        <>
-          <div className={left <= 10 ? "scoreboard late" : "scoreboard"}>
-            <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
-            <div><span className="big-number">{(shown ?? round).score}</span><span className="unit">points</span></div>
-          </div>
-          <h1 className="question" aria-live="polite">{question.text}</h1>
-        </>
-      }
-      answer={
-        <AnswerBox
-          value={typed}
-          mark={shown ? "right" : wrong ? "wrong" : undefined}
-          onType={(value) => {
-            if (shown) return;
-            setTyped(value);
-            setHint("");
-            setWrong("");
-          }}
-          onAnswer={submit}
-        />
-      }
-      under={
-        <div className="under-answer">
-          <p role="status">
-            {shown ? <strong>Correct</strong> : wrong ? <>Not <strong>{wrong}</strong>. Try again.</> : hint}
-          </p>
-          <button className="skip" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
-            Skip <span>−{RULES.skipCostMs / 1000}s</span>
-          </button>
-        </div>
-      }
-    />
+    <section className="card play">
+      <div className={left <= 10 ? "scores late" : "scores"}>
+        <p><strong role="timer">{left}</strong> seconds</p>
+        <p><strong>{(shown ?? round).score}</strong> points</p>
+      </div>
+      <div className="fuse" aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, Math.max(0, (round.endsAt - now) / RULES.roundMs))})` }} /></div>
+      <h1 className="question" aria-live="polite">{question.text}</h1>
+      <AnswerBox
+        value={typed}
+        mark={shown ? "right" : wrong ? "wrong" : undefined}
+        onType={(value) => {
+          if (shown) return;
+          setTyped(value);
+          setHint("");
+          setWrong("");
+        }}
+        onAnswer={submit}
+      />
+      <div className="under-answer">
+        <p role="status">
+          {shown ? <strong>Correct</strong> : wrong ? <>Not <strong>{wrong}</strong>. Try again.</> : hint}
+        </p>
+        <button className="quiet-button" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
+          Skip (−{RULES.skipCostMs / 1000}s)
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -183,18 +171,19 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   const [oldBest] = useState(() => load("quiz-best", 0));
   const isBest = round.score > oldBest;
   useEffect(() => {
+    effect(isBest ? "crowd" : "admit");
     if (isBest) save("quiz-best", round.score);
   }, []);
 
   return (
-    <section className="result glass">
+    <section className="card result">
       <h1>{isBest ? "New best score" : "Time’s up"}</h1>
-      <p className="final-score"><span className="big-number">{round.score}</span><span className="unit">points</span></p>
-      {!isBest && oldBest > 0 && <p className="best">Your best is {oldBest}</p>}
-      <p className="tally">
+      <p className="final-score"><strong>{round.score}</strong> points</p>
+      {!isBest && oldBest > 0 && <p className="soft">Your best is {oldBest}</p>}
+      <p className="soft">
         {count(round, "right")} right, {countMisses(round)} wrong, {count(round, "skipped")} skipped
       </p>
-      <button className="big-button" onClick={onPlay}>Play again</button>
+      <button className="main-button" onClick={onPlay}>Play again</button>
       <h2>All the answers</h2>
       <ul className="answers">
         {round.turns.map((turn) => (

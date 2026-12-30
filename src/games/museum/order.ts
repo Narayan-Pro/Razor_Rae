@@ -26,6 +26,7 @@ const STATS = {
   "test-wickets-500": "Test wickets",
 };
 export type OrderStat = keyof typeof STATS;
+export const ORDER_STATS = Object.keys(STATS) as OrderStat[];
 export const ORDER_TOPICS = {
   "order-ipl": { name: "The IPL", about: "Runs for CSK, sixes or wickets", stats: ["ipl-runs-csk", "ipl-sixes-200", "ipl-wickets-150"] },
   "order-runs": { name: "Big scorers", about: "Runs in ODIs or Tests", stats: ["odi-runs-10000", "test-runs-10000"] },
@@ -78,7 +79,11 @@ export function pairsRight(stat: OrderStat, names: readonly string[]): number {
 
 export function newShelf(topic: OrderId, random: () => number = Math.random): Shelf {
   const { stats } = ORDER_TOPICS[topic];
-  const stat = stats[Math.floor(random() * stats.length)]!;
+  return shelfFor(stats[Math.floor(random() * stats.length)]!, random);
+}
+
+/** Five players from one list, in a mixed order that is never close to right. */
+export function shelfFor(stat: OrderStat, random: () => number = Math.random): Shelf {
   let five: Player[] = [];
   while (five.length < ORDER.players) {
     five = [];

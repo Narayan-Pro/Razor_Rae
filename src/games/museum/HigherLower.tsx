@@ -1,16 +1,16 @@
 // The commentator's game: whose total is higher? The winner stays on, and he lets things slip as he loses.
 import { useEffect, useRef, useState } from "react";
 import { effect, fetchVoices, hush, say } from "./audio";
-import { askLine, callsMade, HIGHER, isDone, listLine, makeCall, newGame, nextPlayer, rightCalls, secondTry, statName, tellLine, total, winner, type Call, type Card, type Game, type NumbersId } from "./higher";
+import { askLine, callsMade, HIGHER, isDone, listLine, makeCall, newGame, nextPlayer, rightCalls, secondTry, statName, tellLine, total, winner, type Call, type Game, type NumbersId } from "./higher";
 import { INTERVIEW, SUSPECTS, told } from "./interview";
 import { Told, type Reaction } from "./Interview";
 import type { Talk } from "./plot";
 import { CallButton, Friends } from "./Phone";
 import { slipSoon } from "./guide";
+import { Arrow, Player } from "./Versus";
 import { Said, Speech, Speeches, type Bit } from "./Speech";
 
 const WHO = "commentator";
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 interface Props {
   opening: string[];
@@ -187,34 +187,4 @@ function Calls({ topic, first, react, finish }: { topic: NumbersId; first: Game;
       )}
     </>
   );
-}
-
-const Arrow = ({ down }: { down?: boolean }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={down ? "M12 5v14m-6-6 6 6 6-6" : "M12 19V5m-6 6 6-6 6 6"} /></svg>
-);
-
-function Player({ card, shown, won, note }: { card: Card; shown: boolean; won: boolean | null; note: string }) {
-  return (
-    <div className={won === null ? "player" : won ? "player won" : "player lost"}>
-      <p className="player-name">{card.name}</p>
-      <p className="player-total">{shown ? <Total value={card.value} /> : <>?<span className="unseen"> not shown yet</span></>}</p>
-      <p className="player-note">{note}</p>
-    </div>
-  );
-}
-
-/** Counts up to the total when it is revealed. */
-function Total({ value }: { value: number }) {
-  const [part, setPart] = useState(calm() ? 1 : 0);
-  useEffect(() => {
-    if (part === 1) return;
-    const from = performance.now();
-    let frame = requestAnimationFrame(function step(now) {
-      const t = Math.min(1, Math.max(0, now - from) / 650);
-      setPart(t);
-      if (t < 1) frame = requestAnimationFrame(step);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  return <><span aria-hidden="true">{total(Math.round(value * (1 - (1 - part) ** 3)))}</span><span className="unseen">{total(value)}</span></>;
 }

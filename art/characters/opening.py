@@ -4,7 +4,7 @@
 import sys,os,traceback
 A_=sys.argv[:]; name,shape,HH,NN=A_[1],A_[2],int(A_[3]),int(A_[4]); TALL=shape=="tall"
 FILES=os.environ.get("FILES","../../src/games/museum/files/"); import json
-OUTSIDE=("ground","rae","free","final","home"); HOME=("home","watch","shirts","cups")   # HOME is the front page: Rae by the empty plinth, and a picture for each quick game
+OUTSIDE=("ground","rae","free","final","home")+tuple("rae-"+k for k in("think","cheer","proud","oops")); HOME=("home","watch","shirts","cups","coins","board","wall","rae-think","rae-cheer","rae-proud","rae-oops")   # HOME is the front page: Rae by the empty plinth, and a picture for each quick game. rae-... is Rae alone, to stand beside those games
 if name in OUTSIDE:
     from scene import *
     s=reset(); s.cycles.transparent_max_bounces=24
@@ -241,6 +241,38 @@ def go():
         cyl((cx,y,z+S+.012),.011,.030,g); cyl((cx,y,z+S+.036),.019,.022,g); bpy.ops.mesh.primitive_torus_add(major_radius=.030,minor_radius=.0042,location=(cx,y,z+S+.052),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(g)
         for sg in(-1,1): a=math.radians(38*sg); cyl((cx+math.sin(a)*(S+.012),y,z+math.cos(a)*(S+.012)),.010,.024,g,(math.sin(a),0,math.cos(a)))
         area((cx-1.2,cy-1.6,2.0),(cx,cy,1.25),.8,62,"ffe9c4"); area((cx+1.3,cy-1.0,1.7),(cx,cy,1.25),.5,30,"fff1da"); area((cx+.2,cy+1.4,2.4),(cx,cy,1.3),.7,60,"cfdcff"); view((cx-.42,cy-1.22,1.36),(cx-.005,cy,1.225),44,2.4)
+    if name.startswith("rae-"):
+        # nothing behind Rae, so that the page can stand them in front of its own wall. The camera never moves, so the poses can be swapped
+        clip,t,turn,face={"think":("think",.45,10,{"brows":.5}),"cheer":("cheer",.5,8,{"smile":.9,"open":.3}),"proud":("proud",.4,12,{"smile":.85}),"oops":("think",.15,-12,{"frown":1,"brows":.9,"open":.25})}[name[4:]]
+        person("rae",clip,t,(0,0,0),turn,face); s.render.film_transparent=True; bg("3b4a44",.55)
+        area((1.5,-2.2,2.7),(0,0,1.3),1.0,120,"ffe6c4"); area((-2.4,-1.6,1.8),(0,0,1.2),1.6,42,"bfe0d2"); spot((-1.6,2.0,3.0),(0,0,1.4),420,60,"ffe2ae",.2); spot((1.9,1.8,2.8),(0,0,1.3),260,60,"dfe8ff",.2)
+        view((0,-6.6,1.25),(0,0,1.02),52 if TALL else 60)
+    if name=="wall":
+        # the quiet end of the museum, behind the quick games
+        tidy(); lights(.5)
+        for o in list(D.objects):
+            if o.type=="MESH" and o.location.y<1.9 and abs(o.location.x-cx)<2.9 and o.location.z>.012 and o.name not in("Plane",): D.objects.remove(o)
+            elif o.type in("CURVE","FONT"): D.objects.remove(o)
+        for x in(-1.7,0,1.7): spot((x,1.2,3.0),(x,2.7,1.3),150,64,"ffdca6",.1,.8)
+        view((0,-3.4,1.35),(0,2.0,1.30),34) if not TALL else view((0,-3.4,1.35),(0,2.0,1.30),30)
+    if name=="coins":
+        # five piles of coins that are nearly in order, for Arrange in Order
+        tidy(); lights(.55); y=cy-.06; gold=mat("coin","f2b94a",.28,metal=1); rim=mat("coinrim","c98a2a",.4,metal=1); z0=1.088
+        for i,k in enumerate((5,11,24,17,31)):
+            x=cx+(i-2)*.088
+            for j in range(k):
+                q=(x+random.uniform(-.0016,.0016),y+random.uniform(-.0016,.0016),z0+.0037+j*.0074); cyl(q,.036,.0064,gold); cyl(q,.0345,.0074,rim)
+        area((cx-1.2,cy-1.6,2.0),(cx,cy,1.2),.8,62,"ffe9c4"); area((cx+1.3,cy-1.0,1.7),(cx,cy,1.2),.5,30,"fff1da"); area((cx+.2,cy+1.4,2.4),(cx,cy,1.3),.7,60,"cfdcff"); view((cx-.36,cy-1.22,1.42),(cx+.0,cy,1.175),66,2.6)
+    if name=="board":
+        # an old scoreboard with one total still turned over, for Higher or Lower
+        tidy(); gone("velvet"); lights(.55); y=cy-.02; z=1.160; w=mat("boardwood","4a2413",.5); tin=(mat("tin1","16463c",.45),mat("tin2","1b3350",.45)); cream=mat("numbers","f7ecd0",.5); g=mat("cupgold","ffcf62",.24,metal=1)
+        cube((cx,y,z),(.255,.020,.125),w,.006); [cube((cx+k*.225,y,1.020),(.020,.060,.016),w,.004) for k in(-1,1)]
+        for k,t in((-1,"9,378"),(1,"?")):
+            x=cx+k*.128; cube((x,y-.020,z),(.108,.006,.098),tin[k>0],.004)
+            bpy.ops.object.text_add(location=(x,y-.0275,z-(.027 if k<0 else .046)),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body=t; o.data.size=.080 if k<0 else .135; o.data.align_x="CENTER"; o.data.extrude=.0006; o.data.materials.append(cream)
+        for k in(-1,1):
+            bpy.ops.mesh.primitive_cone_add(vertices=3,radius1=.026,radius2=.026,depth=.012,location=(cx,y-.032,z+k*.034),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.rotation_euler=(math.pi/2,math.pi if k<0 else 0,0); o.data.materials.append(g)
+        area((cx-1.2,cy-1.6,2.0),(cx,cy,1.25),.8,62,"ffe9c4"); area((cx+1.3,cy-1.0,1.7),(cx,cy,1.25),.5,30,"fff1da"); area((cx+.2,cy+1.4,2.4),(cx,cy,1.3),.7,60,"cfdcff"); view((cx-.30,cy-1.26,1.29),(cx+.0,cy,1.145),62,2.6)
     if name=="shirts":
         for i in range(6): bpy.ops.object.text_add(location=(L0+(i+.5)*W,YF-.030,1.935),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="?"; o.data.size=.105; o.data.align_x="CENTER"; o.data.materials.append(mat("signink","2a1406",.6))
         view((-.25,-1.55,1.62),(-.42,1.5,1.22),40,2.8)
@@ -296,6 +328,7 @@ def go():
         area((0,-3.6,1.7),(0,0,1.1),2.6,75,"ffe9cf"); view((0,-4.9,1.42),(0,0,1.02),40) if not TALL else view((.04,-5.6,1.62),(.04,0,.96),29)
         x,y=L[1]; cube_((x,y+.16,.43),(.55,.20,.05),lea,.03); [cube_((x+a,y+.16,.19),(.03,.17,.19),dw,.008) for a in(-.45,.45)]
     if name not in OUTSIDE and name!="shirts": board()
+    if name=="wall": [D.objects.remove(o) for o in list(D.objects) if o.type=="FONT" and o.data.body=="The Cup"]
     if FRAMES: freeze()
     if CAPS: caps()
     w,h=(HH*16//9,HH) if not TALL else (HH*9//16,HH)

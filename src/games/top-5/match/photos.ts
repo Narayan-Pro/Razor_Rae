@@ -24,5 +24,5 @@ export function picturesOf(name: string): Pictures {
 export function creditsFor(names: string[]): { name: string; credit: Credit }[] {
   const credits = names.flatMap((name) => (PHOTOS[name] ? [{ name, credit: PHOTOS[name] }] : []));
   if (credits.length < names.length) credits.push({ name: "Stumps and ball", credit: PHOTOS[SPARE]! });
-  return [...credits, { name: "The ground", credit: PHOTOS.ground! }];
+  return credits;
 }

@@ -15,9 +15,8 @@ export interface Condition {
   players: Player[];
 }
 
-/** Change these numbers to change the game's balance. A wrong name costs nothing. */
+/** Change these numbers to change the game's balance. A wrong name costs nothing, and there is no clock. */
 export const RULES = {
-  roundMs: 30_000,
   namePoints: 10,
 };
 
@@ -27,32 +26,29 @@ export interface Round {
   found: Player[];
   /** Names typed that are not on the list. */
   misses: string[];
-  /** Clock time at which the round ends, in milliseconds. */
-  endsAt: number;
 }
 
 export type Verdict = "right" | "already" | "unclear" | "wrong";
 
-export function startRound(condition: Condition, now: number): Round {
-  return { condition, found: [], misses: [], endsAt: now + RULES.roundMs };
+export function startRound(condition: Condition): Round {
+  return { condition, found: [], misses: [] };
 }
 
 export function score(round: Round): number {
   return round.found.length * RULES.namePoints;
 }
 
-export function isOver(round: Round, now: number): boolean {
-  return now >= round.endsAt || round.found.length === round.condition.players.length;
+export function isComplete(round: Round): boolean {
+  return round.found.length === round.condition.players.length;
 }
 
-export function tryName(round: Round, typed: string, now: number): { round: Round; verdict: Verdict } {
+export function tryName(round: Round, typed: string): { round: Round; verdict: Verdict } {
   const { fits: names, unclear } = findNames(typed, round.condition.players.map((player) => player.name));
   const fits = round.condition.players.filter((player) => names.includes(player.name));
   const left = fits.filter((player) => !round.found.includes(player));
 
   if (left.length > 1) return { round, verdict: "unclear" };
   if (left.length === 1) {
-    if (isOver(round, now)) return { round, verdict: "wrong" };
     return { round: { ...round, found: [...round.found, left[0]!] }, verdict: "right" };
   }
   if (fits.length > 0) return { round, verdict: "already" };

@@ -3,6 +3,8 @@ import "@fontsource/karla/latin-400.css";
 import "@fontsource/karla/latin-700.css";
 import "@fontsource/rokkitt/latin-700.css";
 import "@fontsource/rokkitt/latin-800.css";
+import board from "./home/board.jpg";
+import coins from "./home/coins.jpg";
 import cups from "./home/cups.jpg";
 import raeTall from "./home/rae-tall.jpg";
 import raeWide from "./home/rae-wide.jpg";
@@ -12,8 +14,10 @@ import { SAVE } from "./games/museum/save";
 import "./home/home.css";
 
 const QUICK = [
+  { name: "Arrange in Order", pitch: "Five players, one stat. Line them up, fewest first.", href: "./arrange-in-order/", picture: coins },
+  { name: "Higher or Lower", pitch: "Does the next player have more, or fewer?", href: "./higher-or-lower/", picture: board },
   { name: "One-Minute Quiz", pitch: "Sixty seconds. Answer as many as you can.", href: "./one-minute-quiz/", picture: watch },
-  { name: "Name Them All", pitch: "One condition. Name every player who fits.", href: "./name-them-all/", picture: shirts },
+  { name: "Name Them All", pitch: "One condition, no clock. Name every player who fits.", href: "./name-them-all/", picture: shirts },
   { name: "Top 5", pitch: "Fill the five places before you lose three lives.", href: "./top-5/", picture: cups },
 ];
 

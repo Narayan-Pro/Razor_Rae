@@ -1,57 +1,58 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import picture from "../../home/shirts.jpg";
 import { AnswerBox } from "../../shared/AnswerBox";
-import { useClock } from "../../shared/clock";
+import { Intro } from "../../shared/Intro";
 import { pickFresh } from "../../shared/pick";
-import { bowled, hitSix, Stadium } from "../../shared/Stadium";
-import { play, startMusic, stopMusic } from "../../shared/sound";
+import { pose, react } from "../../shared/rae";
 import { load, save } from "../../shared/storage";
-import { isOver, RULES, score, startRound, tryName, type Condition, type Round } from "./engine";
+import { effect, setTune, startAudio } from "../museum/audio";
+import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
 
 export function NameThemAll({ conditions }: { conditions: Condition[] }) {
   const [round, setRound] = useState<Round>();
   const [finished, setFinished] = useState(false);
 
   function begin() {
-    startMusic();
+    startAudio();
+    effect("tap");
+    setTune("question");
+    pose("think");
     const seen = load<string[]>("names-seen", []);
     const condition = pickFresh(conditions, seen);
     save("names-seen", [...seen.filter((id) => id !== condition.id), condition.id]);
     setFinished(false);
-    setRound(startRound(condition, Date.now()));
+    setRound(startRound(condition));
   }
 
   function finish(last: Round) {
-    stopMusic();
-    play("end");
+    setTune("search");
+    pose(isComplete(last) ? "cheer" : "proud");
     setRound(last);
     setFinished(true);
   }
 
-  useEffect(() => stopMusic, []);
-
-  if (!round) return <HowToPlay ready={conditions.length > 0} onPlay={begin} />;
+  if (!round) {
+    return (
+      <Intro
+        name="Name Them All"
+        picture={picture}
+        lead="You get one condition. Name as many players who fit it as you can, in any order. A surname is usually enough, and small spelling mistakes are fine."
+        rules={[[`+${RULES.namePoints}`, "for each player you name"], ["0", "for a wrong name, so keep guessing"], ["No clock", "so take all the time you need"]]}
+      >
+        <button className="main-button" onClick={begin}>Show me the condition</button>
+      </Intro>
+    );
+  }
   if (finished) return <Result round={round} onPlay={begin} />;
-  return <Playing key={round.endsAt} start={round} onFinish={finish} />;
+  return <Playing key={round.condition.id} start={round} onFinish={finish} />;
 }
 
-function HowToPlay({ ready, onPlay }: { ready: boolean; onPlay: () => void }) {
+/** Names in gold on dark wood, like the boards on a clubhouse wall. */
+function Honours({ players, label, stats }: { players: Player[]; label: string; stats?: boolean }) {
   return (
-    <section className="intro glass">
-      <h1>Name Them All</h1>
-      <p className="lead">
-        You get one condition. Name as many players who fit it as you can in {RULES.roundMs / 1000} seconds, in any
-        order. A surname is usually enough, and small spelling mistakes are fine.
-      </p>
-      <dl className="rules">
-        <div><dt className="rule-right">+{RULES.namePoints}</dt><dd>for each player you name</dd></div>
-        <div><dt>0</dt><dd>for a wrong name, so keep guessing</dd></div>
-      </dl>
-      {ready ? (
-        <button className="big-button" onClick={onPlay}>Start the clock</button>
-      ) : (
-        <p className="notice">The lists are still being checked. Come back soon to play.</p>
-      )}
-    </section>
+    <ul className="honours" aria-label={label}>
+      {players.map((player) => <li key={player.name}><span>{player.name}</span>{stats && <small>{player.stat}</small>}</li>)}
+    </ul>
   );
 }
 
@@ -59,68 +60,51 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
   const [round, setRound] = useState(start);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<{ text: string; wrong?: boolean }>();
-  const { now, left } = useClock(round.endsAt);
-  const ended = useRef(false);
-  const stage = useRef<HTMLDivElement>(null);
-  const total = round.condition.players.length;
+  const { condition, found } = round;
 
   function submit() {
     const name = typed.trim();
-    const { round: next, verdict } = tryName(round, name, Date.now());
+    const { round: next, verdict } = tryName(round, name);
     setRound(next);
     if (verdict === "unclear") {
       setMessage({ text: `More than one player fits ${name}. Type the full name.` });
       return;
     }
     setTyped("");
-    if (verdict === "right") {
-      play("right");
-      hitSix(stage.current);
-      setMessage({ text: `${next.found.at(-1)!.name} is on the list` });
-    } else if (verdict === "already") {
+    if (verdict === "already") {
       setMessage({ text: `You already have ${name}` });
-    } else {
-      play("wrong");
-      bowled(stage.current);
-      setMessage({ text: `${name} is not on the list`, wrong: true });
+      return;
     }
+    const right = verdict === "right";
+    effect(right ? "right" : "wrong");
+    react(right);
+    setMessage(right ? { text: `${next.found.at(-1)!.name} is on the list` } : { text: `${name} is not on the list`, wrong: true });
+    if (isComplete(next)) onFinish(next);
   }
 
-  useEffect(() => {
-    if (ended.current || !isOver(round, now)) return;
-    ended.current = true;
-    onFinish(round);
-  });
-
   return (
-    <Stadium
-      stage={stage}
-      screen={
-        <>
-          <div className={left <= 5 ? "scoreboard late" : "scoreboard"}>
-            <div><span className="big-number" role="timer">{left}</span><span className="unit">seconds</span></div>
-            <div><span className="big-number">{round.found.length}</span><span className="unit">of {total} named</span></div>
-          </div>
-          <h1 className="question condition">{round.condition.text}</h1>
-          {round.condition.note && <p className="condition-note">{round.condition.note}</p>}
-          <ul className="named" aria-label="Players you have named">
-            {round.found.toReversed().map((player) => <li key={player.name}>{player.name}</li>)}
-          </ul>
-        </>
-      }
-      answer={
-        <AnswerBox
-          value={typed}
-          mark={message?.wrong ? "wrong" : undefined}
-          onType={(value) => {
-            setTyped(value);
-            setMessage(undefined);
-          }}
-          onAnswer={submit}
-        />
-      }
-      under={<div className="under-answer"><p role="status">{message?.text}</p></div>}
-    />
+    <section className="card play">
+      <h1 className="question">{condition.text}</h1>
+      {condition.note && <p className="soft">{condition.note}</p>}
+      <div className="scores">
+        <p><strong>{found.length}</strong> of {condition.players.length} named</p>
+        <p><strong>{score(round)}</strong> points</p>
+      </div>
+      <Honours players={found.toReversed()} label="Players you have named" />
+      <AnswerBox
+        value={typed}
+        mark={message?.wrong ? "wrong" : undefined}
+        onType={(value) => {
+          setTyped(value);
+          setMessage(undefined);
+        }}
+        onAnswer={submit}
+      />
+      <div className="under-answer">
+        <p role="status">{message?.text}</p>
+        <button className="quiet-button" onClick={() => onFinish(round)}>That’s all I know</button>
+      </div>
+    </section>
   );
 }
 
@@ -128,36 +112,37 @@ function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
   const { condition, found, misses } = round;
   const key = `names-best-${condition.id}`;
   const [oldBest] = useState(() => load(key, 0));
+  const [shown, setShown] = useState(false);
   const isBest = found.length > oldBest;
+  const all = isComplete(round);
   useEffect(() => {
+    effect(isBest ? "crowd" : "admit");
     if (isBest) save(key, found.length);
   }, []);
-  const all = found.length === condition.players.length;
+  const rest = condition.players.filter((player) => !found.includes(player));
 
   return (
-    <section className="result glass">
-      <h1>{all ? "You named them all" : isBest ? "New best for this list" : "Time’s up"}</h1>
-      <p className="final-score"><span className="big-number">{score(round)}</span><span className="unit">points</span></p>
-      <p className="tally">
+    <section className="card result">
+      <h1>{all ? "You named them all" : isBest ? "New best for this list" : "Good try"}</h1>
+      <p className="final-score"><strong>{score(round)}</strong> points</p>
+      <p className="soft">
         {found.length} of {condition.players.length} named
         {!isBest && oldBest > found.length && `, your best is ${oldBest}`}
       </p>
-      <button className="big-button" onClick={onPlay}>Play another list</button>
+      <button className="main-button" onClick={onPlay}>Play another list</button>
       <h2>{condition.text}</h2>
-      {condition.note && <p className="condition-note">{condition.note}</p>}
-      {found.length > 0 && (
-        <ul className="answers">
-          {found.map((player) => (
-            <li key={player.name}>
-              <span className="mark mark-right" role="img" aria-label="named">✓</span>
-              <span>{player.name}<span className="stat">{player.stat}</span></span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {/* The missed names stay hidden, so the list is still worth playing again. */}
-      {!all && <p>{condition.players.length - found.length} still to find. You may get this list again.</p>}
-      {misses.length > 0 && <p className="you-typed">Not on the list: {misses.join(", ")}</p>}
+      {condition.note && <p className="soft">{condition.note}</p>}
+      {found.length > 0 && <Honours players={found} label="Players you named" stats />}
+      {/* The missed names stay hidden until they are asked for, so the list is still worth playing again. */}
+      {!all && (shown ? (
+        <>
+          <h2>The ones you missed</h2>
+          <Honours players={rest} label="Players you missed" stats />
+        </>
+      ) : (
+        <button className="quiet-button" onClick={() => (effect("page"), setShown(true))}>Show the {rest.length} I missed</button>
+      ))}
+      {misses.length > 0 && <p className="soft">Not on the list: {misses.join(", ")}</p>}
     </section>
   );
 }

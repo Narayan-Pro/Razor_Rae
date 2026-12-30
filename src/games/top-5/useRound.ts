@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { play } from "../../shared/sound";
+import { react } from "../../shared/rae";
+import { effect } from "../museum/audio";
 import facts from "./facts.json";
 import { askHint, isComplete, isOver, tryName, type Round } from "./engine";
 
@@ -41,7 +42,8 @@ export function useRound(start: Round, { onRight, onWrong, onFinish, lastShot }:
     setTyped("");
     if (verdict === "right") {
       const full = next.found.at(-1)!;
-      play("right");
+      effect("right");
+      react(true);
       setMessage({ text: `${full} is number ${rankOf(next, full)}`, kind: "right" });
       onRight(next, full, placeOf(next, full));
     } else if (verdict === "level") {
@@ -49,7 +51,8 @@ export function useRound(start: Round, { onRight, onWrong, onFinish, lastShot }:
     } else if (verdict === "already") {
       setMessage({ text: `You already tried ${name}` });
     } else {
-      play("wrong");
+      effect("wrong");
+      react(false);
       setMessage({ text: `${name} is not in the top 5`, kind: "wrong" });
       onWrong();
     }
