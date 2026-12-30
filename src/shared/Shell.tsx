@@ -53,10 +53,10 @@ function SoundButton() {
   );
 }
 
-/** The frame around every page. "wide" gives the page more room on a computer. */
-export function Shell({ home, wide, children }: { home: string; wide?: boolean; children: ReactNode }) {
+/** The frame around the quick games. */
+export function Shell({ home, children }: { home: string; children: ReactNode }) {
   return (
-    <div className={wide ? "shell shell-wide" : "shell"}>
+    <div className="shell">
       <header className="top-bar">
         <a className="brand" href={home}>Razor Rae</a>
         <div className="top-bar-buttons">

@@ -1,6 +1,6 @@
 # Razor Rae
 
-Quick browser games about cricket stats. So far there is a one-minute quiz, Name Them All and Top 5.
+Quick browser games about cricket stats. The main one is The Stolen Trophy, a 3D mystery with cricket questions. There are three quick games too: a one-minute quiz, Name Them All and Top 5.
 
 ## Run it on your computer
 
@@ -15,7 +15,8 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 
 ## Where things are
 
-- `src/home.tsx` and `src/pictures.tsx`: the home page boxes and their drawings
+- `src/home.tsx` and `src/home/`: the front page and its pictures, which are made by `art/characters/opening.py`
+- `src/games/museum/`: The Stolen Trophy
 - `src/shared/styles.css`: colours for the dark and light themes, at the top
 - `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens

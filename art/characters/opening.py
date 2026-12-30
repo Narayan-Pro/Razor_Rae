@@ -4,13 +4,13 @@
 import sys,os,traceback
 A_=sys.argv[:]; name,shape,HH,NN=A_[1],A_[2],int(A_[3]),int(A_[4]); TALL=shape=="tall"
 FILES=os.environ.get("FILES","../../src/games/museum/files/"); import json
-OUTSIDE=("ground","rae","free","final")
+OUTSIDE=("ground","rae","free","final","home"); HOME=("home","watch","shirts","cups")   # HOME is the front page: Rae by the empty plinth, and a picture for each quick game
 if name in OUTSIDE:
     from scene import *
     s=reset(); s.cycles.transparent_max_bounces=24
     src=open("render_places.py").read(); a=src.index("def tex("); exec(src[a:src.index('if mode=="bowl"')].replace("A(img)","D.images.load(os.path.abspath(img))"))
 else:
-    sys.argv=["x","look"]; src=open("room.py").read(); src=src[:src.index('if job=="look"')]; exec(src)
+    sys.argv=["x","look"]; src=open("dressing.py" if name=="shirts" else "room.py").read(); src=src[:src.index('if job=="look"')]; exec(src)
 import random
 PARTS={"skin":(.5,.5),"outfit":(.92,1),"shoes":(.5,0),"eyes":(.12,0),"teeth":(.35,0),"brows":(.8,0),"lashes":(.8,0),"hair":(.75,0),"beard":(.75,0),"band":(.95,1)}
 def lights(k,keep=lambda o:False):
@@ -139,7 +139,7 @@ def stadium():
                 a=j/NS*2*math.pi; blk=j//15; B[1 if blk%6==2 and i%k>k*.35 else 2 if blk%3==1 else 0].append((r1+dr*.55,a,z,r1*math.pi/NS*.80))
         me=D.meshes.new("deck"); me.from_pydata(V,[],F); me.materials.append(con); bpy.context.collection.objects.link(D.objects.new("deck",me))
     rows(72,1.6,17,.95,.55); rows(86,14.5,19,.95,.72)
-    if name in("free","final"): crowd([p for L in B for p in L],R)
+    if name in("free","final","home"): crowd([p for L in B for p in L],R)
     for q,L in enumerate(B):
         V=[];F=[]
         for r1,a,z,hw in L:
@@ -215,6 +215,39 @@ def go():
         cyl((.1,y,.012),1.75,.024,mat("carpet","7a1f2b",.95)); cyl((.1,y,.010),1.86,.020,trim)
         area((1.9,y-2.4,2.8),(.1,y,1.3),1.0,150,"ffe9cc"); area((-.9,y-1.5,.75),(-.42,y,1.2),1.3,22,"ffe2b0"); area((-2.4,y-1.8,2.1),(-.2,y,1.3),1.4,60,"bcd0ff"); spot((-2.2,y+2.4,3.4),(.1,y,1.3),620,60,"e6edff",.2); spot((2.6,y+2.2,3.2),(.1,y,1.3),460,60,"ffe2b8",.2)
         view((-.62,y-2.9,1.36),(.02,y,1.36),38,2.2) if not TALL else view((-.25,y-4.2,1.35),(.03,y,1.24),30,2.4)
+    if name=="home":
+        # the final is tomorrow, the lights are on, and there is nothing on the plinth
+        stadium(); y=-34; person("rae","think",.45,(.50,y+.02,0),-14,{"brows":.5}); lights(.13); dwood=mat("plinth","2a1610",.5); trim=mat("trim","d9a441",.4,metal=.6); x=-.42
+        cube((x,y,.45),(.27,.27,.45),dwood,.012); cube((x,y,.03),(.33,.33,.03),dwood,.01); cube((x,y,.92),(.31,.31,.025),dwood,.01); cube((x,y,.885),(.285,.285,.008),trim,.002)
+        cube((x,y-.274,.66),(.17,.006,.065),trim,.004); bpy.ops.object.text_add(location=(x,y-.283,.637),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="The Cup"; o.data.size=.075; o.data.align_x="CENTER"; o.data.materials.append(mat("engraved","2a1406",.6))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=24,radius=1,location=(x,y,.975)); o=bpy.context.object; o.data.materials.append(mat("velvet","9c2140",.85)); [setattr(v,"co",Vector((math.copysign(abs(v.co.x)**.72,v.co.x)*.21,math.copysign(abs(v.co.y)**.72,v.co.y)*.21,v.co.z*.042))) for v in o.data.vertices]; o.data.shade_smooth()
+        # the beam, a faint cone of lit dust, brightest near the lamp
+        bpy.ops.mesh.primitive_cone_add(vertices=96,radius1=.36,radius2=.12,depth=4.6,end_fill_type="NOTHING",location=(x,y,3.25)); o=bpy.context.object; o.data.shade_smooth(); o.visible_shadow=False
+        m=D.materials.new("beam"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; n.clear(); out=n.new("ShaderNodeOutputMaterial"); ad=n.new("ShaderNodeAddShader"); tr=n.new("ShaderNodeBsdfTransparent"); em=n.new("ShaderNodeEmission"); em.inputs[0].default_value=lin("ffe3a6")
+        lw=n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value=.5; r=n.new("ShaderNodeMapRange"); r.inputs[1].default_value=.75; r.inputs[2].default_value=.05; r.inputs[3].default_value=0; r.inputs[4].default_value=.085; l.new(lw.outputs[1],r.inputs[0]); l.new(r.outputs[0],em.inputs[1]); l.new(tr.outputs[0],ad.inputs[0]); l.new(em.outputs[0],ad.inputs[1]); l.new(ad.outputs[0],out.inputs[0]); o.data.materials.append(m)
+        cyl((.08,y,.012),1.75,.024,mat("carpet","7a1f2b",.95)); cyl((.08,y,.010),1.86,.020,trim)
+        spot((x-.3,y-.5,5.5),(x,y,.95),520,12,"fff0c8",.05,.35)
+        area((2.1,y-2.3,2.7),(.5,y,1.35),.9,105,"ffe0b8"); area((-2.6,y-1.8,2.0),(0,y,1.3),1.4,40,"a9c4ff"); spot((-2.0,y+2.4,3.4),(.4,y,1.3),700,60,"dfe8ff",.2); spot((2.8,y+2.2,3.2),(.6,y,1.3),520,60,"ffe2b8",.2)
+        view((-.80,y-3.5,1.22),(-.86,y,1.36),40,2.0) if not TALL else view((-.05,y-6.0,1.30),(.04,y,.16),32,2.6)
+    if name=="watch":
+        # the clock for the one-minute quiz, on the cushion where the cup should be
+        tidy(); lights(.55); y=cy-.02; z=1.222; g=mat("cupgold","ffcf62",.24,metal=1); face=mat("dial","f6eeda",.5); ink=mat("dialink","1c1512",.5); red=mat("hand","b3261a",.4); S=.135; ax=(0,1,0)
+        cyl((cx,y,z),S,.040,g,ax); cyl((cx,y-.0205,z),S*.99,.004,g,ax,r2=S*.90); cyl((cx,y-.0215,z),S*.875,.004,face,ax)
+        for i in range(60):
+            a=i/60*2*math.pi; k=i%5==0; r=S*(.79 if k else .815); o=cube((cx+math.sin(a)*r,y-.0240,z+math.cos(a)*r),(.0022 if k else .0009,.0006,.010 if k else .006),ink,0); o.rotation_euler[1]=a
+        for n_ in(15,30,45,60):
+            a=n_/60*2*math.pi; bpy.ops.object.text_add(location=(cx+math.sin(a)*S*.60,y-.0242,z+math.cos(a)*S*.60-.0125),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body=str(n_); o.data.size=.036; o.data.align_x="CENTER"; o.data.extrude=.0004; o.data.materials.append(ink)
+        a=math.radians(48); o=cube((cx+math.sin(a)*S*.33,y-.0275,z+math.cos(a)*S*.33),(.0024,.0008,S*.43),red,0); o.rotation_euler[1]=a; cyl((cx,y-.0285,z),.008,.004,red,ax)
+        cyl((cx,y,z+S+.012),.011,.030,g); cyl((cx,y,z+S+.036),.019,.022,g); bpy.ops.mesh.primitive_torus_add(major_radius=.030,minor_radius=.0042,location=(cx,y,z+S+.052),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(g)
+        for sg in(-1,1): a=math.radians(38*sg); cyl((cx+math.sin(a)*(S+.012),y,z+math.cos(a)*(S+.012)),.010,.024,g,(math.sin(a),0,math.cos(a)))
+        area((cx-1.2,cy-1.6,2.0),(cx,cy,1.25),.8,62,"ffe9c4"); area((cx+1.3,cy-1.0,1.7),(cx,cy,1.25),.5,30,"fff1da"); area((cx+.2,cy+1.4,2.4),(cx,cy,1.3),.7,60,"cfdcff"); view((cx-.42,cy-1.22,1.36),(cx-.005,cy,1.225),44,2.4)
+    if name=="shirts":
+        for i in range(6): bpy.ops.object.text_add(location=(L0+(i+.5)*W,YF-.030,1.935),rotation=(math.pi/2,0,0)); o=bpy.context.object; o.data.body="?"; o.data.size=.105; o.data.align_x="CENTER"; o.data.materials.append(mat("signink","2a1406",.6))
+        view((-.25,-1.55,1.62),(-.42,1.5,1.22),40,2.8)
+    if name=="cups": tidy(); lights(.5); area((1.4,.6,2.1),(2.35,2.5,.95),.7,34,"ffe6bf"); area((3.5,1.2,1.7),(2.4,2.5,.95),.5,16,"a9c4ff"); view((1.90,.70,1.17),(2.33,2.5,.925),42,3.2)
+    if name=="cups":
+        for i,x in enumerate(sw):
+            bpy.ops.object.text_add(location=(x,sy-.166,sz+.018),rotation=(math.pi/2-.18,0,0)); o=bpy.context.object; o.data.body=str(i+1); o.data.size=.075; o.data.align_x="CENTER"; o.data.materials.append(mat("cardink","8b2a1c",.6))
     if name=="buyer":
         tidy(); case(118); lights(.10); gone("shade"); evening(); p=person("curator","stand",.3,(X1-1.05,.42,0),-88); shade(p)
         # and something heavy enough to be full of money
@@ -262,13 +295,14 @@ def go():
         for x in(-2.6,2.6): spot((x,2.2,2.9),(0,-.1,1.2),190,60,"9db8ff",.2)
         area((0,-3.6,1.7),(0,0,1.1),2.6,75,"ffe9cf"); view((0,-4.9,1.42),(0,0,1.02),40) if not TALL else view((.04,-5.6,1.62),(.04,0,.96),29)
         x,y=L[1]; cube_((x,y+.16,.43),(.55,.20,.05),lea,.03); [cube_((x+a,y+.16,.19),(.03,.17,.19),dw,.008) for a in(-.45,.45)]
-    if name not in OUTSIDE: board()
+    if name not in OUTSIDE and name!="shirts": board()
     if FRAMES: freeze()
     if CAPS: caps()
     w,h=(HH*16//9,HH) if not TALL else (HH*9//16,HH)
     if name=="five": s.view_settings.exposure=.2
     render(f"op_{name}_{shape}.png",w,h,NN)
     # how far away everything is, as grey: white is near
+    if name in HOME: return
     if NN<20 and "depth" not in A_: return
     c=s.camera.location; near,far={"ground":(30,220),"rae":(3.0,90),"cup":(1.7,6),"visitor":(3,9),"empty":(2,8),"five":(4.2,8.5),"buyer":(2,9),"accused":(2,8),"caught":(2.4,8),"free":(3.0,90),"final":(3.4,90)}[name]
     m=D.materials.new("far"); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; k=n.new("ShaderNodeCameraData"); d=n.new("ShaderNodeMath"); d.operation="DIVIDE"; d.inputs[0].default_value=1; l.new(k.outputs["View Z Depth"],d.inputs[1]); r=n.new("ShaderNodeMapRange"); r.inputs[1].default_value=1/far; r.inputs[2].default_value=1/near; l.new(d.outputs[0],r.inputs[0]); e=n.new("ShaderNodeEmission"); l.new(r.outputs[0],e.inputs[0]); l.new(e.outputs[0],n["Material Output"].inputs[0])

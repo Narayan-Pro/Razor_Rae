@@ -12,7 +12,6 @@
   --second-accent: #9fc0e4;
   --right: #5fd398;
   --wrong: #ff9280;
-  --seam: #3a5375;
   --grass: #27493c;
   --rim: #6ea8ff;
   --edge-1: #8fa8c8;
@@ -34,7 +33,6 @@
   --second-accent: #1f4a80;
   --right: #19744a;
   --wrong: #b3322a;
-  --seam: #b9cbe0;
   --grass: #5f9470;
   --rim: #1f4a80;
   --edge-1: #8ea3bf;
@@ -110,10 +108,6 @@ button {
   max-width: 44rem;
   margin: 0 auto;
   padding: 0 max(1.125rem, env(safe-area-inset-right)) 0 max(1.125rem, env(safe-area-inset-left));
-}
-
-.shell-wide {
-  max-width: 73.75rem;
 }
 
 main {
@@ -228,7 +222,6 @@ main {
 }
 
 /* Words that look solid: a bright face, and an edge that goes back into the page. */
-.home-title,
 .intro h1,
 .result h1,
 .final-score .big-number {
@@ -245,207 +238,14 @@ main {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1.25rem 3rem rgb(0 0 0 / 0.4), 0 0 2.25rem color-mix(in srgb, var(--rim) 22%, transparent);
 }
 
-/* Home */
-
-.seam {
-  position: absolute;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  width: 33rem;
-  fill: none;
-  stroke: var(--seam);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-.has-arena .seam {
-  display: none;
-}
-
-/* The 3D title is drawn in this space. */
-.home-view {
-  display: none;
-}
-
-.has-arena .home-view {
-  display: block;
-  height: clamp(12rem, 32vh, 24rem);
-}
-
-.home-title {
-  max-width: 20ch;
-  margin: 1.25rem 0 1.75rem;
-  font-size: clamp(2.625rem, 6vw, 4.5rem);
-  line-height: 1.02;
-}
-
-.has-arena .home-title {
-  max-width: none;
-  margin: 0 0 1.25rem;
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
-  text-align: center;
-}
-
-.games {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  perspective: 70rem;
-}
-
-.game {
-  --main: #e6b450;
-  --second: #35639c;
-  --dark: #070d17;
-  --pale: #ffffff;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  height: 100%;
-  padding: 1rem 1.5rem 1.5rem;
-  color: var(--ink);
-  text-decoration: none;
-  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s, border-color 0.35s;
-}
-
-.game-stopwatch { --rim: #ff9d2e; }
-.game-shirts { --rim: #4d8dff; }
-.game-trophy { --rim: #2fd08c; }
-
-:root[data-theme="light"] .game-stopwatch { --rim: #d9700a; }
-:root[data-theme="light"] .game-shirts { --rim: #2360d8; }
-:root[data-theme="light"] .game-trophy { --rim: #0d8a56; }
-
-.game h2 {
-  font-size: clamp(1.6875rem, 2.5vw, 2.0625rem);
-}
-
-.game p {
-  margin: 0.375rem 0 1rem;
-  color: var(--soft);
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-
-.game-words {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  flex: 1;
-  min-width: 0;
-}
-
-.game-play {
-  margin-top: auto;
-  padding: 0.625rem 1.75rem;
-  border-radius: 0.625rem;
-  background: var(--rim);
-  color: #081019;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 0.25rem 1.25rem color-mix(in srgb, var(--rim) 45%, transparent);
-  font-size: 1.1875rem;
-  font-weight: 700;
-}
-
-:root[data-theme="light"] .game-play {
-  color: #ffffff;
-}
-
-.icon {
-  position: relative;
-  height: 10.75rem;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--rim) 34%, transparent), transparent);
-}
-
-.icon canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 0.75rem 0.75rem rgb(0 0 0 / 0.4));
-}
-
-.picture {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.picture .main { fill: var(--main); }
-.picture .second { fill: var(--second); }
-.picture .dark { fill: var(--dark); }
-.picture .pale { fill: var(--pale); }
-.picture .shade { fill: var(--dark); opacity: 0.13; }
-.picture .handles { fill: none; stroke: var(--second); stroke-width: 10; }
-
-.picture text {
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-  font-weight: 700;
-  text-anchor: middle;
-}
-
 @media (hover: hover) {
   .big-button:hover {
     filter: brightness(1.08);
   }
-
-  .game:hover {
-    border-color: var(--rim);
-    transform: translateY(-0.375rem) rotateX(3deg);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 1.75rem 3.5rem rgb(0 0 0 / 0.5), 0 0 3.5rem color-mix(in srgb, var(--rim) 45%, transparent);
-  }
-}
-
-@media (max-width: 40rem) {
-  .seam {
-    display: none;
-  }
-
-  .games {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
-  }
-
-  .games li:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .game {
-    padding: 0.75rem 1rem 1rem;
-  }
-
-  .games li:nth-child(n + 2) h2 {
-    font-size: 1.5rem;
-  }
-
-  .game p {
-    font-size: 1rem;
-  }
-
-  .icon {
-    height: 7.5rem;
-  }
-
-  /* The first box is wide, so its object sits beside its words. */
-  .games li:first-child .game {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .games li:first-child .icon {
-    flex: 0 0 42%;
-    height: 9.5rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game,
   .arena {
     transition: none;
-  }
-
-  .game:hover {
-    transform: none;
   }
 }

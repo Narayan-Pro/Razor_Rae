@@ -1,93 +1,82 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import type { IconName } from "./icons";
-import { Seam, Shirts, Stopwatch, Trophy } from "./pictures";
-import { openArena } from "./shared/backdrop";
-import { Shell } from "./shared/Shell";
+import "@fontsource/karla/latin-400.css";
+import "@fontsource/karla/latin-700.css";
+import "@fontsource/rokkitt/latin-700.css";
+import "@fontsource/rokkitt/latin-800.css";
+import cups from "./home/cups.jpg";
+import raeTall from "./home/rae-tall.jpg";
+import raeWide from "./home/rae-wide.jpg";
+import shirts from "./home/shirts.jpg";
+import watch from "./home/watch.jpg";
+import { SAVE } from "./games/museum/save";
+import "./home/home.css";
 
-interface Game {
-  name: string;
-  pitch: string;
-  href: string;
-  /** The 3D object on the box, and the flat drawing that stands in for it. */
-  icon: IconName;
-  picture: ReactNode;
-}
-
-const games: Game[] = [
-  {
-    name: "One-Minute Quiz",
-    pitch: "Sixty seconds. Answer as many as you can.",
-    href: "./one-minute-quiz/",
-    icon: "stopwatch",
-    picture: <Stopwatch />,
-  },
-  {
-    name: "Name Them All",
-    pitch: "One condition. Name every player who fits.",
-    href: "./name-them-all/",
-    icon: "shirts",
-    picture: <Shirts />,
-  },
-  {
-    name: "Top 5",
-    pitch: "Fill the five places before you lose three lives.",
-    href: "./top-5/",
-    icon: "trophy",
-    picture: <Trophy />,
-  },
+const QUICK = [
+  { name: "One-Minute Quiz", pitch: "Sixty seconds. Answer as many as you can.", href: "./one-minute-quiz/", picture: watch },
+  { name: "Name Them All", pitch: "One condition. Name every player who fits.", href: "./name-them-all/", picture: shirts },
+  { name: "Top 5", pitch: "Fill the five places before you lose three lives.", href: "./top-5/", picture: cups },
 ];
 
-function Icon({ name, flat }: { name: IconName; flat: ReactNode }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let left = false;
-    let stop: (() => void) | undefined;
-    import("./icons")
-      .then(async ({ showIcon }) => {
-        await document.fonts.load('700 40px "Barlow Condensed"');
-        if (left) return;
-        stop = showIcon(canvas.current!, name);
-        setReady(true);
-      })
-      .catch((error: unknown) => console.warn("An icon could not be drawn in 3D", error));
-    return () => {
-      left = true;
-      stop?.();
-    };
-  }, []);
-  return (
-    <div className="icon">
-      {!ready && flat}
-      <canvas ref={canvas} aria-hidden="true" />
-    </div>
-  );
+const PLACES: Record<string, string> = {
+  museum: "the museum",
+  tunnel: "the players’ tunnel",
+  dressing: "the dressing room",
+  press: "the press box",
+  suite: "the owner’s suite",
+  records: "the records room",
+};
+
+/** Where Rae was left, if a game has been started in this browser. */
+function leftOff(): { place: string; solved: boolean } | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE) ?? "null");
+    const place = PLACES[saved?.area];
+    if (!place || (saved.area === "museum" && !saved.clues?.length)) return null;
+    return { place, solved: saved.finale?.step === "over" };
+  } catch {
+    return null;
+  }
 }
 
 function Home() {
+  const left = leftOff();
   return (
-    <Shell home="./" wide>
-      <Seam />
-      <div className="arena-view home-view" />
-      <h1 className="home-title">How well do you know your cricket?</h1>
-      <ul className="games">
-        {games.map((game) => (
-          <li key={game.name}>
-            <a className={`game glass game-${game.icon}`} href={game.href}>
-              <Icon name={game.icon} flat={game.picture} />
-              <div className="game-words">
-                <h2>{game.name}</h2>
-                <p>{game.pitch}</p>
-                <span className="game-play">Play</span>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Shell>
+    <>
+      <header className="hero">
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcSet={raeTall} />
+          <img className="hero-picture" src={raeWide} alt="Rae, in cricket whites and a headband, looks at an empty stand marked The Cup in a full stadium at night." />
+        </picture>
+        <p className="brand">Razor Rae</p>
+        <div className="hero-words">
+          <h1>The Stolen Trophy</h1>
+          <p>The final is tomorrow, and somebody has taken the cup. Search the stadium, question five suspects and catch the thief with what you know about cricket.</p>
+          <a className="main-link" href="./museum/">{left ? (left.solved ? "Open the case again" : "Carry on") : "Take the case"}</a>
+          {left && <p className="left-off">{left.solved ? "You’ve solved it once already." : `You left Rae in ${left.place}.`}</p>}
+        </div>
+      </header>
+      <main className="wall">
+        <h2>Only got a few minutes?</h2>
+        <ul>
+          {QUICK.map((game) => (
+            <li key={game.name}>
+              <a className="hung" href={game.href}>
+                <img src={game.picture} alt="" width="960" height="540" />
+                <span className="plate">{game.name}</span>
+              </a>
+              <p>{game.pitch}</p>
+            </li>
+          ))}
+        </ul>
+      </main>
+      <footer>
+        <p>
+          Match data from <a href="https://cricsheet.org/">Cricsheet</a>, used under the{" "}
+          <a href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License</a>.
+        </p>
+      </footer>
+    </>
   );
 }
 
-openArena("title");
 createRoot(document.getElementById("root")!).render(<Home />);
