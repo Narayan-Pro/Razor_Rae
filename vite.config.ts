@@ -2,10 +2,8 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 /** The address of each game. Change these when they move. */
-const STORY = "https://narayan-pro.github.io/Razor_Rae/";
-const QUICK = `${STORY}quick/`;
-/** Where the quick games' preview picture is: beside the story's for now, and at QUICK once they have an address of their own. */
-const QUICK_PICTURES = STORY;
+const STORY = "https://the-stolen-trophy.pages.dev/";
+const QUICK = "https://tea-break-cricket.pages.dev/";
 
 /** Tells chats and social sites which picture and words to show beside a link. They need full addresses. */
 function sharePreview(): Plugin {
@@ -24,7 +22,7 @@ function sharePreview(): Plugin {
         "og:url": story ? STORY + (path.includes("museum/") ? "museum/" : "") : QUICK,
         "og:title": title,
         "og:description": description,
-        "og:image": story ? `${STORY}share.jpg` : `${QUICK_PICTURES}share-quick.jpg`,
+        "og:image": story ? `${STORY}share.jpg` : `${QUICK}share-quick.jpg`,
         "og:image:width": "1200",
         "og:image:height": "630",
         "og:image:alt": story ? "Rae, a cricketer in whites, beside the empty stand where the cup should be" : "A street wall with the name of the game chalked on it, and a bat leaning beside it",
@@ -37,26 +35,48 @@ function sharePreview(): Plugin {
   };
 }
 
-// "npm run build" makes the whole site, with the quick games in its quick/ folder.
-// "npm run build:quick" makes the quick games alone, in dist-quick/, for an address of their own.
-// The relative base keeps both working wherever they are put.
-export default defineConfig(({ mode }) => {
+/** The quick games used to live beside the story. Their old addresses there lead to the new one. */
+function movedPages(): Plugin {
+  return {
+    name: "moved-pages",
+    generateBundle() {
+      for (const old of ["quick", "arrange-in-order", "higher-or-lower", "one-minute-quiz", "name-them-all", "top-5"]) {
+        const to = old === "quick" ? QUICK : `${QUICK}#${old}`;
+        this.emitFile({
+          type: "asset",
+          fileName: `${old}/index.html`,
+          source: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tea Break Cricket has moved</title>
+    <meta http-equiv="refresh" content="0; url=${to}" />
+  </head>
+  <body><p>Tea Break Cricket has moved. <a href="${to}">Play it here</a>.</p></body>
+</html>
+`,
+        });
+      }
+    },
+  };
+}
+
+// "npm run build" makes the story, in dist/. "npm run build:quick" makes the quick games, in dist-quick/.
+// "npm run dev" has both, with the quick games at quick/. The relative base keeps each working wherever it is put.
+export default defineConfig(({ mode, command }) => {
   const alone = mode === "quick";
+  const trying = command === "serve";
   return {
     root: alone ? "quick" : ".",
     base: "./",
     publicDir: alone ? "../public" : "public",
-    plugins: [react(), sharePreview()],
+    plugins: [react(), sharePreview(), ...(alone ? [] : [movedPages()])],
     // Where each game links to the other.
-    define: { __STORY_URL__: JSON.stringify(alone ? STORY : "../"), __QUICK_URL__: JSON.stringify("./quick/") },
+    define: { __STORY_URL__: JSON.stringify(trying ? "../" : STORY), __QUICK_URL__: JSON.stringify(trying ? "./quick/" : QUICK) },
     build: {
       outDir: alone ? "../dist-quick" : "dist",
       emptyOutDir: true,
-      rollupOptions: {
-        input: alone
-          ? "quick/index.html"
-          : ["index.html", "museum/index.html", "quick/index.html", "one-minute-quiz/index.html", "name-them-all/index.html", "top-5/index.html", "arrange-in-order/index.html", "higher-or-lower/index.html"],
-      },
+      rollupOptions: { input: alone ? "quick/index.html" : ["index.html", "museum/index.html"] },
     },
   };
 });

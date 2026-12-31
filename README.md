@@ -16,7 +16,9 @@ npm run dev
 
 Then open the link it prints. `npm test` checks the game rules and the questions.
 
-`npm run build` makes the whole site in `dist/`, with the quick games in its `quick/` folder. `npm run build:quick` makes the quick games alone in `dist-quick/`, for an address of their own. Both addresses are at the top of `vite.config.ts`.
+`npm run build` makes the story in `dist/`, and `npm run build:quick` makes the quick games in `dist-quick/`. Both addresses are at the top of `vite.config.ts`.
+
+Each time `main` changes, Cloudflare Pages builds both games again: The Stolen Trophy at https://the-stolen-trophy.pages.dev and Tea Break Cricket at https://tea-break-cricket.pages.dev.
 
 ## Where things are
 
