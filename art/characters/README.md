@@ -30,7 +30,7 @@ The six pictures that open the story are drawn by `opening.py`, from the museum,
 `python opening.py ground wide 900 40`, then the same with `tall 1280 40`, for `ground`, `cup`, `rae`, `visitor`, `empty` and `five`.
 The pictures for the ending are made the same way: `buyer`, `accused`, `caught`, `free` and `final`.
 The blurred figure in `visitor` is `visitor.glb`, the plain man that `make()` in `human/hero.py` gives. Export him the way `human/export.py` does the others.
-The front page's pictures are `home` (`wide 1200 36` and `tall 1440 36`), `watch`, `shirts`, `cups`, `coins` and `board` (`wide 540 40`). `python pack_home.py` saves them into `src/home/`.
+The front page's pictures are `home` (`wide 1200 36` and `tall 1440 36`). `python pack_home.py` saves them into `src/home/`.
 `python pack_film.py` then saves them into the game, each with a map of how near everything is, which the camera uses to drift through them.
 
 If furniture moves in `room.py`, `tunnel.py`, `dressing.py`, `press.py`, `suite.py` or `records.py`, move it in `src/games/museum/places.ts` too.

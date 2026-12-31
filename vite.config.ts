@@ -47,7 +47,8 @@ export default defineConfig(({ mode }) => {
     base: "./",
     publicDir: alone ? "../public" : "public",
     plugins: [react(), sharePreview()],
-    define: { __STORY_URL__: JSON.stringify(alone ? STORY : "../") },
+    // Where each game links to the other.
+    define: { __STORY_URL__: JSON.stringify(alone ? STORY : "../"), __QUICK_URL__: JSON.stringify("./quick/") },
     build: {
       outDir: alone ? "../dist-quick" : "dist",
       emptyOutDir: true,
