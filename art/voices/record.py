@@ -1,6 +1,7 @@
 """Records the spoken lines with Kokoro, a free voice model (Apache 2.0).
    python record.py lines.json kokoro.onnx voices.bin <work folder> <part> <parts>   records a share of the lines
-   python record.py lines.json pack <work folder> <voice folder in src>             puts them into the game's files"""
+   python record.py lines.json pack <work folder> <voice folder in src>             puts them into the game's files
+   python record.py wall.json files <work folder> src/wall/voice                    puts the quick games' lines there, one file each"""
 import sys,json,re,os,base64,subprocess,hashlib
 VOICES={"rae":("am_michael",1.0,"en-us"),"curator":("bm_george",.95,"en-gb"),"skip":("am_puck",.98,"en-us"),"groundsman":("hm_omega",1.04,"en-gb"),"captain":("hm_psi",.99,"en-gb"),"commentator":("bm_daniel",1.04,"en-gb"),"owner":("bm_lewis",.98,"en-gb"),"buyer":("bm_fable",.9,"en-gb"),"boomer":("am_fenrir",1.06,"en-us"),"chase":("am_eric",1.04,"en-us")}
 DEEPER={"groundsman":.92}   # played a little slower, for a rougher, older voice
@@ -25,6 +26,9 @@ if sys.argv[2]=="pack":
     for name,lines in packs.items():
         out={i:{"text":l["text"],"sound":base64.b64encode(open(f"{sys.argv[3]}/{key(l)}.mp3","rb").read()).decode()} for i,l in lines.items()}
         json.dump(out,open(f"{sys.argv[4]}/{name}.json","w"),ensure_ascii=False,indent=0); print(name,len(out),os.path.getsize(f"{sys.argv[4]}/{name}.json"))
+elif sys.argv[2]=="files":
+    import shutil
+    for i,l in packs["wall"].items(): shutil.copyfile(f"{sys.argv[3]}/{key(l)}.mp3",f"{sys.argv[4]}/{i}.mp3")
 else:
     import numpy as np; from kokoro_onnx import Kokoro; import onnxruntime as rt
     work,part,parts=sys.argv[4],int(sys.argv[5]),int(sys.argv[6]); o=rt.SessionOptions(); o.intra_op_num_threads=1

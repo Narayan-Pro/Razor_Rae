@@ -1,22 +1,27 @@
-import { useEffect, useState } from "react";
-import picture from "../../home/shirts.jpg";
+import { useEffect, useRef, useState } from "react";
 import { AnswerBox } from "../../shared/AnswerBox";
-import { Intro } from "../../shared/Intro";
 import { pickFresh } from "../../shared/pick";
-import { pose, react } from "../../shared/rae";
 import { load, save } from "../../shared/storage";
-import { effect, setTune, startAudio } from "../museum/audio";
+import { throwBall } from "../../wall/ball";
+import { Tally, Wickets } from "../../wall/chalk";
+import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
+import { Intro } from "../../wall/Intro";
+import { conditionLine } from "../../wall/lines";
+import { Onward } from "../../wall/Onward";
+import { effect, hush, say, setMusic, useSay } from "../../wall/sound";
+import { Words } from "../../wall/Speech";
 import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
 
-export function NameThemAll({ conditions }: { conditions: Condition[] }) {
-  const [round, setRound] = useState<Round>();
+/** In Today's five, three wrong names end the round. */
+const DAY_WICKETS = 3;
+const isDayOver = (round: Round) => round.found.length >= DAY_POINTS || round.misses.length >= DAY_WICKETS;
+
+export function NameThemAll({ conditions, today }: { conditions: Condition[]; today?: DayTurn }) {
+  const [round, setRound] = useState<Round | undefined>(() => today && startRound(takeTurns(conditions.filter(({ players }) => players.length >= DAY_POINTS * 2), today.day)));
   const [finished, setFinished] = useState(false);
 
   function begin() {
-    startAudio();
     effect("tap");
-    setTune("question");
-    pose("think");
     const seen = load<string[]>("names-seen", []);
     const condition = pickFresh(conditions, seen);
     save("names-seen", [...seen.filter((id) => id !== condition.id), condition.id]);
@@ -25,44 +30,48 @@ export function NameThemAll({ conditions }: { conditions: Condition[] }) {
   }
 
   function finish(last: Round) {
-    setTune("search");
-    pose(isComplete(last) ? "cheer" : "proud");
     setRound(last);
     setFinished(true);
   }
 
   if (!round) {
     return (
-      <Intro
-        name="Name Them All"
-        picture={picture}
-        lead="You get one condition. Name as many players who fit it as you can, in any order. A surname is usually enough, and small spelling mistakes are fine."
-        rules={[[`+${RULES.namePoints}`, "for each player you name"], ["0", "for a wrong name, so keep guessing"], ["No clock", "so take all the time you need"]]}
-      >
-        <button className="main-button" onClick={begin}>Show me the condition</button>
+      <Intro game="name-them-all" rules={[[`+${RULES.namePoints}`, "for each player you name"], ["0", "for a wrong name, so keep guessing"], ["No clock", "so take all the time you need"]]}>
+        <button className="button go" onClick={begin}>Show me the list</button>
       </Intro>
     );
   }
-  if (finished) return <Result round={round} onPlay={begin} />;
-  return <Playing key={round.condition.id} start={round} onFinish={finish} />;
+  if (finished) return <Result round={round} onPlay={begin} today={today} />;
+  return <Playing key={round.condition.id} start={round} onFinish={finish} today={today} />;
 }
 
-/** Names in gold on dark wood, like the boards on a clubhouse wall. */
-function Honours({ players, label, stats }: { players: Player[]; label: string; stats?: boolean }) {
+/** The names written on the wall so far. */
+function Names({ players, label, stats }: { players: Player[]; label: string; stats?: boolean }) {
   return (
-    <ul className="honours" aria-label={label}>
+    <ul className="names" aria-label={label}>
       {players.map((player) => <li key={player.name}><span>{player.name}</span>{stats && <small>{player.stat}</small>}</li>)}
     </ul>
   );
 }
 
-function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) => void }) {
+function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: Round) => void; today?: DayTurn }) {
   const [round, setRound] = useState(start);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<{ text: string; wrong?: boolean }>();
   const { condition, found } = round;
+  const title = useRef<HTMLHeadingElement>(null);
+  useSay(conditionLine(condition.id));
+  useEffect(() => setMusic(true), []);
+  /** The last name of the day stays on the wall for a moment before the result. */
+  const over = !!today && isDayOver(round);
+  useEffect(() => {
+    if (!over) return;
+    const id = window.setTimeout(() => onFinish(round), 1400);
+    return () => window.clearTimeout(id);
+  }, [over]);
 
   function submit() {
+    if (over) return;
     const name = typed.trim();
     const { round: next, verdict } = tryName(round, name);
     setRound(next);
@@ -77,20 +86,21 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     }
     const right = verdict === "right";
     effect(right ? "right" : "wrong");
-    react(right);
-    setMessage(right ? { text: `${next.found.at(-1)!.name} is on the list` } : { text: `${name} is not on the list`, wrong: true });
+    if (right) throwBall(title.current);
+    setMessage(right ? { text: `${next.found.at(-1)!.name} is on the list` } : { text: name, wrong: true });
     if (isComplete(next)) onFinish(next);
   }
 
   return (
-    <section className="card play">
-      <h1 className="question">{condition.text}</h1>
+    <section className="play">
+      <h1 ref={title}><Words id={conditionLine(condition.id)} text={`${condition.text}.`} /></h1>
       {condition.note && <p className="soft">{condition.note}</p>}
       <div className="scores">
-        <p><strong>{found.length}</strong> of {condition.players.length} named</p>
-        <p><strong>{score(round)}</strong> points</p>
+        <p><strong>{found.length}</strong> of {today ? DAY_POINTS : condition.players.length} named</p>
+        <Tally count={found.length} />
+        {today && <Wickets left={DAY_WICKETS - round.misses.length} />}
       </div>
-      <Honours players={found.toReversed()} label="Players you have named" />
+      <Names players={found.toReversed()} label="Players you have named" />
       <AnswerBox
         value={typed}
         mark={message?.wrong ? "wrong" : undefined}
@@ -101,48 +111,59 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
         onAnswer={submit}
       />
       <div className="under-answer">
-        <p role="status">{message?.text}</p>
-        <button className="quiet-button" onClick={() => onFinish(round)}>That’s all I know</button>
+        <p role="status">{message?.wrong ? <><s>{message.text}</s> Not on the list.</> : message?.text}</p>
+        <button className="button small" onClick={() => onFinish(round)}>That’s all I know</button>
       </div>
     </section>
   );
 }
 
-function Result({ round, onPlay }: { round: Round; onPlay: () => void }) {
+function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; today?: DayTurn }) {
   const { condition, found, misses } = round;
   const key = `names-best-${condition.id}`;
   const [oldBest] = useState(() => load(key, 0));
   const [shown, setShown] = useState(false);
-  const isBest = found.length > oldBest;
-  const all = isComplete(round);
+  const isBest = !today && found.length > oldBest;
+  const all = isComplete(round) || (!!today && found.length >= DAY_POINTS);
   useEffect(() => {
-    effect(isBest ? "crowd" : "admit");
-    if (isBest) save(key, found.length);
+    effect(isBest || all ? "crowd" : "end");
+    if (isBest) {
+      save(key, found.length);
+      save("names-most", Math.max(load("names-most", 0), found.length));
+    }
+    void say(all ? "end-all" : isBest && found.length > 2 ? "end-best" : found.length > 2 ? "end-good" : "end-poor");
+    return hush;
   }, []);
   const rest = condition.players.filter((player) => !found.includes(player));
 
   return (
-    <section className="card result">
-      <h1>{all ? "You named them all" : isBest ? "New best for this list" : "Good try"}</h1>
-      <p className="final-score"><strong>{score(round)}</strong> points</p>
-      <p className="soft">
-        {found.length} of {condition.players.length} named
-        {!isBest && oldBest > found.length && `, your best is ${oldBest}`}
-      </p>
-      <button className="main-button" onClick={onPlay}>Play another list</button>
-      <h2>{condition.text}</h2>
-      {condition.note && <p className="soft">{condition.note}</p>}
-      {found.length > 0 && <Honours players={found} label="Players you named" stats />}
-      {/* The missed names stay hidden until they are asked for, so the list is still worth playing again. */}
-      {!all && (shown ? (
-        <>
-          <h2>The ones you missed</h2>
-          <Honours players={rest} label="Players you missed" stats />
-        </>
-      ) : (
-        <button className="quiet-button" onClick={() => (effect("page"), setShown(true))}>Show the {rest.length} I missed</button>
-      ))}
-      {misses.length > 0 && <p className="soft">Not on the list: {misses.join(", ")}</p>}
+    <section className="result long">
+      <div>
+        <h1>{all ? (today ? "All five named" : "You named them all") : isBest ? "New best for this list" : "Good try"}</h1>
+        <p className="final"><strong>{today ? found.length : score(round)}</strong> {today ? "named" : "points"}</p>
+        {!today && (
+          <p className="soft">
+            {found.length} of {condition.players.length} named
+            {!isBest && oldBest > found.length && `, your best is ${oldBest}`}
+          </p>
+        )}
+        <Onward today={today} points={found.length} again={onPlay} label="Play another list" />
+      </div>
+      <div>
+        <h2>{condition.text}</h2>
+        {condition.note && <p className="soft">{condition.note}</p>}
+        {found.length > 0 && <Names players={found} label="Players you named" stats />}
+        {/* The missed names stay hidden until they are asked for, so the list is still worth playing again. */}
+        {rest.length > 0 && (shown ? (
+          <>
+            <h2>The others</h2>
+            <Names players={rest} label="Players you missed" stats />
+          </>
+        ) : (
+          <button className="button small" onClick={() => (effect("chalk"), setShown(true))}>Show the other {rest.length}</button>
+        ))}
+        {misses.length > 0 && <p className="soft">Not on the list: {misses.join(", ")}</p>}
+      </div>
     </section>
   );
 }

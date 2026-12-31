@@ -5,11 +5,15 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:quick": "tsc --noEmit && vite build --mode quick",
     "preview": "vite preview",
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource/fredericka-the-great": "^6.0.0",
     "@fontsource/karla": "^6.0.0",
+    "@fontsource/patrick-hand": "^6.0.1",
+    "@fontsource/permanent-marker": "^6.0.0",
     "@fontsource/rokkitt": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

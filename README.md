@@ -1,6 +1,9 @@
 # Razor Rae
 
-Quick browser games about cricket stats. The main one is The Stolen Trophy, a 3D mystery with cricket questions. There are five quick games too: Arrange in Order, Higher or Lower, a one-minute quiz, Name Them All and Top 5.
+Two browser games about cricket stats.
+
+- The Stolen Trophy is a 3D mystery with cricket questions.
+- Tea Break Cricket is five quick games chalked on a street wall: Higher or Lower, Arrange in Order, a one-minute quiz, Top 5 and Name Them All. Today's five is one short round of each, the same for everybody, once a day.
 
 ## Run it on your computer
 
@@ -13,22 +16,22 @@ npm run dev
 
 Then open the link it prints. `npm test` checks the game rules and the questions.
 
+`npm run build` makes the whole site in `dist/`, with the quick games in its `quick/` folder. `npm run build:quick` makes the quick games alone in `dist-quick/`, for an address of their own. Both addresses are at the top of `vite.config.ts`.
+
 ## Where things are
 
-- `src/home.tsx` and `src/home/`: the front page and its pictures, which are made by `art/characters/opening.py`
+- `src/home.tsx` and `src/home/`: the story's front page and its pictures, which are made by `art/characters/opening.py`
 - `src/games/museum/`: The Stolen Trophy
-- `public/share.jpg`: the picture shown beside a shared link, made by `node art/share.cjs`. Its words, and the site's address, are in `vite.config.ts`.
-- `src/shared/styles.css`: the look of the quick games, with the colours at the top
-- `src/shared/Shell.tsx` and `src/shared/room/`: the museum wall behind the quick games, and Rae, who stands beside them. `rae.ts` changes the pose.
+- `public/share.jpg` and `public/share-quick.jpg`: the pictures shown beside a shared link, made by `node art/share.cjs`. The words are in `vite.config.ts`.
+- `src/wall/`: everything around the quick games. `main.tsx` starts them, `Front.tsx` is the front page, `TodaysFive.tsx` and `day.ts` are the daily round, `wall.css` is the look, and `name.ts` has the name.
+- `src/wall/lines.ts`: everything the commentator says in the quick games, with the recordings in `src/wall/voice/`. How to record a new line is in `art/voices/README.md`.
+- `src/wall/pictures/`: the wall and the ball, made by `art/wall/wall.py`
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
 - `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens
 - `src/games/quiz/questions.json`: approved questions only
 - `src/games/name-them-all/`: the second game, laid out the same way. Its approved lists go in `conditions.json`. It has no clock.
 - `src/games/top-5/`: the third game. Its headings go in `headings.json`.
-- `src/games/top-5/match/`: the 3D ground, glass screens and ball for Top 5, made with three.js. Player photos are in
-  `players/`, two files each (the player, and what was behind them), and `photos.json` says who took each one and under
-  which licence. Use only free-licence photos. Devices that cannot draw 3D get the simple board in `Simple.tsx`.
 - `src/shared/sound.ts`: the sound switch, and the notes that effects are made of. The effects, music and voices are in `src/games/museum/audio.ts`.
 - `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
 - `src/shared/`: the parts all games use, such as the answer box and sound

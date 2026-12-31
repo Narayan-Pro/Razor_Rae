@@ -1,12 +1,19 @@
 // Five name cards that are put in order by dragging, with buttons or with the keyboard. The story and the quick game share them.
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { effect, say } from "./audio";
 import { total } from "./higher";
-import { cardLine, moveCard, orderTopic, valueOf, type Shelf } from "./order";
+import { moveCard, valueOf, type Shelf } from "./order";
 
-export function CardList({ shelf, change }: { shelf: Shelf; change: (shelf: Shelf) => void }) {
+interface Props {
+  shelf: Shelf;
+  change: (shelf: Shelf) => void;
+  /** Says a name when its card is touched. */
+  read: (name: string) => void;
+  /** The sound of a card that moves. */
+  clink: () => void;
+}
+
+export function CardList({ shelf, change, read, clink }: Props) {
   const { stat, names, hinted } = shelf;
-  const topic = orderTopic(stat);
   const list = useRef<HTMLOListElement>(null);
   /** The card that is being dragged. */
   const [held, setHeld] = useState<string | null>(null);
@@ -39,7 +46,7 @@ export function CardList({ shelf, change }: { shelf: Shelf; change: (shelf: Shel
   const move = (name: string, to: number, way: "card" | "up" | "down" = "card") => {
     const next = moveCard(shelf, name, to);
     if (next === shelf) return;
-    effect("clink");
+    clink();
     moved.current = { name, way };
     setMessage(`${name} is now number ${next.names.indexOf(name) + 1}.`);
     change(next);
@@ -83,7 +90,7 @@ export function CardList({ shelf, change }: { shelf: Shelf; change: (shelf: Shel
               onPointerDown={(event) => {
                 if (!event.isPrimary || event.button !== 0) return;
                 setHeld(name);
-                void say({ who: "rae", id: cardLine(topic, name) });
+                read(name);
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h.01M8 12h.01M8 17h.01M15 7h.01M15 12h.01M15 17h.01" /></svg>

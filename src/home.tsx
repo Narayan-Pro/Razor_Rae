@@ -14,11 +14,11 @@ import { SAVE } from "./games/museum/save";
 import "./home/home.css";
 
 const QUICK = [
-  { name: "Arrange in Order", pitch: "Five players, one stat. Line them up, fewest first.", href: "./arrange-in-order/", picture: coins },
-  { name: "Higher or Lower", pitch: "Does the next player have more, or fewer?", href: "./higher-or-lower/", picture: board },
-  { name: "One-Minute Quiz", pitch: "Sixty seconds. Answer as many as you can.", href: "./one-minute-quiz/", picture: watch },
-  { name: "Name Them All", pitch: "One condition, no clock. Name every player who fits.", href: "./name-them-all/", picture: shirts },
-  { name: "Top 5", pitch: "Fill the five places before you lose three lives.", href: "./top-5/", picture: cups },
+  { name: "Arrange in Order", pitch: "Five players, one stat. Line them up, fewest first.", href: "./quick/#arrange-in-order", picture: coins },
+  { name: "Higher or Lower", pitch: "Does the next player have more, or fewer?", href: "./quick/#higher-or-lower", picture: board },
+  { name: "One-Minute Quiz", pitch: "Sixty seconds. Answer as many as you can.", href: "./quick/#one-minute-quiz", picture: watch },
+  { name: "Name Them All", pitch: "One condition, no clock. Name every player who fits.", href: "./quick/#name-them-all", picture: shirts },
+  { name: "Top 5", pitch: "Fill the five places before you lose three lives.", href: "./quick/#top-5", picture: cups },
 ];
 
 const PLACES: Record<string, string> = {

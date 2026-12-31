@@ -18,6 +18,17 @@ describe("Higher or Lower", () => {
     expect(call(run, "higher")).toBe(run);
   });
 
+  it("stops after a set number of calls in Today's five, right or wrong", () => {
+    let run = startRun("ipl", undefined, 5);
+    for (let i = 1; i <= 5; i++) {
+      expect(isOver(run)).toBe(false);
+      run = call(run, i === 2 ? truth(run) : lie(run));
+      if (i < 5) run = goOn(run);
+    }
+    expect(isOver(run)).toBe(true);
+    expect([run.right, run.wrong]).toEqual([1, 4]);
+  });
+
   it("counts one call for each player", () => {
     const run = startRun("takers");
     const once = call(run, truth(run));
