@@ -39,7 +39,7 @@ Each time `main` changes, Cloudflare Pages builds both games again: The Stolen T
 - `src/shared/matchName.ts`: decides which typed names count as right. Add nicknames in `ALSO`.
 - `src/shared/`: the parts all games use, such as the answer box and sound
 
-Every change to `main` is tested and then published by `.github/workflows/deploy.yml`.
+Every change to `main` is tested by `.github/workflows/test.yml` and published by Cloudflare Pages. A failed test does not hold the publishing back, so run `npm test` first.
 
 Match data comes from [Cricsheet](https://cricsheet.org/), under the
 [Open Data Commons Attribution License](https://opendatacommons.org/licenses/by/1-0/).
