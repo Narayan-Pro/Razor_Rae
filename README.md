@@ -25,6 +25,7 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `public/share.jpg` and `public/share-quick.jpg`: the pictures shown beside a shared link, made by `node art/share.cjs`. The words are in `vite.config.ts`.
 - `src/wall/`: everything around the quick games. `main.tsx` starts them, `Front.tsx` is the front page, `TodaysFive.tsx` and `day.ts` are the daily round, `wall.css` is the look, and `name.ts` has the name.
 - `src/wall/lines.ts`: what each quick game asks for
+- `src/wall/sound.ts`: the sounds of the quick games. The tune is `src/wall/music/over.mp3`, written by `art/music/wall.py`.
 - `src/wall/pictures/`: the wall and the ball, made by `art/wall/wall.py`
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
 - `src/games/quiz/engine.ts`: the quiz rules. Change the points and the round length in `RULES`.

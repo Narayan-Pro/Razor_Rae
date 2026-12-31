@@ -1,11 +1,11 @@
 // The sounds of the quick games: the ball, the chalk, the music and the crowd.
 import crowdFile from "../games/museum/music/crowd.mp3";
-import playFile from "../games/museum/music/question.mp3";
 import { noise, note, wakeSound } from "../shared/sound";
+import playFile from "./music/over.mp3";
 
 const MUSIC = 0.22;
-/** Where the tune repeats, in seconds. Every file starts a little before its loop does. See art/music/score.py. */
-const LOOP = { from: 0.12, length: (64 * 60) / 96 };
+/** Where the tune repeats, in seconds. Every file starts a little before its loop does. See art/music/wall.py. */
+const LOOP = { from: 0.12, length: (64 * 60) / 88 };
 
 let sound: ReturnType<typeof wakeSound> | undefined;
 let music: GainNode;
