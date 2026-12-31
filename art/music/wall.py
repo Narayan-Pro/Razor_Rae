@@ -12,7 +12,7 @@ def soft_beat(p,b,i,hats=8,snare=RIM):
 
 def over():
     """Last over: the pulse of the story's tune under the rooftop's electric piano."""
-    p=Piece("over",88,16,{"low":(STRINGS,78,64,50),"keys":(EPIANO,80,50,80),"bass":(FINGER,96,64,20),"lead":(VIBES,72,86,90),"high":(STRINGS,38,40,100),"drums":(0,80,64,40)})
+    p=Piece("over",88,16,{"low":(STRINGS,78,64,50),"keys":(EPIANO,64,50,80),"bass":(FINGER,96,64,20),"lead":(VIBES,72,86,90),"high":(STRINGS,38,40,100),"drums":(0,80,64,40)})
     D,B,F,C,G,A=(38,[60,65,69]),(34,[62,65,69]),(41,[60,64,69]),(36,[62,64,67]),(43,[58,62,65]),(33,[61,64,67])
     line=[D,D,B,C, D,F,G,A, B,C,D,D, G,B,C,A]
     for i,(r,c) in enumerate(line):
