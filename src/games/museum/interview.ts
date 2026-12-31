@@ -1,5 +1,5 @@
 // Questioning a suspect: the One-Minute Quiz, played as a conversation. Kept apart from the screen so it can be tested.
-import { buildDeck, startRound, type Question, type Round } from "../quiz/engine";
+import { buildDeck, skip, startRound, type Question, type Round } from "../quiz/engine";
 
 export type SuspectId = "curator" | "groundsman" | "captain" | "commentator" | "owner";
 export type TopicId = "cup" | "worlds" | "players" | "hits" | "bowlers" | "finals" | "captains" | "runs" | "stars" | "ipl" | "takers" | "legends" | "safe-ipl" | "safe-india" | "safe-world";
@@ -9,6 +9,8 @@ export const INTERVIEW = {
   /** More time for every clue found near the suspect before talking to them. */
   secondsPerClue: 5,
   pointsPerAnswer: 1,
+  /** A pass takes this much off the clock. */
+  passCostMs: 2_000,
   mostAnswers: 10,
   /** A topic never repeats a question, unless that would leave fewer than this. */
   fewest: 14,
@@ -135,6 +137,12 @@ export const told = (who: SuspectId, right: number) => SUSPECTS[who].secrets.fil
 export function untilNext(who: SuspectId, right: number): number | null {
   const next = SUSPECTS[who].secrets.find((secret) => right < secret.after);
   return next ? next.after - right : null;
+}
+
+/** Goes on to the next question, for a little of the time that is left. */
+export function passOn(round: Round, at: number): Round {
+  const next = skip(round, at);
+  return next === round ? round : { ...next, endsAt: next.endsAt - INTERVIEW.passCostMs };
 }
 
 export const answerPoints = (right: number) => Math.min(right, INTERVIEW.mostAnswers) * INTERVIEW.pointsPerAnswer;

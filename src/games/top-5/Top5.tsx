@@ -6,10 +6,8 @@ import { throwBall } from "../../wall/ball";
 import { Wickets } from "../../wall/chalk";
 import { takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
-import { headingLine } from "../../wall/lines";
 import { Onward } from "../../wall/Onward";
-import { effect, hush, say, setMusic, useSay } from "../../wall/sound";
-import { Words } from "../../wall/Speech";
+import { effect, setMusic } from "../../wall/sound";
 import { isComplete, livesLeft, RULES, score, startRound, type Heading, type Round } from "./engine";
 import { useRound } from "./useRound";
 
@@ -52,7 +50,7 @@ export function Top5({ headings, today }: { headings: Heading[]; today?: DayTurn
 function Title({ heading, ref }: { heading: Heading; ref?: React.Ref<HTMLHeadingElement> }) {
   return (
     <>
-      <h1 ref={ref}><Words id={headingLine(heading.id)} text={`${heading.stat} ${heading.scope}`} /></h1>
+      <h1 ref={ref}>{heading.stat} {heading.scope}</h1>
       {heading.note && <p className="soft">{heading.note}</p>}
     </>
   );
@@ -83,7 +81,6 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     onFinish,
     lastShot: LAST_SHOT,
   });
-  useSay(headingLine(start.heading.id));
   useEffect(() => setMusic(true), []);
 
   return (
@@ -111,8 +108,6 @@ function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; to
   useEffect(() => {
     effect(all ? "crowd" : "end");
     if (isBest) save("top5-best", score(round));
-    void say(all ? "end-all" : found.length > 2 ? "end-good" : "end-poor");
-    return hush;
   }, []);
 
   return (

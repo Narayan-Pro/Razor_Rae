@@ -2,7 +2,7 @@ import { goOn, newFinale, pick, TESTS } from "./finale";
 import { nextStep, NOTES, proofNote, wayTo } from "./guide";
 import { describe, expect, it } from "vitest";
 import approved from "../quiz/questions.json";
-import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
+import { answerPoints, INTERVIEW, passOn, questionsFor, seconds, startInterview, SUSPECT_IDS, SUSPECTS, told, untilNext, type SuspectId } from "./interview";
 import { FILM_SCENES, CLAIMS, LINES, packOf, packs, type PackId } from "./lines";
 import { FLOORS, PLACES, RETURNS, STARTS } from "./places";
 import { accusations, accuse, AREAS, blame, boardRight, boardWorth, boardWrong, callSkip, caughtSeconds, choices, CLUES, CUP_SEASONS, cupWorth, doorOpens, dressingOpens, endProofs, evidence, findClue, LIES, liesOf, MOST, newCase, onTheCup, placesIn, pressOpens, questioned, readCase, realCupFound, recordsOpen, RULES, SEASONS, spareCalls, suiteOpens, winners, type AreaId, type Case, type ClueId, type LieId, type PlaceId } from "./plot";
@@ -79,6 +79,14 @@ describe("the winners' board", () => {
 });
 
 describe("questioning a suspect", () => {
+  it("takes two seconds off the clock for a pass", () => {
+    const round = startInterview(approved, 60, 0);
+    const next = passOn(round, 100);
+    expect(round.endsAt - next.endsAt).toBe(2_000);
+    expect(next.turns.length).toBe(1);
+    expect(passOn(next, next.endsAt)).toBe(next);
+  });
+
   it("pays one point for each right answer, up to ten, and only once", () => {
     expect(evidence(questioned(newCase(), "curator", "cup", 4))).toBe(4);
     expect(evidence(questioned(newCase(), "curator", "cup", 30))).toBe(INTERVIEW.mostAnswers);

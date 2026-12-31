@@ -3,10 +3,9 @@ import { load } from "../shared/storage";
 import { Drawing, Tally } from "./chalk";
 import { addRound, DAY_POINTS, dayNumber, isDone, MOST, readToday, seeded, shareText, sum, type DayTurn, type Streak } from "./day";
 import { GAMES, type GameId } from "./games";
-import { DAY_LEADS, said } from "./lines";
+import { DAY_LEADS } from "./lines";
 import { NAME } from "./name";
-import { effect, useSay } from "./sound";
-import { Words } from "./Speech";
+import { effect } from "./sound";
 
 export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ today?: DayTurn }>> }) {
   const [today, setToday] = useState(() => readToday(dayNumber(new Date())));
@@ -49,16 +48,14 @@ function Rounds({ points }: { points: number[] }) {
 
 function Next({ points, start }: { points: number[]; start: () => void }) {
   const game = GAMES[points.length]!;
-  const line = `day-${game.id}`;
   const opening = points.length === 0;
-  useSay(...(opening ? ["day-start", line] : [line]));
   return (
     <section className="day">
       <h1>Today’s five</h1>
-      {opening && <p className="soft"><Words id="day-start" text={said("day-start")} /></p>}
+      {opening && <p className="soft">Five short games, and everybody gets the same ones.</p>}
       <Rounds points={points} />
       <h2>{points.length + 1}. {game.name}</h2>
-      <p className="lead"><Words id={line} text={DAY_LEADS[game.id]} /></p>
+      <p className="lead">{DAY_LEADS[game.id]}</p>
       <button className="button go" autoFocus={!opening} onClick={start}>{game.id === "one-minute-quiz" ? "Start the clock" : "Play this one"}</button>
     </section>
   );
@@ -67,7 +64,6 @@ function Next({ points, start }: { points: number[]; start: () => void }) {
 function Score({ today }: { today: { day: number; points: number[] } }) {
   const [message, setMessage] = useState("");
   const days = load<Streak | null>("streak", null)?.days ?? 1;
-  useSay("day-done");
 
   async function share() {
     effect("tap");
@@ -94,7 +90,7 @@ function Score({ today }: { today: { day: number; points: number[] } }) {
       <p className="final"><strong>{sum(today)}</strong> out of {MOST}</p>
       <Rounds points={today.points} />
       {days > 1 && <p className="streak"><Tally count={Math.min(days, 25)} /> {days} days in a row</p>}
-      <p className="soft"><Words id="day-done" text={said("day-done")} /></p>
+      <p className="soft">That’s all five. Come back tomorrow for the next lot.</p>
       <div className="buttons pair">
         <button className="button go" onClick={share}>Share my score</button>
         <a className="button" href="#">Play the other games</a>

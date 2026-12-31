@@ -10,9 +10,9 @@ export interface Question {
 /** Change these numbers to change the game's balance. */
 export const RULES = {
   roundMs: 60_000,
-  rightPoints: 10,
-  wrongPoints: 5,
-  skipCostMs: 2_000,
+  rightPoints: 1,
+  wrongPoints: 1,
+  skipPoints: 1,
 };
 
 export type Outcome = "right" | "skipped" | "unanswered";
@@ -56,20 +56,21 @@ export function answerRight(round: Round, now: number): Round {
   return finishTurn({ ...round, score: round.score + RULES.rightPoints }, question, "right");
 }
 
-/** A wrong answer costs points, and the player stays on the same question. */
+/** A wrong answer costs a point, and the player stays on the same question. */
 export function answerWrong(round: Round, typed: string, now: number): Round {
   if (isOver(round, now)) return round;
   return {
     ...round,
-    score: Math.max(0, round.score - RULES.wrongPoints),
+    score: round.score - RULES.wrongPoints,
     misses: [...round.misses, typed],
   };
 }
 
+/** A skip costs a point, but no time. */
 export function skip(round: Round, now: number): Round {
   const question = currentQuestion(round);
   if (!question || isOver(round, now)) return round;
-  return finishTurn({ ...round, endsAt: round.endsAt - RULES.skipCostMs }, question, "skipped");
+  return finishTurn({ ...round, score: round.score - RULES.skipPoints }, question, "skipped");
 }
 
 /** Adds the question that was on screen when time ran out, so its answer is shown too. */

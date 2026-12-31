@@ -20,10 +20,3 @@ The music and the crowd are recordings in `src/games/museum/music/`, made by the
 3. `mkdir clips`, then `python art/voices/record.py lines.json kokoro-v1.0.onnx voices-v1.0.bin clips 0 1`.
    Lines that are already in `clips` are skipped.
 4. `python art/voices/record.py lines.json pack clips src/games/museum/voice`
-
-## The quick games
-
-The commentator reads these, one recording for each line in `src/wall/lines.ts`. The steps are the same, except:
-
-- Step 2 is `node art/voices/list.mjs wall.json wall`.
-- Step 4 is `python art/voices/record.py wall.json files clips src/wall/voice`.

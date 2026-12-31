@@ -24,10 +24,10 @@ Then open the link it prints. `npm test` checks the game rules and the questions
 - `src/games/museum/`: The Stolen Trophy
 - `public/share.jpg` and `public/share-quick.jpg`: the pictures shown beside a shared link, made by `node art/share.cjs`. The words are in `vite.config.ts`.
 - `src/wall/`: everything around the quick games. `main.tsx` starts them, `Front.tsx` is the front page, `TodaysFive.tsx` and `day.ts` are the daily round, `wall.css` is the look, and `name.ts` has the name.
-- `src/wall/lines.ts`: everything the commentator says in the quick games, with the recordings in `src/wall/voice/`. How to record a new line is in `art/voices/README.md`.
+- `src/wall/lines.ts`: what each quick game asks for
 - `src/wall/pictures/`: the wall and the ball, made by `art/wall/wall.py`
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
-- `src/games/quiz/engine.ts`: the quiz rules. Change points, skip cost and round length in `RULES`.
+- `src/games/quiz/engine.ts`: the quiz rules. Change the points and the round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens
 - `src/games/quiz/questions.json`: approved questions only
 - `src/games/name-them-all/`: the second game, laid out the same way. Its approved lists go in `conditions.json`. It has no clock.

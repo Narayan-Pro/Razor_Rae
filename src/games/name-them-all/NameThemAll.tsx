@@ -6,10 +6,8 @@ import { throwBall } from "../../wall/ball";
 import { Tally, Wickets } from "../../wall/chalk";
 import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
-import { conditionLine } from "../../wall/lines";
 import { Onward } from "../../wall/Onward";
-import { effect, hush, say, setMusic, useSay } from "../../wall/sound";
-import { Words } from "../../wall/Speech";
+import { effect, setMusic } from "../../wall/sound";
 import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
 
 /** In Today's five, three wrong names end the round. */
@@ -60,7 +58,6 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   const [message, setMessage] = useState<{ text: string; wrong?: boolean }>();
   const { condition, found } = round;
   const title = useRef<HTMLHeadingElement>(null);
-  useSay(conditionLine(condition.id));
   useEffect(() => setMusic(true), []);
   /** The last name of the day stays on the wall for a moment before the result. */
   const over = !!today && isDayOver(round);
@@ -93,7 +90,7 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
 
   return (
     <section className="play">
-      <h1 ref={title}><Words id={conditionLine(condition.id)} text={`${condition.text}.`} /></h1>
+      <h1 ref={title}>{condition.text}.</h1>
       {condition.note && <p className="soft">{condition.note}</p>}
       <div className="scores">
         <p><strong>{found.length}</strong> of {today ? DAY_POINTS : condition.players.length} named</p>
@@ -131,8 +128,6 @@ function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; to
       save(key, found.length);
       save("names-most", Math.max(load("names-most", 0), found.length));
     }
-    void say(all ? "end-all" : isBest && found.length > 2 ? "end-best" : found.length > 2 ? "end-good" : "end-poor");
-    return hush;
   }, []);
   const rest = condition.players.filter((player) => !found.includes(player));
 

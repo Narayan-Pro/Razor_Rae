@@ -106,4 +106,5 @@ def proud():
     p.tune("horn",0,tune,82); p.tune("trumpet",32,tune[:18],80,12-12); p.tune("horn",32,tune[:18],70,-12)
     p.tune("trumpet",56,[(73,1),(69,.5),(73,.5),(76,1),(73,1),(74,3.5),(None,.5)],88); p.tune("horn",56,[(64,1),(61,1),(64,1),(67,1),([62,66],3.5),(None,.5)],82)
     p.save(-18)
-for f in(story,search,below,question,proud): f()
+if __name__=="__main__":
+    for f in(story,search,below,question,proud): f()

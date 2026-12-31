@@ -4,11 +4,9 @@ import { throwBall } from "../../wall/ball";
 import { Tally, Wickets } from "../../wall/chalk";
 import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
-import { askLine, said, type SaidId } from "../../wall/lines";
 import { Onward } from "../../wall/Onward";
-import { effect, fetchLines, hush, say, setMusic } from "../../wall/sound";
-import { Speech } from "../../wall/Speech";
-import { HIGHER, listLine, NUMBERS, statName, tellLine, total, winner, type Call, type NumbersId } from "../museum/higher";
+import { effect, setMusic } from "../../wall/sound";
+import { HIGHER, NUMBERS, statName, total, winner, type Call, type NumbersId } from "../museum/higher";
 import { Arrow, Player } from "../museum/Versus";
 import { call, goOn, isOver, livesLeft, RULES, startRun, type Run } from "./engine";
 
@@ -17,6 +15,8 @@ const TOPICS: { id: NumbersId; name: string; about: string }[] = [
   { id: "takers", name: "Wicket takers", about: "In the IPL, ODIs and Tests" },
   { id: "legends", name: "Legends", about: "Big totals in ODIs and Tests" },
 ];
+const YES = ["That’s out of the park!", "Right you are.", "Lovely shot.", "Yes! Right off the middle."];
+const NO = ["No. That’s hit the stumps.", "Edged, and caught behind.", "That one went straight past the bat."];
 export const bestKey = (topic: NumbersId) => `higher-best-${topic}`;
 
 export function HigherOrLower({ today }: { today?: DayTurn }) {
@@ -59,29 +59,19 @@ function Playing({ run, change, finish, random }: { run: Run; change: (run: Run)
   const best = winner(game);
   const buttons = useRef<HTMLDivElement>(null);
   const newcomer = useRef<HTMLDivElement>(null);
-  /** What the commentator says about the last call. */
-  const [verdict, setVerdict] = useState<SaidId>("yes-0");
+  /** What is written up after the last call. */
+  const [verdict, setVerdict] = useState("");
 
-  useEffect(() => {
-    setMusic(true);
-    return hush;
-  }, []);
+  useEffect(() => setMusic(true), []);
   // The button that was pressed is replaced each time, so give the keyboard the first of the new ones.
   useEffect(() => buttons.current?.querySelector("button")?.focus({ preventScroll: true }), [called]);
-  useEffect(() => {
-    if (called) return;
-    fetchLines(tellLine(next), "yes-0", "yes-1", "yes-2", "yes-3", "no-0", "no-1", "no-2");
-    void say(...(wins === 0 ? [listLine(left.stat), tellLine(left)] : []), askLine(next));
-  }, [left, next, called]);
 
   function decide(made: Call) {
     const after = call(run, made);
     const right = after.game.called!.right;
-    const id = (right ? `yes-${(after.right - 1) % 4}` : `no-${(after.wrong - 1) % 3}`) as SaidId;
     effect(right ? "right" : "wrong");
     if (right) throwBall(newcomer.current);
-    setVerdict(id);
-    void say(id, tellLine(next));
+    setVerdict(right ? YES[(after.right - 1) % YES.length]! : NO[(after.wrong - 1) % NO.length]!);
     change(after);
   }
 
@@ -99,7 +89,7 @@ function Playing({ run, change, finish, random }: { run: Run; change: (run: Run)
       </div>
       <p className="unseen">Does {next.name} have more {statName(left.stat)} than {left.name}, or fewer?</p>
       <div role="status">
-        {called ? <Speech id={verdict} text={said(verdict)} /> : <Speech id={askLine(next)} text={`What about ${next.name}?`} />}
+        <p className="verdict">{called ? verdict : `What about ${next.name}?`}</p>
         {called && <p className="unseen">{next.name}, {total(next.value)}.</p>}
       </div>
       <div className="buttons pair" ref={buttons}>
@@ -125,8 +115,6 @@ function Result({ run, again, today }: { run: Run; again: (topic: NumbersId) => 
   useEffect(() => {
     effect(isBest || all ? "crowd" : "end");
     if (isBest) save(bestKey(run.topic), run.right);
-    void say(all ? "end-all" : isBest ? "end-best" : run.right >= (today ? 3 : 8) ? "end-good" : "end-poor");
-    return hush;
   }, []);
   return (
     <section className="result">

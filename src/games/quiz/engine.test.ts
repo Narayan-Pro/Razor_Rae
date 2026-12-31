@@ -26,13 +26,16 @@ describe("answering", () => {
     expect(countMisses(round)).toBe(1);
   });
 
-  it("never goes below zero", () => {
-    expect(answerWrong(startRound(deck, 0), "x", 100).score).toBe(0);
+  it("takes a point for every wrong try, even below zero", () => {
+    const round = answerWrong(answerWrong(startRound(deck, 0), "x", 100), "y", 200);
+    expect(round.score).toBe(-2);
+    expect(answerRight(round, 300).score).toBe(-1);
   });
 
-  it("charges time for a skip and moves on", () => {
+  it("takes a point for a skip, but no time, and moves on", () => {
     const round = skip(startRound(deck, 0), 100);
-    expect(round.endsAt).toBe(RULES.roundMs - RULES.skipCostMs);
+    expect(round.score).toBe(-1);
+    expect(round.endsAt).toBe(RULES.roundMs);
     expect(currentQuestion(round)?.id).toBe("b");
   });
 });

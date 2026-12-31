@@ -1,4 +1,5 @@
 import { bestKey } from "../games/higher-or-lower/HigherOrLower";
+import { QUIZ_BEST } from "../games/quiz/Quiz";
 import { load } from "../shared/storage";
 import { Drawing } from "./chalk";
 import { dayNumber, isDone, MOST, readToday, sum } from "./day";
@@ -9,7 +10,7 @@ import { NAME } from "./name";
 const BEST: Record<GameId, () => string | null> = {
   "higher-or-lower": () => best(Math.max(...(["ipl", "takers", "legends"] as const).map((topic) => load(bestKey(topic), 0)))),
   "arrange-in-order": () => (load("order-perfect", 0) > 0 ? `${load("order-perfect", 0)} perfect` : null),
-  "one-minute-quiz": () => best(load("quiz-best", 0)),
+  "one-minute-quiz": () => best(load(QUIZ_BEST, 0)),
   "top-5": () => best(load("top5-best", 0)),
   "name-them-all": () => best(load("names-most", 0)),
 };

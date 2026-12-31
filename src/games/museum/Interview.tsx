@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { matchAny } from "../../shared/matchName";
-import { answerRight, answerWrong, count, currentQuestion, isOver, RULES as QUIZ, skip, type Question, type Round } from "../quiz/engine";
+import { answerRight, answerWrong, count, currentQuestion, isOver, type Question, type Round } from "../quiz/engine";
 import { effect, fetchVoices, hush, say } from "./audio";
 import { boldClue, HELP, holdClock, moreTime } from "./helpers";
 import { gameNow, useGameClock } from "./gameClock";
@@ -8,7 +8,7 @@ import { slipSoon } from "./guide";
 import { answerLine, answerText, packOf } from "./lines";
 import { CallButton, Friends } from "./Phone";
 import { Said, sayAll, Speech, Speeches, Words, type Bit } from "./Speech";
-import { answerPoints, INTERVIEW, questionsFor, seconds, startInterview, SUSPECTS, told, untilNext, type SuspectId, type TopicId } from "./interview";
+import { answerPoints, INTERVIEW, passOn, questionsFor, seconds, startInterview, SUSPECTS, told, untilNext, type SuspectId, type TopicId } from "./interview";
 import { cluesIn, SEASONS, type AreaId, type Case } from "./plot";
 
 export type Reaction = "start" | "right" | "wrong" | "end";
@@ -196,7 +196,7 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
     } else {
       const next = answerWrong(round, guess, at);
       // Only one of Boomer's two is left, so there is nothing more to guess.
-      setRound(two ? holdClock(skip(next, at), HELP.answerMs) : next);
+      setRound(two ? holdClock(passOn(next, at), HELP.answerMs) : next);
       react("wrong");
       effect("wrong");
       const nope = `${who}-no-${round.misses.length % no.length}`;
@@ -283,14 +283,14 @@ function Questions({ who, first, react, finish }: { who: SuspectId; first: Round
           className="quiet-button"
           onClick={() => {
             effect("skip");
-            setRound(holdClock(skip(round, gameNow()), HELP.answerMs));
+            setRound(holdClock(passOn(round, gameNow()), HELP.answerMs));
             reply.current = [{ id: answerLine(question), text: answerText(question) }];
             setMessage(reply.current);
             setTyped("");
             field.current?.focus({ preventScroll: true });
           }}
         >
-          Pass (−{QUIZ.skipCostMs / 1000}<span aria-hidden="true">s</span><span className="unseen"> seconds</span>)
+          Pass (−{INTERVIEW.passCostMs / 1000}<span aria-hidden="true">s</span><span className="unseen"> seconds</span>)
         </button>
         <button className="quiet-button" onClick={end}>Stop here</button>
       </div>

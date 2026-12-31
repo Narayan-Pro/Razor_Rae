@@ -4,13 +4,11 @@ import { load, save } from "../../shared/storage";
 import { throwBall } from "../../wall/ball";
 import { takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
-import { nameLine, said } from "../../wall/lines";
 import { Onward } from "../../wall/Onward";
-import { effect, hush, say, setMusic, useSay } from "../../wall/sound";
-import { Words } from "../../wall/Speech";
+import { effect, setMusic } from "../../wall/sound";
 import { CardList } from "../museum/CardList";
 import { total } from "../museum/higher";
-import { askTotal, check, inOrder, lockIn, ORDER, ORDER_STATS, orderStat, PAIRS, pairsRight, shelfFor, statLine, totalLine, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { askTotal, check, inOrder, lockIn, ORDER, ORDER_STATS, orderStat, PAIRS, pairsRight, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
 
 const LISTS = ORDER_STATS.map((id) => ({ id }));
 
@@ -40,7 +38,6 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
 function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) => void; today?: DayTurn }) {
   const { stat, names, hinted, second } = shelf;
   const title = useRef<HTMLHeadingElement>(null);
-  useSay(statLine(stat));
   useEffect(() => setMusic(true), []);
 
   function done() {
@@ -48,37 +45,34 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
     const good = pairsRight(stat, names) === PAIRS;
     effect(good ? "right" : "wrong");
     if (good) throwBall(title.current);
-    if (next.second === "asked") void say("order-again");
     change(next);
   }
 
   return (
     <section className="play">
-      <h1 ref={title}><Words id={statLine(stat)} text={`${orderStat(stat)}. Fewest first.`} /></h1>
+      <h1 ref={title}>{orderStat(stat)}. Fewest first.</h1>
       {second === "asked" ? (
         <>
           <ol className="cards told">
             {names.map((name, i) => <li key={name}><span className="place">{i + 1}</span><span className="told-name">{name}</span></li>)}
           </ol>
-          <p role="status" className="verdict"><strong>{pairsRight(stat, names)} out of {PAIRS}.</strong> <Words id="order-again" text={said("order-again")} /></p>
+          <p role="status" className="verdict"><strong>{pairsRight(stat, names)} out of {PAIRS}.</strong> Not quite. You have one more try.</p>
           <div className="buttons pair">
-            <button className="button go" autoFocus onClick={() => (effect("tap"), hush(), change(tryAgain(shelf)))}>Move them again</button>
+            <button className="button go" autoFocus onClick={() => (effect("tap"), change(tryAgain(shelf)))}>Move them again</button>
             <button className="button stop" onClick={() => (effect("tap"), change(lockIn(shelf)))}>Show the answer</button>
           </div>
         </>
       ) : (
         <>
-          <CardList shelf={shelf} change={change} read={(name) => void say(nameLine(name))} clink={() => effect("chalk")} />
+          <CardList shelf={shelf} change={change} clink={() => effect("chalk")} />
           <div className="buttons pair">
             <button className="button go" onClick={done}>That’s the order</button>
             {!hinted && !today && (
               <button
                 className="button stop"
                 onClick={() => {
-                  const next = askTotal(shelf);
                   effect("chalk");
-                  void say(totalLine(stat, next.hinted!));
-                  change(next);
+                  change(askTotal(shelf));
                 }}
               >
                 Show one total (−{ORDER.hintCost})
@@ -101,8 +95,6 @@ function Told({ shelf, next, today }: { shelf: Shelf; next: () => void; today?: 
   useEffect(() => {
     effect(perfect ? "crowd" : "end");
     if (count > before) save("order-perfect", count);
-    void say(perfect ? "end-all" : pairs >= PAIRS * 0.7 ? "end-good" : "end-poor", ...right.map((name) => totalLine(stat, name)));
-    return hush;
   }, []);
   return (
     <section className="result">
@@ -120,7 +112,7 @@ function Told({ shelf, next, today }: { shelf: Shelf; next: () => void; today?: 
             return (
               <li key={name} className={was === i ? "good" : "moved"}>
                 <span className="place" aria-hidden="true">{was === i ? "✓" : "✗"}</span>
-                <span className="told-name"><Words id={totalLine(stat, name)} text={name} /></span>
+                <span className="told-name">{name}</span>
                 <span className="was">{was === i ? <span className="unseen">You had this one right</span> : `you said ${was + 1}`}</span>
                 <strong>{total(valueOf(stat, name))}</strong>
               </li>

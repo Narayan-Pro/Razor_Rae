@@ -7,7 +7,7 @@ interface Props {
   shelf: Shelf;
   change: (shelf: Shelf) => void;
   /** Says a name when its card is touched. */
-  read: (name: string) => void;
+  read?: (name: string) => void;
   /** The sound of a card that moves. */
   clink: () => void;
 }
@@ -90,7 +90,7 @@ export function CardList({ shelf, change, read, clink }: Props) {
               onPointerDown={(event) => {
                 if (!event.isPrimary || event.button !== 0) return;
                 setHeld(name);
-                read(name);
+                read?.(name);
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7h.01M8 12h.01M8 17h.01M15 7h.01M15 12h.01M15 17h.01" /></svg>
