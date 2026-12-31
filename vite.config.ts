@@ -13,14 +13,14 @@ function sharePreview(): Plugin {
     name: "share-preview",
     transformIndexHtml(html, { path }) {
       const name = html.match(/<title>(.*?)<\/title>/)![1]!;
-      const story = !name.includes("Five Minute Cricket");
+      const story = !name.includes("Tea Break Cricket");
       const title = story ? "The Stolen Trophy: a cricket mystery" : name;
       const description = story
         ? "The final is tomorrow, and somebody has taken the cup. Catch the thief with what you know about cricket."
         : html.match(/name="description" content="(.*?)"/)![1];
       const tags = {
         "og:type": "website",
-        "og:site_name": story ? "Razor Rae" : "Five Minute Cricket",
+        "og:site_name": story ? "Razor Rae" : "Tea Break Cricket",
         "og:url": story ? STORY + (path.includes("museum/") ? "museum/" : "") : QUICK,
         "og:title": title,
         "og:description": description,

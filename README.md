@@ -3,7 +3,7 @@
 Two browser games about cricket stats.
 
 - The Stolen Trophy is a 3D mystery with cricket questions.
-- Five Minute Cricket is five quick games chalked on a street wall: Higher or Lower, Arrange in Order, a one-minute quiz, Top 5 and Name Them All. Today's five is one short round of each, the same for everybody, once a day.
+- Tea Break Cricket is five quick games chalked on a street wall: Higher or Lower, Arrange in Order, a one-minute quiz, Top 5 and Name Them All. Today's five is one short round of each, the same for everybody, once a day.
 
 ## Run it on your computer
 

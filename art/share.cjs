@@ -25,7 +25,7 @@ const data = (file, type) => `url(data:${type};base64,${readFileSync(`${root}/${
     h1 { margin: 0; font: 400 112px/1 Title; -webkit-text-stroke: 1.6px; transform: rotate(-1.2deg) }
     p { width: 640px; margin: 34px auto 0; font: 42px/1.2 Marker }
     b { font-weight: 400; color: #ffe873 }
-  </style><main><h1>Five Minute<br>Cricket</h1><p><b>Five games on a wall.</b><br>How many can you get?</p></main>`);
+  </style><main><h1>Tea Break<br>Cricket</h1><p><b>Five games on a wall.</b><br>How many can you get?</p></main>`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${root}/public/share-quick.jpg`, type: "jpeg", quality: 86 });
   await browser.close();
