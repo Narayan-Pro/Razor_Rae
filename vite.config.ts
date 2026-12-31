@@ -35,6 +35,38 @@ function sharePreview(): Plugin {
   };
 }
 
+/** Tells search engines what the quick games are, and which address is the real one. */
+function findable(): Plugin {
+  return {
+    name: "findable",
+    transformIndexHtml(html) {
+      const about = {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        name: "Tea Break Cricket",
+        url: QUICK,
+        description: html.match(/name="description" content="(.*?)"/)![1],
+        image: `${QUICK}share-quick.jpg`,
+        genre: ["Sports", "Trivia"],
+        applicationCategory: "GameApplication",
+        operatingSystem: "Any",
+        gamePlatform: "Web browser",
+        playMode: "SinglePlayer",
+        inLanguage: "en",
+        offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+      };
+      return [
+        { tag: "link", attrs: { rel: "canonical", href: QUICK } },
+        { tag: "script", attrs: { type: "application/ld+json" }, children: JSON.stringify(about) },
+      ];
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "robots.txt", source: `User-agent: *\nAllow: /\n\nSitemap: ${QUICK}sitemap.xml\n` });
+      this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${QUICK}</loc></url>\n</urlset>\n` });
+    },
+  };
+}
+
 /** The quick games used to live beside the story. Their old addresses there lead to the new one. */
 function movedPages(): Plugin {
   return {
@@ -70,7 +102,7 @@ export default defineConfig(({ mode, command }) => {
     root: alone ? "quick" : ".",
     base: "./",
     publicDir: alone ? "../public" : "public",
-    plugins: [react(), sharePreview(), ...(alone ? [] : [movedPages()])],
+    plugins: [react(), sharePreview(), alone ? findable() : movedPages()],
     // Where each game links to the other.
     define: { __STORY_URL__: JSON.stringify(trying ? "../" : STORY), __QUICK_URL__: JSON.stringify(trying ? "./quick/" : QUICK) },
     build: {

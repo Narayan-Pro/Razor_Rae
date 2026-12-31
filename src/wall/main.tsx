@@ -12,7 +12,7 @@ import { Top5 } from "../games/top-5/Top5";
 import type { DayTurn } from "./day";
 import { Front } from "./Front";
 import { GAMES, type GameId } from "./games";
-import { NAME } from "./name";
+import { NAME, TITLE } from "./name";
 import { startAudio } from "./sound";
 import { TodaysFive } from "./TodaysFive";
 import { Wall } from "./Wall";
@@ -44,7 +44,7 @@ function App() {
   const first = useRef(true);
 
   useEffect(() => {
-    document.title = place ? `${place} | ${NAME}` : NAME;
+    document.title = place ? `${place} | ${NAME}` : TITLE;
     scrollTo(0, 0);
     // Tell screen readers, and move the keyboard on, but not when the page has only just opened.
     if (!first.current) document.querySelector("main")!.focus({ preventScroll: true });
