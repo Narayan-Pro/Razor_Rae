@@ -13,7 +13,7 @@ import type { DayTurn } from "./day";
 import { Front } from "./Front";
 import { GAMES, type GameId } from "./games";
 import { NAME } from "./name";
-import { setMusic, startAudio } from "./sound";
+import { startAudio } from "./sound";
 import { TodaysFive } from "./TodaysFive";
 import { Wall } from "./Wall";
 import "@fontsource/fredericka-the-great/latin-400.css";
@@ -46,7 +46,6 @@ function App() {
   useEffect(() => {
     document.title = place ? `${place} | ${NAME}` : NAME;
     scrollTo(0, 0);
-    if (!place) setMusic(false);
     // Tell screen readers, and move the keyboard on, but not when the page has only just opened.
     if (!first.current) document.querySelector("main")!.focus({ preventScroll: true });
     first.current = false;
@@ -60,5 +59,7 @@ function App() {
   );
 }
 
-for (const press of ["click", "keydown"]) addEventListener(press, startAudio, { capture: true, once: true });
+// Most browsers keep the music silent until the first press, and some phones stop it again later.
+startAudio();
+for (const press of ["click", "keydown", "touchend"]) addEventListener(press, startAudio, { capture: true, passive: true });
 createRoot(document.getElementById("root")!).render(<App />);

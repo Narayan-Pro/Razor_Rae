@@ -7,7 +7,7 @@ import { Wickets } from "../../wall/chalk";
 import { takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
 import { Onward } from "../../wall/Onward";
-import { effect, setMusic } from "../../wall/sound";
+import { effect } from "../../wall/sound";
 import { isComplete, livesLeft, RULES, score, startRound, type Heading, type Round } from "./engine";
 import { useRound } from "./useRound";
 
@@ -81,7 +81,6 @@ function Playing({ start, onFinish }: { start: Round; onFinish: (round: Round) =
     onFinish,
     lastShot: LAST_SHOT,
   });
-  useEffect(() => setMusic(true), []);
 
   return (
     <section className="play top5">

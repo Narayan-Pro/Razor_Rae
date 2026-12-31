@@ -8,9 +8,7 @@ const MUSIC = 0.22;
 const LOOP = { from: 0.12, length: (64 * 60) / 88 };
 
 let sound: ReturnType<typeof wakeSound> | undefined;
-let music: GainNode;
-let tune: GainNode | null = null;
-let wanted = false;
+let playing = false;
 const files = new Map<string, Promise<ArrayBuffer>>();
 
 /** Downloads a sound once. A failed download is tried again next time, and the game plays on without it. */
@@ -29,40 +27,27 @@ function fetchSound(url: string): Promise<ArrayBuffer> {
 /** Decoding empties the file it is given, so it gets a copy. */
 const decoded = async (url: string) => sound!.context.decodeAudioData((await fetchSound(url)).slice(0));
 
-/** Call this from a press. Browsers allow no sound before one. */
+/** Starts the music, or wakes it if the browser is holding it back. Browsers allow no sound before a press, so call it from every one. */
 export function startAudio() {
-  if (sound) return;
-  sound = wakeSound();
-  music = sound.context.createGain();
-  music.gain.value = MUSIC;
-  music.connect(sound.output);
-  if (wanted) void playTune();
-}
-
-/** The music plays during a game and stops at the wall. */
-export function setMusic(on: boolean) {
-  if (on === wanted) return;
-  wanted = on;
-  if (!sound) return;
-  if (on) void playTune();
-  else if (tune) {
-    tune.gain.setTargetAtTime(0, sound.context.currentTime, 0.4);
-    const old = tune;
-    tune = null;
-    window.setTimeout(() => old.disconnect(), 2500);
-  }
+  if (sound?.context.state !== "running") sound = wakeSound();
+  if (!playing) void playTune();
 }
 
 async function playTune() {
+  playing = true;
   const buffer = await decoded(playFile).catch(() => null);
-  if (!buffer || !wanted || tune) return;
-  const { context } = sound!;
+  if (!buffer) {
+    // The next press tries again.
+    playing = false;
+    return;
+  }
+  const { context, output } = sound!;
   const source = context.createBufferSource();
   Object.assign(source, { buffer, loop: true, loopStart: LOOP.from, loopEnd: LOOP.from + LOOP.length });
-  tune = context.createGain();
+  const tune = context.createGain();
   tune.gain.value = 0;
-  tune.gain.setTargetAtTime(1, context.currentTime, 0.7);
-  source.connect(tune).connect(music);
+  tune.gain.setTargetAtTime(MUSIC, context.currentTime, 0.7);
+  source.connect(tune).connect(output);
   source.start(0, LOOP.from);
 }
 

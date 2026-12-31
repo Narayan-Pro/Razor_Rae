@@ -5,7 +5,7 @@ import { throwBall } from "../../wall/ball";
 import { takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
 import { Onward } from "../../wall/Onward";
-import { effect, setMusic } from "../../wall/sound";
+import { effect } from "../../wall/sound";
 import { CardList } from "../museum/CardList";
 import { total } from "../museum/higher";
 import { askTotal, check, inOrder, lockIn, ORDER, ORDER_STATS, orderStat, PAIRS, pairsRight, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
@@ -38,7 +38,6 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
 function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) => void; today?: DayTurn }) {
   const { stat, names, hinted, second } = shelf;
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => setMusic(true), []);
 
   function done() {
     const next = check(shelf);

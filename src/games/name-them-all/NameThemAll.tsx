@@ -7,7 +7,7 @@ import { Tally, Wickets } from "../../wall/chalk";
 import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
 import { Onward } from "../../wall/Onward";
-import { effect, setMusic } from "../../wall/sound";
+import { effect } from "../../wall/sound";
 import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
 
 /** In Today's five, three wrong names end the round. */
@@ -58,7 +58,6 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   const [message, setMessage] = useState<{ text: string; wrong?: boolean }>();
   const { condition, found } = round;
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => setMusic(true), []);
   /** The last name of the day stays on the wall for a moment before the result. */
   const over = !!today && isDayOver(round);
   useEffect(() => {

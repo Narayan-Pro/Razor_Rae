@@ -8,7 +8,7 @@ import { Tally } from "../../wall/chalk";
 import { DAY_POINTS, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
 import { Onward } from "../../wall/Onward";
-import { effect, setMusic } from "../../wall/sound";
+import { effect } from "../../wall/sound";
 import {
   answerRight, answerWrong, buildDeck, closeRound, count, countMisses, currentQuestion, isOver, RULES, skip,
   startRound,
@@ -67,7 +67,6 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   const { now, left } = useClock(round.endsAt);
   const ended = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => setMusic(true), []);
 
   function moveOn(next: Round) {
     setShown(undefined);

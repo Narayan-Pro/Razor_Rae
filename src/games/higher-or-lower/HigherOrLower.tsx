@@ -5,7 +5,7 @@ import { Tally, Wickets } from "../../wall/chalk";
 import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
 import { Onward } from "../../wall/Onward";
-import { effect, setMusic } from "../../wall/sound";
+import { effect } from "../../wall/sound";
 import { HIGHER, NUMBERS, statName, total, winner, type Call, type NumbersId } from "../museum/higher";
 import { Arrow, Player } from "../museum/Versus";
 import { call, goOn, isOver, livesLeft, RULES, startRun, type Run } from "./engine";
@@ -62,7 +62,6 @@ function Playing({ run, change, finish, random }: { run: Run; change: (run: Run)
   /** What is written up after the last call. */
   const [verdict, setVerdict] = useState("");
 
-  useEffect(() => setMusic(true), []);
   // The button that was pressed is replaced each time, so give the keyboard the first of the new ones.
   useEffect(() => buttons.current?.querySelector("button")?.focus({ preventScroll: true }), [called]);
 
