@@ -28,6 +28,8 @@ class Piece:
         f=f"{WORK}/{s.name}"; m.save(f+".mid"); subprocess.run(["fluidsynth","-ni","-q","-g","0.6","-r",str(RATE),"-o","synth.reverb.room-size=0.75","-o","synth.reverb.level=0.7","-o","synth.polyphony=512","-F",f+".wav",SF,f+".mid"],check=True,capture_output=True)
         a=np.frombuffer(subprocess.run(["ffmpeg","-loglevel","error","-i",f+".wav","-f","f32le","-ac","2","-ar",str(RATE),"-"],capture_output=True,check=True).stdout,np.float32).reshape(-1,2); L=s.beats*60/s.bpm
         a=a[int((L-.2)*RATE):int((2*L+.4)*RATE)].copy(); g=np.sqrt((a**2).mean()); a*=10**(loud/20)/g; top=np.abs(a).max(); a=np.where(np.abs(a)>.7,np.sign(a)*(.7+.28*np.tanh((np.abs(a)-.7)/.28)),a)
+        # the last bit turns into the first bit again, so that there is no click where the loop joins
+        k,z,w=round(L*RATE),int((L+.04)*RATE),int(.04*RATE); fade=np.linspace(0,1,w)[:,None]; back=a[z-k:len(a)-k].copy(); a[z:z+w]=a[z:z+w]*(1-fade)+back[:w]*fade; a[z+w:]=back[w:]
         o=f"{OUT}/{s.name}.mp3"; subprocess.run(["ffmpeg","-loglevel","error","-y","-f","f32le","-ar",str(RATE),"-ac","2","-i","-","-codec:a","libmp3lame","-b:a","72k","-ar","32000",o],input=a.astype("float32").tobytes(),check=True)
         print(s.name,"loop",round(L,4),"s  peak",round(float(top),2),os.path.getsize(o)//1024,"KB")
 # D minor all the way through, until the last piece turns it into D major. Everybody shares the same five notes: D F E A, G
