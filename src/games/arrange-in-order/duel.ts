@@ -28,7 +28,7 @@ export const facts = (level: LevelId, asked: unknown) => {
   return [shelf.stat, shelf.names.map((name) => [name, valueOf(shelf.stat, name)])];
 };
 
-export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
+export function report(level: LevelId, asked: unknown, did: unknown[], short: boolean): Report {
   const start = startDuel(level, asked);
   const ends = did.map((order): Shelf => {
     const names = list(order, ORDER.players).map((place) => at(start.names, place));
@@ -37,7 +37,7 @@ export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
   });
   return {
     title: `${orderStat(start.stat)}. Fewest first.`,
-    points: ends.map((end) => spotsRight(end) * SPOT_POINTS),
+    points: ends.map((end) => spotsRight(end) * (short ? 1 : SPOT_POINTS)),
     rows: inOrder(start).map((name, i) => ({
       ask: `Number ${i + 1}`,
       answer: `${name}, ${total(valueOf(start.stat, name))}`,

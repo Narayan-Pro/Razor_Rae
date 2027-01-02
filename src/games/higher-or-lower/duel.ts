@@ -1,6 +1,7 @@
 // Higher or Lower as a challenge: the same pairs in the same order. They do not depend on the calls, so both players meet the same ones.
 import { at, list, need } from "../../shared/need";
 import type { Pack, Report, Said } from "../../wall/challenge";
+import { DAY_POINTS } from "../../wall/day";
 import type { LevelId } from "../../wall/levels";
 import { cards, statName, total, type Call } from "../museum/higher";
 import { LISTS, startScript, type Pair, type Run } from "./engine";
@@ -22,7 +23,7 @@ function pairsOf(level: LevelId, asked: unknown): Pair[] {
   });
 }
 
-export const startDuel = (level: LevelId, asked: unknown): Run => startScript(level, pairsOf(level, asked));
+export const startDuel = (level: LevelId, asked: unknown, short: boolean): Run => startScript(level, pairsOf(level, asked), short ? DAY_POINTS : undefined);
 
 export const facts = (level: LevelId, asked: unknown) => pairsOf(level, asked);
 

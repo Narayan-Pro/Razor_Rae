@@ -9,7 +9,6 @@ import { Intro } from "../../wall/Intro";
 import { keepBest, levelName, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
-import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
 import type { Turns } from "../../wall/Duel";
 import { pack, startDuel } from "./duel";
@@ -26,7 +25,7 @@ const DAY_WICKETS = 3;
 const isDayOver = (round: Round) => round.found.length >= DAY_POINTS || round.misses.length >= DAY_WICKETS;
 
 export function NameThemAll({ today, duel }: Turns) {
-  const [level, setLevel] = useState<LevelId>("easy");
+  const [level, setLevel] = useState<LevelId>(() => (today ? todays(DAY_LISTS, today.day, 0).level : "easy"));
   const [round, setRound] = useState<Round | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRound(todays(DAY_LISTS, today.day, 0).list)));
   const [finished, setFinished] = useState(false);
 
@@ -55,7 +54,7 @@ export function NameThemAll({ today, duel }: Turns) {
     );
   }
   if (finished) return <Result round={round} level={level} onPlay={begin} today={today} />;
-  return <Playing key={round.condition.id} start={round} onFinish={finish} today={today} />;
+  return <Playing key={round.condition.id} start={round} onFinish={finish} short={!!today || !!duel?.short} />;
 }
 
 /** The names written on the wall so far. */
@@ -67,14 +66,14 @@ function Names({ players, label, stats }: { players: Player[]; label: string; st
   );
 }
 
-function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: Round) => void; today?: DayTurn }) {
+function Playing({ start, onFinish, short }: { start: Round; onFinish: (round: Round) => void; short: boolean }) {
   const [round, setRound] = useState(start);
   const [typed, setTyped] = useState("");
   const [message, setMessage] = useState<{ text: string; wrong?: boolean }>();
   const { condition, found } = round;
   const title = useRef<HTMLHeadingElement>(null);
   /** The last name of the day stays on the wall for a moment before the result. */
-  const over = !!today && isDayOver(round);
+  const over = short && isDayOver(round);
   useEffect(() => {
     if (!over) return;
     const id = window.setTimeout(() => onFinish(round), 1400);
@@ -105,12 +104,12 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   return (
     <section className="play">
       <h1 ref={title}>{condition.text}.</h1>
-      {today && <p className="for-today"><strong>{condition.players.length}</strong> players fit. Name any <strong>{DAY_POINTS}</strong> of them.</p>}
+      {short && <p className="for-today"><strong>{condition.players.length}</strong> players fit. Name any <strong>{DAY_POINTS}</strong> of them.</p>}
       {condition.note && <p className="soft">{condition.note}</p>}
       <div className="scores">
-        <p><strong>{found.length}</strong> of {today ? DAY_POINTS : condition.players.length} named</p>
+        <p><strong>{found.length}</strong> of {short ? DAY_POINTS : condition.players.length} named</p>
         <Tally count={found.length} />
-        {today && <Wickets left={DAY_WICKETS - round.misses.length} />}
+        {short && <Wickets left={DAY_WICKETS - round.misses.length} />}
       </div>
       <Names players={found.toReversed()} label="Players you have named" />
       <AnswerBox
@@ -155,8 +154,7 @@ function Result({ round, level, onPlay, today }: { round: Round; level: LevelId;
             {!isBest && oldBest > found.length && `, your best is ${oldBest}`}. {levelName(level)} level
           </p>
         )}
-        <Onward today={today} points={found.length} again={() => onPlay(level)} label="Play another list" />
-        {!today && <SendChallenge game={GAME} level={level} pack={pack(round)} />}
+        <Onward today={today} part={{ game: GAME, level, ...pack(round) }} points={found.length} again={() => onPlay(level)} label="Play another list" />
         {!today && <OtherLevels level={level} pick={onPlay} />}
       </div>
       <div>

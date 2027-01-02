@@ -17,7 +17,7 @@ export const startDuel = (level: LevelId, asked: unknown): Round => startRound(h
 
 export const facts = headingOf;
 
-export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
+export function report(level: LevelId, asked: unknown, did: unknown[], short: boolean): Report {
   const heading = headingOf(level, asked);
   const rounds = did.map((one): Round => {
     const [found, misses] = list(one);
@@ -27,7 +27,7 @@ export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
   });
   return {
     title: `${heading.stat} ${heading.scope}`,
-    points: rounds.map(score),
+    points: rounds.map((round) => (short ? round.found.length : score(round))),
     wrong: rounds.map(({ misses }) => misses),
     rows: heading.places.map(({ rank, names }) => ({
       ask: `Number ${rank.replace("=", ", level")}`,

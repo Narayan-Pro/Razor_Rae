@@ -7,7 +7,6 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, LEVELS, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
-import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
 import type { Turns } from "../../wall/Duel";
 import { CardList } from "../museum/CardList";
@@ -22,9 +21,9 @@ const STATS = Object.fromEntries(LEVELS.map(({ id }) => [id, LISTS[id].stats])) 
 
 export function ArrangeInOrder({ today, duel }: Turns) {
   // Today's five gives only one try, so the second counts as taken.
-  const [level, setLevel] = useState<LevelId>("easy");
+  const [level, setLevel] = useState<LevelId>(() => (today ? todays(STATS, today.day, 1).level : "easy"));
   const [shelf, setShelf] = useState<Shelf | undefined>(() => {
-    if (duel) return startDuel(duel.level, duel.asked);
+    if (duel) return { ...startDuel(duel.level, duel.asked), second: duel.short ? "taken" : null };
     if (!today) return;
     const { level, list } = todays(STATS, today.day, 1);
     return { ...shelfFor(list, today.random, LISTS[level].spread), second: "taken" };
@@ -53,10 +52,10 @@ export function ArrangeInOrder({ today, duel }: Turns) {
     );
   }
   if (shelf.points !== null) return <Told shelf={shelf} start={start!} level={level} next={begin} today={today} />;
-  return <Cards key={shelf.stat} shelf={shelf} change={(next) => (duel && next.points !== null ? duel.done(pack(start!, next)) : setShelf(next))} today={today} />;
+  return <Cards key={shelf.stat} shelf={shelf} change={(next) => (duel && next.points !== null ? duel.done(pack(start!, next)) : setShelf(next))} short={!!today || !!duel?.short} />;
 }
 
-function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) => void; today?: DayTurn }) {
+function Cards({ shelf, change, short }: { shelf: Shelf; change: (shelf: Shelf) => void; short: boolean }) {
   const { stat, names, hinted, second } = shelf;
   const points = spotsRight(shelf) * SPOT_POINTS;
   const title = useRef<HTMLHeadingElement>(null);
@@ -88,7 +87,7 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
           <CardList shelf={shelf} change={change} clink={() => effect("chalk")} />
           <div className="buttons pair">
             <button className="button go" onClick={done}>That’s the order</button>
-            {!hinted && !today && (
+            {!hinted && !short && (
               <button
                 className="button stop"
                 onClick={() => {
@@ -124,8 +123,7 @@ function Told({ shelf, start, level, next, today }: { shelf: Shelf; start: Shelf
         <h1>{perfect ? "Every one in its place" : spots >= 3 ? "Nearly there" : "Here’s the right order"}</h1>
         <p className="final"><strong>{points}</strong> out of {MOST_POINTS}</p>
         {!today && <p className="soft">{levelName(level)} level{count > 0 && `. You have put ${count} ${count === 1 ? "list" : "lists"} in perfect order`}</p>}
-        <Onward today={today} points={spots} again={() => next(level)} label="Next five" />
-        {!today && <SendChallenge game={GAME} level={level} pack={pack(start, shelf)} />}
+        <Onward today={today} part={{ game: GAME, level, ...pack(start, shelf) }} points={spots} again={() => next(level)} label="Next five" />
         {!today && <OtherLevels level={level} pick={next} />}
       </div>
       <div>

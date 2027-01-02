@@ -1,14 +1,15 @@
 // Ten Balls as a challenge: the same questions, and what each player said.
 import { at, list, need, words } from "../../shared/need";
 import type { Pack, Report, Said } from "../../wall/challenge";
+import { DAY_POINTS } from "../../wall/day";
 import type { LevelId } from "../../wall/levels";
-import { inShort, judge, QUESTIONS, RULES, score, type Game, type Question } from "./engine";
+import { count, inShort, judge, QUESTIONS, RULES, score, type Game, type Question } from "./engine";
 
 export const unit: [string, string] = ["point", "points"];
 
-const ballsOf = (asked: unknown): Question[] => {
+const ballsOf = (asked: unknown, short: boolean): Question[] => {
   const balls = list(asked, RULES.balls).map((id) => need(QUESTIONS.find((question) => question.id === id)));
-  need(balls.length === RULES.balls);
+  need(balls.length === (short ? DAY_POINTS : RULES.balls));
   return balls;
 };
 
@@ -18,12 +19,12 @@ export const pack = (game: Game): Pack => ({
   did: game.turns.map(({ question, said }) => (said === undefined ? 0 : question.options ? question.options.indexOf(said) + 1 : said)),
 });
 
-export const startDuel = (level: LevelId, asked: unknown): Game => ({ level, balls: ballsOf(asked), turns: [] });
+export const startDuel = (level: LevelId, asked: unknown, short: boolean): Game => ({ level: short ? null : level, balls: ballsOf(asked, short), turns: [] });
 
-export const facts = (_: LevelId, asked: unknown) => ballsOf(asked);
+export const facts = (_: LevelId, asked: unknown, short: boolean) => ballsOf(asked, short);
 
-export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
-  const balls = ballsOf(asked);
+export function report(level: LevelId, asked: unknown, did: unknown[], short: boolean): Report {
+  const balls = ballsOf(asked, short);
   const games = did.map((all): Game => {
     need(list(all).length === balls.length);
     return {
@@ -38,7 +39,7 @@ export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
     };
   });
   return {
-    points: games.map(score),
+    points: games.map((game) => (short ? count(game, "right") : score(game))),
     rows: balls.map((question, i) => ({
       ask: inShort(question),
       answer: question.answers.join(" or "),

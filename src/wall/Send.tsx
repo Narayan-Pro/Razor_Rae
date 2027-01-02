@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { load, save } from "../shared/storage";
-import { keepSide, NAME_LENGTH, newId, pointsText, reportOf, write, type Challenge, type Pack } from "./challenge";
+import { challengeWith, keepSide, NAME_LENGTH, newId, pointsText, sourceOf, titleOf, totals, write, type Challenge, type Part } from "./challenge";
+import type { Today } from "./day";
 import { GAMES, type GameId } from "./games";
-import { levelName, type LevelId } from "./levels";
 import { NAME } from "./name";
 import { effect } from "./sound";
 
@@ -45,32 +45,64 @@ function Send({ title, make, text, sent }: { title: string; make: (name: string)
   );
 }
 
+interface Sent {
+  /** The date, if the games are from Today's five. */
+  day: number | null;
+  parts: Part[];
+}
+
 /** The button under a score that turns the game into a challenge. */
-export function SendChallenge({ game, level, pack }: { game: GameId; level: LevelId; pack: Pack }) {
+export function SendChallenge(sent: Sent) {
   const [open, setOpen] = useState(false);
-  const [id] = useState(newId);
-  const make = (name: string): Challenge => ({ id, game, level, asked: pack.asked, players: [{ name, did: pack.did }] });
   if (!open) return <button className="button dare" onClick={() => (effect("tap"), setOpen(true))}>Challenge a friend</button>;
-  const points = pointsText(game, reportOf(make("")).points[0]!);
+  return <SendPicked {...sent} />;
+}
+
+function SendPicked({ day, parts }: Sent) {
+  const [id] = useState(newId);
+  const make = (name: string) => challengeWith(id, day, parts, name);
+  const challenge = make("");
   return (
     <Send
       title="They get the same questions"
       make={make}
-      text={`I got ${points} in ${gameName(game)} (${levelName(level)}) on ${NAME}. Same questions for you. Can you beat me?`}
+      text={`I got ${pointsText(challenge, totals(challenge)[0]!)} in ${titleOf(challenge)} (${sourceOf(challenge)}) on ${NAME}. Same questions for you. Can you beat me?`}
       sent={() => keepSide(id, 0)}
     />
   );
 }
 
+/** Sends any game of Today's five that is over, or all five. */
+export function SendToday({ today }: { today: Today }) {
+  const [open, setOpen] = useState(false);
+  const played = today.parts.filter((part) => part !== null);
+  const all = played.length === GAMES.length;
+  const [pick, setPick] = useState<GameId | "all" | null>(null);
+  if (played.length === 0) return null;
+  if (!open) return <button className="button dare" onClick={() => (effect("tap"), setOpen(true))}>Challenge a friend</button>;
+  return (
+    <div className="send-today">
+      <h2>What do you want to send?</h2>
+      <div className="picks">
+        {all && <button className="button small" aria-pressed={pick === "all"} onClick={() => (effect("tap"), setPick("all"))}>All five</button>}
+        {played.map(({ game }) => (
+          <button key={game} className="button small" aria-pressed={pick === game} onClick={() => (effect("tap"), setPick(game))}>{gameName(game)}</button>
+        ))}
+      </div>
+      {pick && <SendPicked key={pick} day={today.day} parts={pick === "all" ? played : played.filter(({ game }) => game === pick)} />}
+    </div>
+  );
+}
+
 /** What the friend sends back, so that the challenger can see both games too. */
 export function SendBack({ challenge, points, to }: { challenge: Challenge; points: number[]; to: string }) {
-  const [theirs, mine] = points.map((one) => pointsText(challenge.game, one));
+  const [theirs, mine] = points.map((one) => pointsText(challenge, one));
   const how = points[1]! > points[0]! ? "I beat you!" : points[1] === points[0] ? "It’s a tie!" : "You win this time.";
   return (
     <Send
       title={`Show ${to} the result`}
       make={(name) => ({ ...challenge, players: [challenge.players[0]!, { ...challenge.players[1]!, name }] })}
-      text={`${how} I got ${mine} and you got ${theirs} in ${gameName(challenge.game)}. See what we both answered:`}
+      text={`${how} I got ${mine} and you got ${theirs} in ${titleOf(challenge)}. See what we both answered:`}
     />
   );
 }

@@ -9,7 +9,6 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
-import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
 import type { Turns } from "../../wall/Duel";
 import { pack, startDuel } from "./duel";
@@ -22,7 +21,7 @@ const GAME = "top-5";
 const LAST_SHOT = { won: 1700, lost: 1500 };
 
 export function Top5({ today, duel }: Turns) {
-  const [level, setLevel] = useState<LevelId>("easy");
+  const [level, setLevel] = useState<LevelId>(() => (today ? todays(HEADINGS, today.day, 2).level : "easy"));
   const [round, setRound] = useState<Round | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRound(todays(HEADINGS, today.day, 2).list)));
   const [finished, setFinished] = useState(false);
 
@@ -131,8 +130,7 @@ function Result({ round, level, onPlay, today }: { round: Round; level: LevelId;
             . {levelName(level)} level{!isBest && oldBest > 0 && `. Your best is ${oldBest}`}
           </p>
         )}
-        <Onward today={today} points={found.length} again={() => onPlay(level)} label="Play another" />
-        {!today && <SendChallenge game={GAME} level={level} pack={pack(round)} />}
+        <Onward today={today} part={{ game: GAME, level, ...pack(round) }} points={found.length} again={() => onPlay(level)} label="Play another" />
         {!today && <OtherLevels level={level} pick={onPlay} />}
       </div>
       <div>

@@ -3,7 +3,7 @@
 Two browser games about cricket stats.
 
 - The Stolen Trophy is a 3D mystery with cricket questions.
-- Tea Break Cricket is five quick games chalked on a street wall: Ten Balls, Higher or Lower, Arrange in Order, Top 5 and Name Them All. Each has an easy, a medium and an insane level, with the same rules. Today's five is one short round of each, the same for everybody, once a day. After a game you can challenge a friend: the link itself holds the questions and the answers, so nothing is stored on a server.
+- Tea Break Cricket is five quick games chalked on a street wall: Ten Balls, Higher or Lower, Arrange in Order, Top 5 and Name Them All. Each has an easy, a medium and an insane level, with the same rules. Today's five is one short round of each, the same for everybody, once a day. After a game you can challenge a friend, also with one game or all of Today's five: the link itself holds the questions and the answers, so nothing is stored on a server.
 
 ## Run it on your computer
 

@@ -28,7 +28,7 @@ describe("Today's five", () => {
     expect(readToday(10, { day: 10, points: [3, 5] }).points).toEqual([3, 5, null, null, null]);
     expect(readToday(10, { day: 10, points: [null, 5, null, 0, null] }).points).toEqual([null, 5, null, 0, null]);
     for (const saved of [null, "x", { day: 9, points: [3] }, { day: 10, points: [6] }, { day: 10, points: "33" }, { day: 10, points: [1, 1, 1, 1, 1, 1] }]) {
-      expect(readToday(10, saved)).toEqual({ day: 10, points: [null, null, null, null, null] });
+      expect(readToday(10, saved)).toEqual({ day: 10, points: [null, null, null, null, null], parts: [null, null, null, null, null] });
     }
   });
 
@@ -53,7 +53,7 @@ describe("Today's five", () => {
   });
 
   it("shares the score without giving anything away", () => {
-    const today = { day: dayNumber(new Date(2026, 11, 30)), points: [2, 1, 5, 5, 0] };
+    const today = { day: dayNumber(new Date(2026, 11, 30)), points: [2, 1, 5, 5, 0], parts: [] };
     expect(isDone(today)).toBe(true);
     expect(sum(today)).toBe(13);
     expect(shareText("Game", today, "https://example.com/")).toBe(`Game, 30 December: 13/${MOST}\n🟧🟥🟩🟩🟥\nhttps://example.com/`);

@@ -7,7 +7,6 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, seenKey, type LevelId } from "../../wall/levels";
 import { Levels, minus, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
-import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
 import type { Turns } from "../../wall/Duel";
 import { pack, startDuel } from "./duel";
@@ -18,7 +17,7 @@ const MARK: Record<Outcome, string> = { right: "✓", wrong: "✗", skipped: "�
 const signed = (points: number) => (points > 0 ? `+${points}` : minus(points));
 
 export function TenBalls({ today, duel }: Turns) {
-  const [game, setGame] = useState<Game | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && dealDay(today.day)));
+  const [game, setGame] = useState<Game | undefined>(() => (duel ? startDuel(duel.level, duel.asked, duel.short) : today && dealDay(today.day)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -42,7 +41,7 @@ export function TenBalls({ today, duel }: Turns) {
     <Ball
       key={current(game)?.id}
       game={game}
-      today={today}
+      short={!game.level}
       duel={!!duel}
       onDone={(next) => {
         // After a challenge the page moves on to both results, so the last question stays up until then.
@@ -64,7 +63,7 @@ function Over({ game, turns }: { game: Game; turns: Turn[] }) {
   );
 }
 
-function Ball({ game, onDone, today, duel }: { game: Game; onDone: (game: Game) => void; today?: DayTurn; duel: boolean }) {
+function Ball({ game, onDone, short, duel }: { game: Game; onDone: (game: Game) => void; short: boolean; duel: boolean }) {
   const question = current(game)!;
   const [typed, setTyped] = useState("");
   const [say, setSay] = useState("");
@@ -107,7 +106,7 @@ function Ball({ game, onDone, today, duel }: { game: Game; onDone: (game: Game) 
     <section className="play ten">
       <div className="scores">
         <p className="kind">{KINDS[question.kind]}</p>
-        <p>{today ? <><strong>{count(after ?? game, "right")}</strong> right</> : <><strong>{minus(points)}</strong> {Math.abs(points) === 1 ? "point" : "points"}</>}</p>
+        <p>{short ? <><strong>{count(after ?? game, "right")}</strong> right</> : <><strong>{minus(points)}</strong> {Math.abs(points) === 1 ? "point" : "points"}</>}</p>
       </div>
       <Over game={game} turns={(after ?? game).turns} />
       <h1 ref={title} aria-live="polite"><span className="unseen">Question {game.turns.length + 1} of {game.balls.length}. </span>{question.ask}</h1>
@@ -148,7 +147,7 @@ function Ball({ game, onDone, today, duel }: { game: Game; onDone: (game: Game) 
         <div className={`outcome ${turn.outcome}`} role="status">
           <p className="word">
             {turn.outcome === "right" ? `Correct! It’s ${told}` : turn.outcome === "skipped" ? `Skipped. It’s ${told}` : <>{turn.said && !question.options && <s>{turn.said}</s>} No, it’s {told}</>}
-            {!today && <span className="points">{signed(RULES[turn.outcome])}</span>}
+            {!short && <span className="points">{signed(RULES[turn.outcome])}</span>}
           </p>
           {question.fact && <p>{question.fact}</p>}
           <button ref={next} className="button go" onClick={() => (effect("tap"), onDone(after!))}>{isOver(after!) ? "See my score" : "Next ball"}</button>
@@ -194,8 +193,7 @@ function Result({ game, again, today }: { game: Game; again: (level: LevelId) =>
         <p className="final"><strong>{today ? right : minus(points)}</strong> {today ? "right" : Math.abs(points) === 1 ? "point" : "points"}</p>
         <p className="soft">{right} right, {count(game, "wrong")} wrong, {count(game, "skipped")} skipped</p>
         {level && <p className="soft">{levelName(level)} level{!isBest && `. Your best is ${minus(before!)}`}</p>}
-        <Onward today={today} points={Math.min(DAY_POINTS, right)} again={() => again(level!)} label="Ten more balls" />
-        {level && <SendChallenge game={GAME} level={level} pack={pack(game)} />}
+        <Onward today={today} part={{ game: GAME, level: level ?? "easy", ...pack(game) }} points={Math.min(DAY_POINTS, right)} again={() => again(level!)} label="Ten more balls" />
         {level && <OtherLevels level={level} pick={again} />}
       </div>
       <div>

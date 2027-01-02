@@ -49,8 +49,8 @@ export function startRun(level: LevelId, random?: () => number, calls?: number, 
   }
 }
 /** A game that brings on the same pairs as another one. */
-export function startScript(level: LevelId, script: Pair[]): Run {
-  const run = startRun(level);
+export function startScript(level: LevelId, script: Pair[], calls?: number): Run {
+  const run = startRun(level, undefined, calls);
   return { ...run, script, game: bringOn({ ...run.game, used: [] }, script[0]!, 0) };
 }
 const keyOf = ({ stat, name }: Card) => `${stat}:${name}`;

@@ -18,7 +18,7 @@ export const startDuel = (level: LevelId, asked: unknown): Round => startRound(c
 
 export const facts = conditionOf;
 
-export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
+export function report(level: LevelId, asked: unknown, did: unknown[], short: boolean): Report {
   const condition = conditionOf(level, asked);
   const rounds = did.map((one): Round => {
     const [found, misses] = list(one);
@@ -29,7 +29,7 @@ export function report(level: LevelId, asked: unknown, did: unknown[]): Report {
   const named = condition.players.filter((player) => rounds.some(({ found }) => found.includes(player)));
   return {
     title: `${condition.text}.`,
-    points: rounds.map(score),
+    points: rounds.map((round) => (short ? round.found.length : score(round))),
     wrong: rounds.map(({ misses }) => misses),
     rows: named.map((player) => ({
       ask: player.stat,

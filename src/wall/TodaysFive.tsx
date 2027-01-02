@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { load } from "../shared/storage";
 import { Drawing, Tally } from "./chalk";
 import { addRound, DAY_POINTS, dayNumber, isDone, left, MOST, readToday, seeded, shareText, sum, type DayTurn, type Streak, type Today } from "./day";
 import { GAMES, type GameId } from "./games";
 import { DAY_LEADS } from "./lines";
 import { NAME } from "./name";
+import { SendToday } from "./Send";
 import { effect } from "./sound";
 
 export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ today?: DayTurn }>> }) {
@@ -16,8 +17,8 @@ export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ toda
     day: today.day,
     random: seeded(today.day * GAMES.length + (round ?? 0)),
     next: left(today) === 1 ? "See my score" : "Back to today’s five",
-    done(points) {
-      setToday(addRound(today, round!, points));
+    done(points, part) {
+      setToday(addRound(today, round!, points, part));
       setPlaying(false);
       scrollTo(0, 0);
     },
@@ -30,7 +31,9 @@ export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ toda
   }
   return (
     <Choice
-      today={today}
+      title="Today’s five"
+      lead="Five short games, the same for everybody. Start with any one you like."
+      points={today.points}
       back={round !== null}
       start={(game) => {
         effect("tap");
@@ -38,25 +41,35 @@ export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ toda
         setRound(game);
         setPlaying(true);
       }}
-    />
+    >
+      <SendToday today={today} />
+    </Choice>
   );
 }
 
 /** The five games, to play in any order. Each one can be played once. */
-function Choice({ today, back, start }: { today: Today; back: boolean; start: (game: number) => void }) {
+export function Choice({ title, lead, points: all, back, start, children }: {
+  title: string;
+  lead: string;
+  points: Today["points"];
+  back: boolean;
+  start: (game: number) => void;
+  children?: ReactNode;
+}) {
   const list = useRef<HTMLUListElement>(null);
   // After a game the keyboard goes on with the first one that is left.
   useEffect(() => {
     if (back) list.current!.querySelector<HTMLButtonElement>("button:enabled")!.focus({ preventScroll: true });
   }, []);
-  const begun = left(today) < GAMES.length;
+  const begun = all.some((one) => one !== null);
+  const so = all.reduce<number>((sum, one) => sum + (one ?? 0), 0);
   return (
     <section className="day">
-      <h1>Today’s five</h1>
-      <p className="soft">{begun ? `${sum(today)} ${sum(today) === 1 ? "point" : "points"} so far. Pick any game that is left.` : "Five short games, the same for everybody. Start with any one you like."}</p>
+      <h1>{title}</h1>
+      <p className="soft">{begun ? `${so} ${so === 1 ? "point" : "points"} so far. Pick any game that is left.` : lead}</p>
       <ul className="choice" ref={list}>
         {GAMES.map(({ id, name }, i) => {
-          const points = today.points[i]!;
+          const points = all[i]!;
           const over = points !== null;
           return (
             <li key={id}>
@@ -70,6 +83,7 @@ function Choice({ today, back, start }: { today: Today; back: boolean; start: (g
           );
         })}
       </ul>
+      {children}
     </section>
   );
 }
@@ -123,6 +137,7 @@ function Score({ today }: { today: Today }) {
         <a className="button" href="#">Play the other games</a>
       </div>
       <p role="status" className="copied">{message}</p>
+      <SendToday today={today} />
     </section>
   );
 }

@@ -7,7 +7,6 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, LEVELS, seenKey, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
-import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
 import type { Turns } from "../../wall/Duel";
 import { HIGHER, statName, total, winner, type Call } from "../museum/higher";
@@ -20,7 +19,7 @@ const YES = ["That’s out of the park!", "Right you are.", "Lovely shot.", "Yes
 const NO = ["No. That’s hit the stumps.", "Edged, and caught behind.", "That one went straight past the bat."];
 
 export function HigherOrLower({ today, duel }: Turns) {
-  const [run, setRun] = useState<Run | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRun(LEVELS[today.day % LEVELS.length]!.id, today.random, DAY_POINTS)));
+  const [run, setRun] = useState<Run | undefined>(() => (duel ? startDuel(duel.level, duel.asked, duel.short) : today && startRun(LEVELS[today.day % LEVELS.length]!.id, today.random, DAY_POINTS)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -114,8 +113,7 @@ function Result({ run, again, today }: { run: Run; again: (level: LevelId) => vo
         <p className="final"><strong>{run.right}</strong> {run.right === 1 ? "right call" : "right calls"}</p>
         <Tally count={run.right} />
         {!today && <p className="soft">{levelName(run.level)} level{!isBest && before > 0 && `. Your best is ${before}`}</p>}
-        <Onward today={today} points={run.right} again={() => again(run.level)} label="Play again" />
-        {!today && <SendChallenge game={GAME} level={run.level} pack={pack(run)} />}
+        <Onward today={today} part={{ game: GAME, level: run.level, ...pack(run) }} points={run.right} again={() => again(run.level)} label="Play again" />
         {!today && <OtherLevels level={run.level} pick={again} />}
       </div>
     </section>
