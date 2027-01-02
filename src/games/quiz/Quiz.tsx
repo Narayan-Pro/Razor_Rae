@@ -15,9 +15,7 @@ import {
   type Outcome, type Question, type Round,
 } from "./engine";
 
-/** The score can go below zero. */
-const signed = (score: number) => String(score).replace("-", "−");
-const pointsWord = (score: number) => (Math.abs(score) === 1 ? "point" : "points");
+const pointsWord = (score: number) => (score === 1 ? "point" : "points");
 /** Best scores from before every answer was worth one point are left alone under another name. */
 export const QUIZ_BEST = "quiz-best-ones";
 
@@ -47,7 +45,7 @@ export function Quiz({ questions, today }: { questions: Question[]; today?: DayT
 
   if (!round) {
     return (
-      <Intro game="one-minute-quiz" rules={[[`+${RULES.rightPoints}`, "for a right answer"], [`−${RULES.wrongPoints}`, "for a wrong one, then keep trying"], [`−${RULES.skipPoints}`, "if you skip a question"]]}>
+      <Intro game="one-minute-quiz" rules={[[`+${RULES.rightPoints}`, "for a right answer"], ["0", "for a wrong one, and you can try again"], ["0", "if you skip a question"]]}>
         <button className="button go" onClick={begin}>Start the clock</button>
       </Intro>
     );
@@ -132,7 +130,7 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
       <div className={left <= 10 ? "scores late" : "scores"}>
         <p><strong role="timer">{left}</strong> seconds</p>
         <Tally count={count(shown ?? round, "right")} />
-        {today ? <p className="right">{Math.min(DAY_POINTS, round.turns.length + 1)} of {DAY_POINTS}</p> : <p className="right"><strong>{signed((shown ?? round).score)}</strong> {pointsWord((shown ?? round).score)}</p>}
+        {today ? <p className="right">{Math.min(DAY_POINTS, round.turns.length + 1)} of {DAY_POINTS}</p> : <p className="right"><strong>{(shown ?? round).score}</strong> {pointsWord((shown ?? round).score)}</p>}
       </div>
       <div className="fuse" aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, Math.max(0, (round.endsAt - now) / RULES.roundMs))})` }} /></div>
       <h1 ref={title} className="question" aria-live="polite"><span>{question.text}</span></h1>
@@ -152,7 +150,7 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
           {shown ? <strong>Correct</strong> : wrong ? <><s>{wrong}</s> Try again.</> : hint}
         </p>
         <button className="button small" type="button" onPointerDown={(event) => event.preventDefault()} onClick={pass}>
-          Skip (−{RULES.skipPoints})
+          Skip
         </button>
       </div>
     </section>
@@ -175,12 +173,12 @@ function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; to
     <section className="result long">
       <div>
         <h1>{all ? "All five right" : isBest ? "New best score" : right === round.turns.length ? "That’s all of them" : "Time’s up"}</h1>
-        <p className="final"><strong>{signed(round.score)}</strong> {pointsWord(round.score)}</p>
+        <p className="final"><strong>{round.score}</strong> {pointsWord(round.score)}</p>
         {!today && !isBest && oldBest > 0 && <p className="soft">Your best is {oldBest}</p>}
         <p className="soft">
           {right} right, {countMisses(round)} wrong, {count(round, "skipped")} skipped
         </p>
-        <Onward today={today} points={Math.max(0, round.score)} again={onPlay} label="Play again" />
+        <Onward today={today} points={round.score} again={onPlay} label="Play again" />
       </div>
       <div>
         <h2>All the answers</h2>

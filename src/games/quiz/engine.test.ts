@@ -15,10 +15,10 @@ describe("answering", () => {
     expect(currentQuestion(round)?.id).toBe("b");
   });
 
-  it("takes points for a wrong answer and stays on the question", () => {
+  it("takes nothing off for a wrong answer and stays on the question", () => {
     let round = answerRight(startRound(deck, 0), 100);
     round = answerWrong(round, "x", 200);
-    expect(round.score).toBe(RULES.rightPoints - RULES.wrongPoints);
+    expect(round.score).toBe(RULES.rightPoints);
     expect(currentQuestion(round)?.id).toBe("b");
     round = answerRight(round, 300);
     expect(round.turns.at(-1)).toMatchObject({ outcome: "right", misses: ["x"] });
@@ -26,15 +26,15 @@ describe("answering", () => {
     expect(countMisses(round)).toBe(1);
   });
 
-  it("takes a point for every wrong try, even below zero", () => {
+  it("never goes below zero, however many tries are wrong", () => {
     const round = answerWrong(answerWrong(startRound(deck, 0), "x", 100), "y", 200);
-    expect(round.score).toBe(-2);
-    expect(answerRight(round, 300).score).toBe(-1);
+    expect(round.score).toBe(0);
+    expect(answerRight(round, 300).score).toBe(1);
   });
 
-  it("takes a point for a skip, but no time, and moves on", () => {
+  it("takes nothing off for a skip, and moves on", () => {
     const round = skip(startRound(deck, 0), 100);
-    expect(round.score).toBe(-1);
+    expect(round.score).toBe(0);
     expect(round.endsAt).toBe(RULES.roundMs);
     expect(currentQuestion(round)?.id).toBe("b");
   });

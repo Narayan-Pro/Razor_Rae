@@ -13,7 +13,7 @@ export const LEADS: Record<GameId, string> = {
 export const DAY_LEADS: Record<GameId, string> = {
   "higher-or-lower": "Five calls. A point for each one you get right.",
   "arrange-in-order": "Five players, fewest first. One try, so take your time.",
-  "one-minute-quiz": "Five questions in one minute. Plus one if you’re right, minus one for a wrong try or a skip.",
+  "one-minute-quiz": "Five questions in one minute. One point for each right answer, and nothing taken off.",
   "top-5": "Name the top five. A point for each one, and three wickets.",
   "name-them-all": "Name any five who fit. A point for each one, and three wickets.",
 };
