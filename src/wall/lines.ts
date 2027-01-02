@@ -25,5 +25,5 @@ export const DAY_LEADS: Record<GameId, string> = {
   "arrange-in-order": "Five players, fewest first. One try, so take your time.",
   "ten-balls": "Five questions. A point for each right one, and nothing taken off.",
   "top-5": "Name the top five. A point for each one, and three wickets.",
-  "name-them-all": "Name any five who fit. A point for each one, and three wickets.",
+  "name-them-all": "Many players fit. Name any five. A point for each, and three wickets.",
 };

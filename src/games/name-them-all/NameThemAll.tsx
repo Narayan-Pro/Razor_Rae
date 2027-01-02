@@ -101,6 +101,7 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   return (
     <section className="play">
       <h1 ref={title}>{condition.text}.</h1>
+      {today && <p className="for-today"><strong>{condition.players.length}</strong> players fit. Name any <strong>{DAY_POINTS}</strong> of them.</p>}
       {condition.note && <p className="soft">{condition.note}</p>}
       <div className="scores">
         <p><strong>{found.length}</strong> of {today ? DAY_POINTS : condition.players.length} named</p>
