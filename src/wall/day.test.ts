@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { dayNumber, isDone, MOST, nextStreak, readToday, seeded, shareText, sum, takeTurns } from "./day";
+import { describe, expect, it, vi } from "vitest";
+import { addRound, dayNumber, isDone, MOST, nextStreak, readToday, seeded, shareText, sum, takeTurns } from "./day";
 
 describe("Today's five", () => {
   it("goes up by one at the player's midnight, whatever the time of day", () => {
@@ -25,10 +25,23 @@ describe("Today's five", () => {
   });
 
   it("starts again on a new day, and when what was kept is broken", () => {
-    expect(readToday(10, { day: 10, points: [3, 5] }).points).toEqual([3, 5]);
+    expect(readToday(10, { day: 10, points: [3, 5] }).points).toEqual([3, 5, null, null, null]);
+    expect(readToday(10, { day: 10, points: [null, 5, null, 0, null] }).points).toEqual([null, 5, null, 0, null]);
     for (const saved of [null, "x", { day: 9, points: [3] }, { day: 10, points: [6] }, { day: 10, points: "33" }, { day: 10, points: [1, 1, 1, 1, 1, 1] }]) {
-      expect(readToday(10, saved)).toEqual({ day: 10, points: [] });
+      expect(readToday(10, saved)).toEqual({ day: 10, points: [null, null, null, null, null] });
     }
+  });
+
+  it("takes the games in any order, and each one once", () => {
+    vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => {} });
+    let today = readToday(10, null);
+    for (const game of [3, 0, 4, 2]) today = addRound(today, game, game);
+    expect(isDone(today)).toBe(false);
+    expect(addRound(today, 3, 5)).toBe(today);
+    today = addRound(today, 1, 5);
+    expect(today.points).toEqual([0, 5, 2, 3, 4]);
+    expect([isDone(today), sum(today)]).toEqual([true, 14]);
+    vi.unstubAllGlobals();
   });
 
   it("counts days in a row, and the same day only once", () => {

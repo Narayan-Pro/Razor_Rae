@@ -39,8 +39,8 @@ export function takeTurns<T>(list: readonly T[], day: number): T {
 
 export interface Today {
   day: number;
-  /** The points of the rounds that are over. */
-  points: number[];
+  /** The points of each game, in the order of GAMES. Null until it has been played. */
+  points: (number | null)[];
 }
 /** The run of days on which all five were played. */
 export interface Streak {
@@ -50,29 +50,31 @@ export interface Streak {
 
 export function readToday(day: number, saved: unknown = load<unknown>("today", null)): Today {
   const { day: when, points } = (saved ?? {}) as Partial<Today>;
-  const good = when === day && Array.isArray(points) && points.length <= GAMES.length && points.every((one) => Number.isInteger(one) && one >= 0 && one <= DAY_POINTS);
-  return { day, points: good ? points : [] };
+  const good = when === day && Array.isArray(points) && points.length <= GAMES.length && points.every((one) => one === null || (Number.isInteger(one) && one >= 0 && one <= DAY_POINTS));
+  return { day, points: GAMES.map((_, i) => (good ? points[i] ?? null : null)) };
 }
 
 export const nextStreak = (streak: Streak | null, day: number): Streak =>
   streak?.last === day ? streak : { last: day, days: streak?.last === day - 1 ? streak.days + 1 : 1 };
 
-/** Keeps the points of a round, and counts the day once all five are over. */
-export function addRound(today: Today, points: number): Today {
-  if (isDone(today)) return today;
-  const next = { ...today, points: [...today.points, points] };
+/** Keeps the points of a game, and counts the day once all five are over. Each game counts once, in any order. */
+export function addRound(today: Today, game: number, points: number): Today {
+  if (today.points[game] !== null) return today;
+  const next = { ...today, points: today.points.with(game, points) };
   save("today", next);
   if (isDone(next)) save("streak", nextStreak(load<Streak | null>("streak", null), today.day));
   return next;
 }
 
-export const isDone = (today: Today) => today.points.length >= GAMES.length;
-export const sum = (today: Today) => today.points.reduce((all, one) => all + one, 0);
+/** How many games are still to be played. */
+export const left = (today: Today) => today.points.filter((one) => one === null).length;
+export const isDone = (today: Today) => left(today) === 0;
+export const sum = (today: Today) => today.points.reduce<number>((all, one) => all + (one ?? 0), 0);
 export const MOST = GAMES.length * DAY_POINTS;
 
 const SQUARES = ["🟥", "🟥", "🟧", "🟨", "🟨", "🟩"];
 /** What a player sends to friends. It gives nothing away. */
 export function shareText(name: string, today: Today, link: string): string {
   const date = new Date(today.day * 86_400_000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-  return `${name}, ${date}: ${sum(today)}/${MOST}\n${today.points.map((points) => SQUARES[points]).join("")}\n${link}`;
+  return `${name}, ${date}: ${sum(today)}/${MOST}\n${today.points.map((points) => SQUARES[points ?? 0]).join("")}\n${link}`;
 }

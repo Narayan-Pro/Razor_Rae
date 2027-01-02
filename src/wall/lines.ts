@@ -23,7 +23,7 @@ export const LEVEL_LINES: Record<GameId, Record<LevelId, string>> = {
 export const DAY_LEADS: Record<GameId, string> = {
   "higher-or-lower": "Five calls. A point for each one you get right.",
   "arrange-in-order": "Five players, fewest first. One try, so take your time.",
-  "ten-balls": "Five questions, and no clock. A point for each right answer, and nothing taken off.",
+  "ten-balls": "Five questions. A point for each right one, and nothing taken off.",
   "top-5": "Name the top five. A point for each one, and three wickets.",
   "name-them-all": "Name any five who fit. A point for each one, and three wickets.",
 };

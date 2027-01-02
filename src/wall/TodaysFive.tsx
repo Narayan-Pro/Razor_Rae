@@ -1,7 +1,7 @@
-import { useMemo, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { load } from "../shared/storage";
 import { Drawing, Tally } from "./chalk";
-import { addRound, DAY_POINTS, dayNumber, isDone, MOST, readToday, seeded, shareText, sum, type DayTurn, type Streak } from "./day";
+import { addRound, DAY_POINTS, dayNumber, isDone, left, MOST, readToday, seeded, shareText, sum, type DayTurn, type Streak, type Today } from "./day";
 import { GAMES, type GameId } from "./games";
 import { DAY_LEADS } from "./lines";
 import { NAME } from "./name";
@@ -9,59 +9,86 @@ import { effect } from "./sound";
 
 export function TodaysFive({ play }: { play: Record<GameId, ComponentType<{ today?: DayTurn }>> }) {
   const [today, setToday] = useState(() => readToday(dayNumber(new Date())));
+  /** The place in GAMES of the game that is on, or that was on last. */
+  const [round, setRound] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const round = today.points.length;
   const turn = useMemo((): DayTurn => ({
     day: today.day,
-    random: seeded(today.day * GAMES.length + round),
-    next: round === GAMES.length - 1 ? "See my score" : "Back to today’s five",
+    random: seeded(today.day * GAMES.length + (round ?? 0)),
+    next: left(today) === 1 ? "See my score" : "Back to today’s five",
     done(points) {
-      setToday(addRound(today, points));
+      setToday(addRound(today, round!, points));
       setPlaying(false);
       scrollTo(0, 0);
     },
-  }), [today]);
+  }), [today, round]);
 
   if (isDone(today)) return <Score today={today} />;
-  const game = GAMES[round]!;
   if (playing) {
-    const Play = play[game.id];
+    const Play = play[GAMES[round!]!.id];
     return <Play today={turn} />;
   }
-  return <Next key={round} points={today.points} start={() => (effect("tap"), scrollTo(0, 0), setPlaying(true))} />;
+  return (
+    <Choice
+      today={today}
+      back={round !== null}
+      start={(game) => {
+        effect("tap");
+        scrollTo(0, 0);
+        setRound(game);
+        setPlaying(true);
+      }}
+    />
+  );
 }
 
-/** The five rounds, with the points for each one that is over. */
-function Rounds({ points }: { points: number[] }) {
+/** The five games, to play in any order. Each one can be played once. */
+function Choice({ today, back, start }: { today: Today; back: boolean; start: (game: number) => void }) {
+  const list = useRef<HTMLUListElement>(null);
+  // After a game the keyboard goes on with the first one that is left.
+  useEffect(() => {
+    if (back) list.current!.querySelector<HTMLButtonElement>("button:enabled")!.focus({ preventScroll: true });
+  }, []);
+  const begun = left(today) < GAMES.length;
+  return (
+    <section className="day">
+      <h1>Today’s five</h1>
+      <p className="soft">{begun ? `${sum(today)} ${sum(today) === 1 ? "point" : "points"} so far. Pick any game that is left.` : "Five short games, the same for everybody. Start with any one you like."}</p>
+      <ul className="choice" ref={list}>
+        {GAMES.map(({ id, name }, i) => {
+          const points = today.points[i]!;
+          const over = points !== null;
+          return (
+            <li key={id}>
+              <button disabled={over} onClick={() => start(i)}>
+                <Drawing of={id} />
+                <strong>{name}</strong>
+                <span>{over ? "Played" : DAY_LEADS[id]}</span>
+                <em>{over ? <>{points}<span className="unseen"> out of {DAY_POINTS}</span><span aria-hidden="true">/{DAY_POINTS}</span></> : "Play"}</em>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The five games with the points for each. */
+function Rounds({ points }: { points: Today["points"] }) {
   return (
     <ol className="rounds">
       {GAMES.map(({ id, name }, i) => (
-        <li key={id} className={i < points.length ? "over" : i === points.length ? "next" : undefined} aria-current={i === points.length ? "step" : undefined}>
-          <Drawing of={id} />
+        <li key={id}>
+          <strong>{points[i]}<span className="unseen"> out of {DAY_POINTS}</span></strong>
           <span>{name}</span>
-          {i < points.length && <strong>{points[i]}<span className="unseen"> out of {DAY_POINTS}</span></strong>}
         </li>
       ))}
     </ol>
   );
 }
 
-function Next({ points, start }: { points: number[]; start: () => void }) {
-  const game = GAMES[points.length]!;
-  const opening = points.length === 0;
-  return (
-    <section className="day">
-      <h1>Today’s five</h1>
-      {opening && <p className="soft">Five short games, and everybody gets the same ones.</p>}
-      <Rounds points={points} />
-      <h2>{points.length + 1}. {game.name}</h2>
-      <p className="lead">{DAY_LEADS[game.id]}</p>
-      <button className="button go" autoFocus={!opening} onClick={start}>Play this one</button>
-    </section>
-  );
-}
-
-function Score({ today }: { today: { day: number; points: number[] } }) {
+function Score({ today }: { today: Today }) {
   const [message, setMessage] = useState("");
   const days = load<Streak | null>("streak", null)?.days ?? 1;
 

@@ -1,5 +1,5 @@
 import { Drawing } from "./chalk";
-import { dayNumber, isDone, MOST, readToday, sum } from "./day";
+import { dayNumber, isDone, left, MOST, readToday, sum } from "./day";
 import { GAMES, type GameId } from "./games";
 import { minus } from "./LevelButtons";
 import { bestOf, hardest } from "./levels";
@@ -13,7 +13,7 @@ function best(game: GameId): string {
 
 export function Front() {
   const today = readToday(dayNumber(new Date()));
-  const started = today.points.length > 0;
+  const started = left(today) < GAMES.length;
   return (
     <div className="front">
       <h1>{NAME}</h1>
