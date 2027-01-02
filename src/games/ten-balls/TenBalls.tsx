@@ -7,15 +7,18 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, seenKey, type LevelId } from "../../wall/levels";
 import { Levels, minus, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
+import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
-import { count, current, deal, dealDay, isOver, judge, KINDS, play, RULES, score, type Game, type Outcome, type Question, type Turn } from "./engine";
+import type { Turns } from "../../wall/Duel";
+import { pack, startDuel } from "./duel";
+import { count, current, deal, dealDay, inShort, isOver, judge, KINDS, play, RULES, score, type Game, type Outcome, type Question, type Turn } from "./engine";
 
 const GAME = "ten-balls";
 const MARK: Record<Outcome, string> = { right: "✓", wrong: "✗", skipped: "–" };
 const signed = (points: number) => (points > 0 ? `+${points}` : minus(points));
 
-export function TenBalls({ today }: { today?: DayTurn }) {
-  const [game, setGame] = useState<Game | undefined>(() => today && dealDay(today.day));
+export function TenBalls({ today, duel }: Turns) {
+  const [game, setGame] = useState<Game | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && dealDay(today.day)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -40,7 +43,10 @@ export function TenBalls({ today }: { today?: DayTurn }) {
       key={current(game)?.id}
       game={game}
       today={today}
+      duel={!!duel}
       onDone={(next) => {
+        // After a challenge the page moves on to both results, so the last question stays up until then.
+        if (duel && isOver(next)) return duel.done(pack(next));
         setGame(next);
         if (isOver(next)) setFinished(true);
         scrollTo(0, 0);
@@ -58,7 +64,7 @@ function Over({ game, turns }: { game: Game; turns: Turn[] }) {
   );
 }
 
-function Ball({ game, onDone, today }: { game: Game; onDone: (game: Game) => void; today?: DayTurn }) {
+function Ball({ game, onDone, today, duel }: { game: Game; onDone: (game: Game) => void; today?: DayTurn; duel: boolean }) {
   const question = current(game)!;
   const [typed, setTyped] = useState("");
   const [say, setSay] = useState("");
@@ -71,7 +77,7 @@ function Ball({ game, onDone, today }: { game: Game; onDone: (game: Game) => voi
 
   // Remember what has been asked, so that other questions come first next time.
   useEffect(() => {
-    if (!game.level) return;
+    if (!game.level || duel) return;
     const key = seenKey(GAME, game.level);
     save(key, [...new Set([...load<string[]>(key, []), question.id])]);
   }, []);
@@ -170,11 +176,6 @@ function Picture({ question: { trail, clues, card }, clues: shown, told }: { que
 }
 
 /** The question in a few words, for the list at the end. */
-function inShort({ ask, trail, card, clues }: Question): string {
-  if (trail) return trail.map(([team, years]) => `${team} ${years}`).join(", ");
-  if (card) return `${ask} ${card.title}`;
-  return clues ? `${ask} ${clues.at(-1)}` : ask;
-}
 
 function Result({ game, again, today }: { game: Game; again: (level: LevelId) => void; today?: DayTurn }) {
   const points = score(game);
@@ -194,6 +195,7 @@ function Result({ game, again, today }: { game: Game; again: (level: LevelId) =>
         <p className="soft">{right} right, {count(game, "wrong")} wrong, {count(game, "skipped")} skipped</p>
         {level && <p className="soft">{levelName(level)} level{!isBest && `. Your best is ${minus(before!)}`}</p>}
         <Onward today={today} points={Math.min(DAY_POINTS, right)} again={() => again(level!)} label="Ten more balls" />
+        {level && <SendChallenge game={GAME} level={level} pack={pack(game)} />}
         {level && <OtherLevels level={level} pick={again} />}
       </div>
       <div>
@@ -205,7 +207,7 @@ function Result({ game, again, today }: { game: Game; again: (level: LevelId) =>
               <span>
                 {inShort(question)}
                 <strong>{question.answers.join(" or ")}</strong>
-                {said && <span className="you-typed">You said {said}</span>}
+                {outcome === "wrong" && <span className="you-typed">You said {said}</span>}
               </span>
             </li>
           ))}

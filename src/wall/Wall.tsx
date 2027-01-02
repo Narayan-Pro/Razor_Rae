@@ -38,7 +38,7 @@ export function Wall({ front, children }: { front: boolean; children: ReactNode 
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>
               <span>All games</span>
             </a>
-            <p className="name">{NAME}</p>
+            <a className="name" href="#" aria-label={`${NAME}, to the front page`}>{NAME}</a>
           </>
         )}
         <SoundButton />

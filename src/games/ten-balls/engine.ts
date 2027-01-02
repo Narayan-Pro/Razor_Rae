@@ -55,7 +55,7 @@ export type Outcome = "right" | "wrong" | "skipped";
 export interface Turn {
   question: Question;
   outcome: Outcome;
-  /** What the player said, if it was wrong. */
+  /** What the player said, if it was not skipped. */
   said?: string;
 }
 export interface Game {
@@ -111,8 +111,15 @@ export const score = (game: Game) => game.turns.reduce((sum, { outcome }) => sum
 /** Right, wrong, or unclear when the name fits more than one player. An unclear name costs nothing. */
 export const judge = ({ options, answers }: Question, said: string) => (options ? (answers.includes(said) ? "right" : "wrong") : matchAny(said, answers));
 
+/** The question in a few words, for a list. */
+export function inShort({ ask, trail, card, clues }: Question): string {
+  if (trail) return trail.map(([team, years]) => `${team} ${years}`).join(", ");
+  if (card) return `${ask} ${card.title}`;
+  return clues ? `${ask} ${clues.at(-1)}` : ask;
+}
+
 /** There is one try at each question. */
 export function play(game: Game, outcome: Outcome, said?: string): Game {
   const question = current(game);
-  return question ? { ...game, turns: [...game.turns, outcome === "wrong" ? { question, outcome, said } : { question, outcome }] } : game;
+  return question ? { ...game, turns: [...game.turns, said === undefined ? { question, outcome } : { question, outcome, said }] } : game;
 }

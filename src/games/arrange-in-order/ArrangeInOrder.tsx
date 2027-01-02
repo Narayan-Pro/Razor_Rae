@@ -7,24 +7,31 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, LEVELS, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
+import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
+import type { Turns } from "../../wall/Duel";
 import { CardList } from "../museum/CardList";
 import { total } from "../museum/higher";
 import { askTotal, check, inOrder, lockIn, orderStat, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { pack, startDuel } from "./duel";
 import { LISTS } from "./lists";
 import { MOST_POINTS, SPOT_POINTS, spotsRight } from "./marks";
 
 const GAME = "arrange-in-order";
 const STATS = Object.fromEntries(LEVELS.map(({ id }) => [id, LISTS[id].stats])) as Record<LevelId, (typeof LISTS)[LevelId]["stats"]>;
 
-export function ArrangeInOrder({ today }: { today?: DayTurn }) {
+export function ArrangeInOrder({ today, duel }: Turns) {
   // Today's five gives only one try, so the second counts as taken.
   const [level, setLevel] = useState<LevelId>("easy");
   const [shelf, setShelf] = useState<Shelf | undefined>(() => {
+    if (duel) return startDuel(duel.level, duel.asked);
     if (!today) return;
     const { level, list } = todays(STATS, today.day, 1);
     return { ...shelfFor(list, today.random, LISTS[level].spread), second: "taken" };
   });
+
+  /** The cards as they were given out, for a friend who gets the same ones. */
+  const [start, setStart] = useState(shelf);
 
   function begin(level: LevelId) {
     effect("tap");
@@ -33,7 +40,9 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
     const { id } = pickFresh(STATS[level].map((id) => ({ id })), seen);
     save(key, [...seen.filter((one) => one !== id), id]);
     setLevel(level);
-    setShelf(shelfFor(id, undefined, LISTS[level].spread));
+    const shelf = shelfFor(id, undefined, LISTS[level].spread);
+    setStart(shelf);
+    setShelf(shelf);
   }
 
   if (!shelf) {
@@ -43,8 +52,8 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
       </Intro>
     );
   }
-  if (shelf.points !== null) return <Told shelf={shelf} level={level} next={begin} today={today} />;
-  return <Cards key={shelf.stat} shelf={shelf} change={setShelf} today={today} />;
+  if (shelf.points !== null) return <Told shelf={shelf} start={start!} level={level} next={begin} today={today} />;
+  return <Cards key={shelf.stat} shelf={shelf} change={(next) => (duel && next.points !== null ? duel.done(pack(start!, next)) : setShelf(next))} today={today} />;
 }
 
 function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) => void; today?: DayTurn }) {
@@ -97,7 +106,7 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
   );
 }
 
-function Told({ shelf, level, next, today }: { shelf: Shelf; level: LevelId; next: (level: LevelId) => void; today?: DayTurn }) {
+function Told({ shelf, start, level, next, today }: { shelf: Shelf; start: Shelf; level: LevelId; next: (level: LevelId) => void; today?: DayTurn }) {
   const { stat, names } = shelf;
   const right = inOrder(shelf);
   const spots = spotsRight(shelf);
@@ -116,6 +125,7 @@ function Told({ shelf, level, next, today }: { shelf: Shelf; level: LevelId; nex
         <p className="final"><strong>{points}</strong> out of {MOST_POINTS}</p>
         {!today && <p className="soft">{levelName(level)} level{count > 0 && `. You have put ${count} ${count === 1 ? "list" : "lists"} in perfect order`}</p>}
         <Onward today={today} points={spots} again={() => next(level)} label="Next five" />
+        {!today && <SendChallenge game={GAME} level={level} pack={pack(start, shelf)} />}
         {!today && <OtherLevels level={level} pick={next} />}
       </div>
       <div>

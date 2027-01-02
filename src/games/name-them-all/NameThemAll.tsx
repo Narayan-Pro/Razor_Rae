@@ -9,7 +9,10 @@ import { Intro } from "../../wall/Intro";
 import { keepBest, levelName, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
+import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
+import type { Turns } from "../../wall/Duel";
+import { pack, startDuel } from "./duel";
 import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
 import { LISTS } from "./levels";
 
@@ -22,9 +25,9 @@ const DAY_LISTS = { easy: long(LISTS.easy), medium: long(LISTS.medium), insane: 
 const DAY_WICKETS = 3;
 const isDayOver = (round: Round) => round.found.length >= DAY_POINTS || round.misses.length >= DAY_WICKETS;
 
-export function NameThemAll({ today }: { today?: DayTurn }) {
+export function NameThemAll({ today, duel }: Turns) {
   const [level, setLevel] = useState<LevelId>("easy");
-  const [round, setRound] = useState<Round | undefined>(() => today && startRound(todays(DAY_LISTS, today.day, 0).list));
+  const [round, setRound] = useState<Round | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRound(todays(DAY_LISTS, today.day, 0).list)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -39,6 +42,7 @@ export function NameThemAll({ today }: { today?: DayTurn }) {
   }
 
   function finish(last: Round) {
+    if (duel) return duel.done(pack(last));
     setRound(last);
     setFinished(true);
   }
@@ -152,6 +156,7 @@ function Result({ round, level, onPlay, today }: { round: Round; level: LevelId;
           </p>
         )}
         <Onward today={today} points={found.length} again={() => onPlay(level)} label="Play another list" />
+        {!today && <SendChallenge game={GAME} level={level} pack={pack(round)} />}
         {!today && <OtherLevels level={level} pick={onPlay} />}
       </div>
       <div>

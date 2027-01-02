@@ -6,7 +6,8 @@ import { HigherOrLower } from "../games/higher-or-lower/HigherOrLower";
 import { NameThemAll } from "../games/name-them-all/NameThemAll";
 import { TenBalls } from "../games/ten-balls/TenBalls";
 import { Top5 } from "../games/top-5/Top5";
-import type { DayTurn } from "./day";
+import { isChallenge } from "./challenge";
+import { DuelPage, type Turns } from "./Duel";
 import { Front } from "./Front";
 import { GAMES, type GameId } from "./games";
 import { NAME, TITLE } from "./name";
@@ -19,7 +20,7 @@ import "@fontsource/patrick-hand/latin-400.css";
 import "@fontsource/permanent-marker/latin-400.css";
 import "./wall.css";
 
-const PLAY: Record<GameId, ComponentType<{ today?: DayTurn }>> = {
+const PLAY: Record<GameId, ComponentType<Turns>> = {
   "higher-or-lower": HigherOrLower,
   "arrange-in-order": ArrangeInOrder,
   "ten-balls": TenBalls,
@@ -38,7 +39,7 @@ function useAddress(): string {
 function App() {
   const address = useAddress();
   const game = GAMES.find(({ id }) => id === address);
-  const place = game?.name ?? (address === "today" ? "Today’s five" : null);
+  const place = game?.name ?? (address === "today" ? "Today’s five" : isChallenge(address) ? "A challenge" : null);
   const first = useRef(true);
 
   useEffect(() => {
@@ -52,7 +53,7 @@ function App() {
   const Play = game && PLAY[game.id];
   return (
     <Wall front={!place}>
-      {Play ? <Play key={address} /> : place ? <TodaysFive play={PLAY} /> : <Front />}
+      {Play ? <Play key={address} /> : isChallenge(address) ? <DuelPage key={address} address={address} play={PLAY} /> : place ? <TodaysFive play={PLAY} /> : <Front />}
     </Wall>
   );
 }

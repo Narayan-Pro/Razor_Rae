@@ -7,17 +7,20 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, LEVELS, seenKey, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
+import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
+import type { Turns } from "../../wall/Duel";
 import { HIGHER, statName, total, winner, type Call } from "../museum/higher";
 import { Arrow, Player } from "../museum/Versus";
+import { pack, startDuel } from "./duel";
 import { call, goOn, isOver, livesLeft, RULES, startRun, type Run } from "./engine";
 
 const GAME = "higher-or-lower";
 const YES = ["That’s out of the park!", "Right you are.", "Lovely shot.", "Yes! Right off the middle."];
 const NO = ["No. That’s hit the stumps.", "Edged, and caught behind.", "That one went straight past the bat."];
 
-export function HigherOrLower({ today }: { today?: DayTurn }) {
-  const [run, setRun] = useState<Run | undefined>(() => today && startRun(LEVELS[today.day % LEVELS.length]!.id, today.random, DAY_POINTS));
+export function HigherOrLower({ today, duel }: Turns) {
+  const [run, setRun] = useState<Run | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRun(LEVELS[today.day % LEVELS.length]!.id, today.random, DAY_POINTS)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -28,7 +31,7 @@ export function HigherOrLower({ today }: { today?: DayTurn }) {
 
   // Remember who has been on, so that the next game brings on other players.
   useEffect(() => {
-    if (run && !today) save(seenKey(GAME, run.level), run.game.used);
+    if (run && !today && !duel) save(seenKey(GAME, run.level), run.game.used);
   }, [run?.game.used]);
 
   if (!run) {
@@ -39,7 +42,7 @@ export function HigherOrLower({ today }: { today?: DayTurn }) {
     );
   }
   if (finished) return <Result run={run} again={begin} today={today} />;
-  return <Playing run={run} change={setRun} finish={() => setFinished(true)} random={today?.random} />;
+  return <Playing run={run} change={setRun} finish={() => (duel ? duel.done(pack(run)) : setFinished(true))} random={today?.random ?? duel?.random} />;
 }
 
 function Playing({ run, change, finish, random }: { run: Run; change: (run: Run) => void; finish: () => void; random?: () => number }) {
@@ -112,6 +115,7 @@ function Result({ run, again, today }: { run: Run; again: (level: LevelId) => vo
         <Tally count={run.right} />
         {!today && <p className="soft">{levelName(run.level)} level{!isBest && before > 0 && `. Your best is ${before}`}</p>}
         <Onward today={today} points={run.right} again={() => again(run.level)} label="Play again" />
+        {!today && <SendChallenge game={GAME} level={run.level} pack={pack(run)} />}
         {!today && <OtherLevels level={run.level} pick={again} />}
       </div>
     </section>

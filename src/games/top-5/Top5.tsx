@@ -9,7 +9,10 @@ import { Intro } from "../../wall/Intro";
 import { bestOf, keepBest, levelName, seenKey, today as todays, type LevelId } from "../../wall/levels";
 import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
+import { SendChallenge } from "../../wall/Send";
 import { effect } from "../../wall/sound";
+import type { Turns } from "../../wall/Duel";
+import { pack, startDuel } from "./duel";
 import { isComplete, livesLeft, RULES, score, startRound, type Heading, type Round } from "./engine";
 import { HEADINGS } from "./levels";
 import { useRound } from "./useRound";
@@ -18,9 +21,9 @@ const GAME = "top-5";
 /** How long the last name stays on the wall before the result, in milliseconds. */
 const LAST_SHOT = { won: 1700, lost: 1500 };
 
-export function Top5({ today }: { today?: DayTurn }) {
+export function Top5({ today, duel }: Turns) {
   const [level, setLevel] = useState<LevelId>("easy");
-  const [round, setRound] = useState<Round | undefined>(() => today && startRound(todays(HEADINGS, today.day, 2).list));
+  const [round, setRound] = useState<Round | undefined>(() => (duel ? startDuel(duel.level, duel.asked) : today && startRound(todays(HEADINGS, today.day, 2).list)));
   const [finished, setFinished] = useState(false);
 
   function begin(level: LevelId) {
@@ -47,6 +50,7 @@ export function Top5({ today }: { today?: DayTurn }) {
       key={round.heading.id}
       start={round}
       onFinish={(last) => {
+        if (duel) return duel.done(pack(last));
         setRound(last);
         setFinished(true);
       }}
@@ -128,6 +132,7 @@ function Result({ round, level, onPlay, today }: { round: Round; level: LevelId;
           </p>
         )}
         <Onward today={today} points={found.length} again={() => onPlay(level)} label="Play another" />
+        {!today && <SendChallenge game={GAME} level={level} pack={pack(round)} />}
         {!today && <OtherLevels level={level} pick={onPlay} />}
       </div>
       <div>
