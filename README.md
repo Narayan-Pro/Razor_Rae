@@ -32,7 +32,7 @@ Each time `main` changes, Cloudflare Pages builds both games again: The Stolen T
 - `src/wall/pictures/`: the wall and the ball, made by `art/wall/wall.py`
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
   The quick Higher or Lower has longer lists of its own in `lists.json`, and the quick Arrange in Order has marks of its own in `marks.ts`. Their levels are in `engine.ts` and `lists.ts`.
-- `src/games/ten-balls/`: ten questions of nine kinds. Change the points in `RULES` of `engine.ts`. The newer questions are in `questions.json`, and `classic.json` gives each of the older ones its level.
+- `src/games/ten-balls/`: ten questions of eight kinds. Change the points in `RULES` of `engine.ts`. The newer questions are in `questions.json`, and `classic.json` gives each of the older ones its level.
 - `src/games/quiz/`: the older questions, which the story asks too, and the story's rules for them
 - `src/games/name-them-all/`: its lists are in `conditions.json`, which the story shares, and `more.json`. Their levels are in `levels.ts`.
 - `src/games/top-5/`: its headings are in `headings.json`, and their levels in `levels.ts`

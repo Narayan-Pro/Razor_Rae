@@ -73,7 +73,7 @@ describe("the questions of Ten Balls", () => {
   });
 
   it("are not asked twice in other words", () => {
-    const words = QUESTIONS.map((q) => JSON.stringify([q.ask, q.trail, q.clues, q.card, q.scene, q.kind === "odd" && q.options?.toSorted()]));
+    const words = QUESTIONS.map((q) => JSON.stringify([q.ask, q.trail, q.clues, q.card, q.kind === "odd" && q.options?.toSorted()]));
     expect(words.filter((one, i) => words.indexOf(one) !== i)).toEqual([]);
   });
 
@@ -89,9 +89,9 @@ describe("the questions of Ten Balls", () => {
   });
 
   it("do not give the answer away", () => {
-    for (const { id, kind, ask, answers, clues = [], card, trail = [], scene = [] } of QUESTIONS) {
+    for (const { id, kind, ask, answers, clues = [], card, trail = [] } of QUESTIONS) {
       if (kind === "truth") continue;
-      const shown = [ask, ...clues, ...trail.flat(), ...scene, card?.title ?? "", ...(card?.rows.map(([name]) => name!) ?? [])];
+      const shown = [ask, ...clues, ...trail.flat(), card?.title ?? "", ...(card?.rows.map(([name]) => name!) ?? [])];
       for (const name of answers) expect([id, shown.filter((text) => text.includes(name))]).toEqual([id, []]);
       if (card) expect([id, card.rows.filter(([name]) => name === "").length]).toEqual([id, 1]);
     }

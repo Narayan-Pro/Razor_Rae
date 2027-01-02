@@ -7,7 +7,7 @@ import { shuffle } from "../quiz/engine";
 import classic from "./classic.json";
 import fresh from "./questions.json";
 
-export type Kind = "plain" | "trail" | "clues" | "innings" | "card" | "next" | "rival" | "odd" | "truth";
+export type Kind = "plain" | "trail" | "clues" | "innings" | "card" | "rival" | "odd" | "truth";
 
 export const KINDS: Record<Kind, string> = {
   plain: "Quick Question",
@@ -15,7 +15,6 @@ export const KINDS: Record<Kind, string> = {
   clues: "Who Am I?",
   innings: "Famous Knocks",
   card: "Missing Name",
-  next: "What Happened Next?",
   rival: "Who Got Who?",
   odd: "Odd One Out",
   truth: "True or False",
@@ -37,7 +36,6 @@ export interface Question {
   clues?: string[];
   /** One row has no name. That is the answer. */
   card?: { title: string; rows: string[][] };
-  scene?: string[];
 }
 
 /** Change these numbers to change the game's balance. The score can go below zero. */

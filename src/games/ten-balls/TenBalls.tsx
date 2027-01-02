@@ -153,11 +153,10 @@ function Ball({ game, onDone, today }: { game: Game; onDone: (game: Game) => voi
 }
 
 /** What some kinds of question show under their words. With "told", the gap in a scorecard is filled. */
-function Picture({ question: { trail, clues, card, scene }, clues: shown, told }: { question: Question; clues?: number; told?: string }) {
+function Picture({ question: { trail, clues, card }, clues: shown, told }: { question: Question; clues?: number; told?: string }) {
   return (
     <>
       {trail && <ol className="trail">{trail.map(([team, years], i) => <li key={i}><strong>{team}</strong> {years}</li>)}</ol>}
-      {scene && <div className="scene">{scene.map((line, i) => <p key={line} className={i === 1 ? "big" : undefined}>{line}</p>)}</div>}
       {clues && <ol className="clues" aria-live="polite">{clues.slice(0, shown).map((clue) => <li key={clue}>{clue}</li>)}</ol>}
       {card && (
         <table className="scorecard">
@@ -171,10 +170,9 @@ function Picture({ question: { trail, clues, card, scene }, clues: shown, told }
 }
 
 /** The question in a few words, for the list at the end. */
-function inShort({ ask, trail, card, scene, clues }: Question): string {
+function inShort({ ask, trail, card, clues }: Question): string {
   if (trail) return trail.map(([team, years]) => `${team} ${years}`).join(", ");
   if (card) return `${ask} ${card.title}`;
-  if (scene) return `${scene[0]}. ${scene[1]}. ${scene[3]}.`;
   return clues ? `${ask} ${clues.at(-1)}` : ask;
 }
 

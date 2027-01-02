@@ -42,7 +42,20 @@ def choose(found, most=18, same=1):
 def tap(answer, pool, n=3): return mixed([answer, *pick({x for x in pool if x != answer}, n)])
 sums = lambda p: ", ".join([many(T.played[p], "IPL match", "IPL matches")] + [many(T.runs[p], "run")] * (T.runs[p] >= 100) + [many(T.wickets[p], "wicket")] * (T.wickets[p] >= 5))
 LEVELS = (EASY, MEDIUM, INSANE)
-hitters = {p for p in star if T.runs[p] >= 1400}
+bowls = lambda p: 22 * T.wickets[p] > T.runs[p]
+
+
+def nearest(pool, near, most=6):
+    """The players who are closest to right, so that no option can be ruled out at a glance."""
+    return {name(q) for q in sorted(mixed(sorted(pool)), key=near, reverse=True)[:most]}
+
+
+def mates(p, team, year, but=()):
+    """The team's other batters: first those who made the most runs that season, and then those of the seasons around it."""
+    pool = {q for q in KNOWN if q != p and name(q) not in but and not bowls(q) and any(side(t) == side(team) for t, *_ in T.stints[q])}
+    then = lambda q: team in T.season_teams.get((q, year), ())
+    away = lambda q: min(max(a - year, year - b, 0) for t, a, b in T.stints[q] if side(t) == side(team))
+    return nearest(pool, lambda q: (then(q), T.season_runs[q, year] if then(q) else -away(q)), 5)
 
 # Follow the Teams
 years = lambda a, b: str(a) if a == b else f"{a}–{b}"
@@ -53,7 +66,7 @@ for level in LEVELS:
     for p in KNOWN:
         if level_of(p) != level or alike[path[p]] > 1 or not (2 if level == EASY else 3) <= len(path[p]) <= (4 if level == EASY else 5): continue
         def make(p=p, level=level):
-            others = {name(q) for q in star if shape[q] != shape[p]}
+            others = nearest({q for q in KNOWN if level_of(q) in (EASY, MEDIUM) and set(shape[q]) != set(shape[p])}, lambda q: (len(set(shape[q]) & set(shape[p])), q in star))
             add("trail", level, "Who played for these IPL teams, in this order?", name(p), sums(p) + ".", tap(name(p), others) if level == EASY else None, trail=[list(x) for x in path[p]])
         found.append((make, p))
     choose(found)
@@ -77,14 +90,14 @@ for level in LEVELS:
     for p in KNOWN:
         if level_of(p) != level or name(p) not in country: continue
         def make(p=p, level=level):
-            bowls = 22 * T.wickets[p] > T.runs[p]; b = top_spell[p] if bowls else top_score[p]
+            ball = bowls(p); b = top_spell[p] if ball else top_score[p]
             teams = list(dict.fromkeys(CITY[t] for t, *_ in T.stints[p]))
-            clues = [f"My IPL numbers: {many(T.played[p], 'match', 'matches')} and {many(T.wickets[p], 'wicket') if bowls else many(T.runs[p], 'run')}.",
-                     f"My best {'bowling' if bowls else 'score'} is {str(b['wickets']) + ' for ' + str(b['runs']) if bowls else runs_text(b)}, against {CITY[b['other']]} {when(b)}.",
+            clues = [f"My IPL numbers: {many(T.played[p], 'match', 'matches')} and {many(T.wickets[p], 'wicket') if ball else many(T.runs[p], 'run')}.",
+                     f"My best {'bowling' if ball else 'score'} is {str(b['wickets']) + ' for ' + str(b['runs']) if ball else runs_text(b)}, against {CITY[b['other']]} {when(b)}.",
                      f"I am from {'the West Indies' if country[name(p)] == 'West Indies' else country[name(p)]}, and I first played in the IPL in {T.stints[p][0][1]}.",
                      f"I played for {join(teams)}." if len(teams) > 1 else f"I have only ever played for {teams[0]}."]
-            others = {name(q) for q in star if q != p and country.get(name(q)) == country[name(p)] and set(shape[q]) != set(shape[p])} if level == EASY else set()
-            if len(others) < 3: others = {name(q) for q in star if set(shape[q]) != set(shape[p])}
+            pool = {q for q in KNOWN if level_of(q) in (EASY, MEDIUM) and set(shape[q]) != set(shape[p]) and bowls(q) == ball and set(shape[q]) & set(shape[p])}
+            others = nearest(pool, lambda q: (country.get(name(q)) == country[name(p)], len(set(shape[q]) & set(shape[p])), q in star))
             add("clues", level, "Which player is talking?", name(p), "", tap(name(p), others) if level == EASY else None, clues=clues)
         found.append((make, p))
     choose(found)
@@ -101,8 +114,7 @@ for x in T.innings:
     level = EASY if p in star and (x["runs"] >= 115 or final) and x["year"] >= 2012 else MEDIUM if p in star or fame[p] >= 2000 else INSANE
     if level == MEDIUM and x["year"] < 2013: level = INSANE
     def make(x=x, p=p, level=level):
-        mates = {name(q) for q in hitters if (q, x["year"]) in T.season_teams and x["team"] not in T.season_teams[q, x["year"]]}
-        add("innings", level, f"Who hit {runs_text(x)} for {CITY[x['team']]} against {CITY[x['other']]} {when(x)}?", name(p), f"It took {many(x['balls'], 'ball')}, with {many(x['fours'], 'four')} and {many(x['sixes'], 'six', 'sixes')}.", tap(name(p), mates) if level == EASY else None)
+        add("innings", level, f"Who hit {runs_text(x)} for {CITY[x['team']]} against {CITY[x['other']]} {when(x)}?", name(p), f"It took {many(x['balls'], 'ball')}, with {many(x['fours'], 'four')} and {many(x['sixes'], 'six', 'sixes')}.", tap(name(p), mates(p, x["team"], x["year"])) if level == EASY else None)
     found[level].append((make, p))
 for x in T.spells:
     p = x["p"]
@@ -124,34 +136,11 @@ for c in T.cards:
         level = EASY if p in star and c["year"] >= 2015 else MEDIUM if level_of(p) in (EASY, MEDIUM) else INSANE
         if level == MEDIUM and c["year"] < 2013: level = INSANE
         def make(c=c, rows=rows, p=p, level=level, final=final):
-            here = {q for q, *_ in c["rows"]}; away = {name(q) for q in hitters if q not in here and (q, c["year"]) in T.season_teams}
             won = c["outcome"].get("winner"); by = c["outcome"].get("by", {})
             fact = f"{cap(CITY[won])} won by {many(*(by['runs'], 'run') if 'runs' in by else (by['wickets'], 'wicket'))}." if won and by else ""
-            add("card", level, "Whose name is missing?", name(p), fact, tap(name(p), away) if level == EASY else None,
+            add("card", level, "Whose name is missing?", name(p), fact, tap(name(p), mates(p, c["team"], c["year"], {name(q) for q, *_ in rows})) if level == EASY else None,
                 card=dict(title=f"{c['team']} {c['total']}{'' if c['down'] == 10 else '–' + str(c['down'])} v {c['other']}, {c['year']}{' final' if final else ''}", rows=[["" if q == p else name(q), f"{r}{'' if o else '*'}", str(b)] for q, r, b, o in rows]))
         found[level].append((make, p))
-for level in LEVELS: choose(found[level])
-
-# What Happened Next?
-SAID = {0: "No run", 1: "One run", 2: "Two runs", 3: "Three runs", 4: "Four", 6: "Six"}
-found = defaultdict(list)
-for c in T.chases:
-    over, d, before = c["last"]; need = (c["target"] or 0) - before
-    if over != 19 or d.get("extras") or not 1 <= need <= 6 or d["runs"].get("non_boundary") or d["batter"] not in N or d["bowler"] not in N: continue
-    balls = [q for m in T.matches if m["info"]["dates"][0] == c["date"] and set(m["info"]["teams"]) == {c["team"], c["other"]} for o in m["innings"][1]["overs"] if o["over"] == 19 for q in o["deliveries"]]
-    if sum("wides" not in q.get("extras", {}) and "noballs" not in q.get("extras", {}) for q in balls) != 6: continue
-    out = d.get("wickets", []); hit = d["runs"]["batter"]
-    if out and hit: continue  # A run and a run out: two answers would be right.
-    answer = "Wicket" if out else SAID[hit]
-    o = c["outcome"]; won = o.get("winner"); by = o.get("by", {})
-    fact = f"{cap(CITY[won])} won by {many(by['runs'], 'run') if 'runs' in by else many(by['wickets'], 'wicket')}." if won else f"It was a tie, and {CITY[o['eliminator']]} won the Super Over."
-    both = {d["batter"], d["bowler"]} & star
-    level = EASY if c["stage"] == "Final" or (both and c["year"] >= 2018) else MEDIUM if c["year"] >= 2014 or len(both) == 2 else INSANE
-    def make(c=c, d=d, need=need, answer=answer, fact=fact, level=level):
-        rest = [x for x in ("Six", "Four", "One run", "Wicket", "Two runs") if x != answer][:3]
-        options = sorted([answer, *rest], key=["Six", "Four", "Three runs", "Two runs", "One run", "No run", "Wicket"].index)
-        add("next", level, "What happened on the last ball?", answer, fact, options, scene=[f"IPL {c['year']}{' final' if c['stage'] == 'Final' else ''}, {CITY[c['team']]} against {CITY[c['other']]}", f"{cap(CITY[c['team']])} need {need} to win", "1 ball left", f"{name(d['bowler'])} to {name(d['batter'])}"])
-    found[level].append((make, c["date"] + c["team"]))
 for level in LEVELS: choose(found[level])
 
 # Who Got Who?
@@ -164,7 +153,7 @@ for who, other, ask, told in ((0, 1, "Which bowler has got {} out the most times
         if p not in N or len(top) < 5 or top[0][1] == top[1][1] or top[0][1] < 4 or top[0][0] not in N: continue
         q, n = top[0]
         level = EASY if p in star and q in star and n >= 5 else MEDIUM if level_of(p) in (EASY, MEDIUM) and n >= 5 and level_of(q) != None else INSANE if level_of(p) in (EASY, MEDIUM) and level_of(q) in (EASY, MEDIUM) else None
-        rest = [name(x) for x, _ in row.most_common(12)[1:] if x in N][:3]
+        rest = [name(x) for x, _ in row.most_common(15)[1:] if x in N and bowls(x) == (who == 0)][:3]
         if not level or len(rest) < 3: continue
         def make(p=p, q=q, n=n, level=level, rest=rest, ask=ask, told=told): add("rival", level, ask.format(name(p)), name(q), told.format(name(q), n), None if level == INSANE else mixed([name(q), *rest]))
         found[level].append((make, q))
@@ -181,7 +170,9 @@ for level in LEVELS:
         inside = [p for p in squads[team] if right(p) and (level != INSANE or stay(p, team) <= 2) and (level != EASY or stay(p, team) >= 3)]
         outside = [p for p in KNOWN if right(p) and team not in shape[p] and (level == EASY or len(set(shape[p])) >= 3) and not any(name(p) in q["answers"] for l in LEVELS for q in made["odd", l])]
         if len(inside) < 3: continue
-        odd = R.choice(outside); three = R.sample(inside, 3)
+        middle = lambda p: (T.stints[p][0][1] + T.stints[p][-1][2]) / 2
+        three = R.sample(inside, 3); when_ = sum(map(middle, three)) / 3
+        odd = R.choice(sorted(outside, key=lambda p: abs(middle(p) - when_))[:5])
         add("odd", level, f"Three of them have played for {team} in the IPL. Who hasn’t?", name(odd), f"{name(odd)} played for {join(list(dict.fromkeys(CITY[t] for t, *_ in T.stints[odd])))}.", mixed([name(p) for p in (odd, *three)]))
 hundreds = Counter(x["p"] for x in T.innings if x["runs"] >= 100); fives = Counter(x["p"] for x in T.spells if x["wickets"] >= 5)
 for level, n in ((EASY, 2), (MEDIUM, 2), (INSANE, 2)):
@@ -244,24 +235,58 @@ def level_for(i):
         big = has("chennai-super-kings", "mumbai-indians", "kolkata-knight-riders", "royal-challengers-bengaluru")
         return by(big and "-runs-" in i, "-runs-" in i or (big and "highest" not in i) or i == "team-highest-royal-challengers-bengaluru")
     raise ValueError(i)
+season_sixes = defaultdict(Counter)
+for x in T.innings: season_sixes[x["year"]][x["p"]] += x["sixes"]
+# Options for questions that the IPL data can't help with: the captains of that season, and players who were at that World Cup.
+CLOSE = {
+    "ipl-captain-2008": "Shane Warne;MS Dhoni;Yuvraj Singh;Virender Sehwag",
+    "ipl-captain-2010": "MS Dhoni;Sachin Tendulkar;Anil Kumble;Adam Gilchrist",
+    "ipl-captain-2011": "MS Dhoni;Daniel Vettori;Sachin Tendulkar;Gautam Gambhir",
+    "ipl-captain-2013": "Rohit Sharma;MS Dhoni;Rahul Dravid;Virat Kohli",
+    "ipl-captain-2015": "Rohit Sharma;MS Dhoni;Virat Kohli;Shane Watson",
+    "ipl-captain-2017": "Rohit Sharma;Steve Smith;Gautam Gambhir;David Warner",
+    "ipl-captain-2018": "MS Dhoni;Kane Williamson;Dinesh Karthik;Ajinkya Rahane",
+    "ipl-captain-2019": "Rohit Sharma;MS Dhoni;Shreyas Iyer;Kane Williamson",
+    "ipl-captain-2020": "Rohit Sharma;Shreyas Iyer;David Warner;Virat Kohli",
+    "ipl-captain-2021": "MS Dhoni;Eoin Morgan;Rishabh Pant;Virat Kohli",
+    "ipl-captain-2022": "Hardik Pandya;Sanju Samson;Faf du Plessis;KL Rahul",
+    "ipl-captain-2023": "MS Dhoni;Hardik Pandya;KL Rahul;Rohit Sharma",
+    "ipl-captain-2024": "Shreyas Iyer;Pat Cummins;Sanju Samson;Faf du Plessis",
+    "ipl-captain-2025": "Rajat Patidar;Shreyas Iyer;Shubman Gill;Hardik Pandya",
+    "ipl-captain-2026": "Rajat Patidar;Shubman Gill;Shreyas Iyer;Pat Cummins",
+    "odi-wc-best-2003": "Sachin Tendulkar;Sourav Ganguly;Ricky Ponting;Glenn McGrath",
+    "odi-wc-best-2011": "Yuvraj Singh;Sachin Tendulkar;Zaheer Khan;Tillakaratne Dilshan",
+    "odi-wc-best-2023": "Virat Kohli;Rohit Sharma;Mohammed Shami;Rachin Ravindra",
+    "t20-wc-best-2014": "Virat Kohli;R Ashwin;Imran Tahir;Samuel Badree",
+    "t20-wc-best-2016": "Virat Kohli;Joe Root;Jos Buttler;Tamim Iqbal",
+    "t20-wc-best-2024": "Jasprit Bumrah;Rohit Sharma;Arshdeep Singh;Rahmanullah Gurbaz",
+    "t20-wc-best-2026": "Sanju Samson;Abhishek Sharma;Suryakumar Yadav;Hardik Pandya",
+    "odi-wc-final-motm-2011": "MS Dhoni;Gautam Gambhir;Yuvraj Singh;Mahela Jayawardene",
+    "odi-wc-final-motm-2019": "Ben Stokes;Jos Buttler;Jofra Archer;Kane Williamson",
+    "odi-wc-final-motm-2023": "Travis Head;Marnus Labuschagne;Pat Cummins;Virat Kohli",
+    "t20-wc-final-motm-2007": "Irfan Pathan;Gautam Gambhir;RP Singh;Misbah-ul-Haq",
+    "t20-wc-final-motm-2024": "Virat Kohli;Hardik Pandya;Jasprit Bumrah;Heinrich Klaasen",
+    "t20-wc-final-motm-2026": "Jasprit Bumrah;Sanju Samson;Ishan Kishan;Abhishek Sharma",
+    "odi-wc-top-runs-2003": "Sachin Tendulkar;Sourav Ganguly;Ricky Ponting;Adam Gilchrist",
+    "odi-wc-top-runs-2019": "Rohit Sharma;David Warner;Shakib Al Hasan;Kane Williamson",
+    "odi-wc-top-runs-2023": "Virat Kohli;Rohit Sharma;Quinton de Kock;Rachin Ravindra",
+    "t20-wc-top-runs-2014": "Virat Kohli;Rohit Sharma;JP Duminy;Mahela Jayawardene",
+    "t20-wc-top-runs-2022": "Virat Kohli;Suryakumar Yadav;Jos Buttler;Kusal Mendis",
+}
 LANDS = ["India", "Australia", "England", "Pakistan", "Sri Lanka", "West Indies", "New Zealand", "South Africa"]
 def options_for(q):
     i, right = q["id"], q["answers"]; y = int(m[1]) if (m := re.search(r"(\d{4})$", i)) else 0
     family = {a for o in old if re.sub(r"-[^-]+$", "", o["id"]) == re.sub(r"-[^-]+$", "", i) for a in o["answers"]}
     if i.startswith("winner-"): pool = {t for m in T.matches if m["info"]["dates"][0][:4] == str(y) for t in m["info"]["teams"]}
     elif "-winner" in i or "final-lost" in i: pool = set(LANDS)
-    elif i.startswith(("orange-cap", "season-sixes")): pool = {N[p] for p, _ in sorted(((p, n) for (p, yy), n in T.season_runs.items() if yy == y and p in N), key=lambda x: -x[1])[:5]}
+    elif i in CLOSE: pool = set(CLOSE[i].split(";"))
+    elif i.startswith("season-sixes"): pool = {N[p] for p, _ in season_sixes[y].most_common(6) if p in N}
+    elif i.startswith("orange-cap"): pool = {N[p] for p, _ in sorted(((p, n) for (p, yy), n in T.season_runs.items() if yy == y and p in N), key=lambda x: -x[1])[:5]}
     elif i.startswith("purple-cap"): pool = {N[p] for p, _ in sorted(((p, n) for (p, yy), n in T.season_wickets.items() if yy == y and p in N), key=lambda x: -x[1])[:5]}
     elif i.startswith("final-award"): pool = {N[p] for c in T.cards if c["year"] == y and c["stage"] == "Final" for p, *_ in c["rows"] if p in star}
     elif i.startswith("team-runs"): pool = {N[p] for (p, t), n in T.team_runs.items() if t.lower().replace(" ", "-") in i and n >= 1500 and p in N}
     elif i.startswith("nickname"): pool = {"MS Dhoni", "Rohit Sharma", "Chris Gayle", "Virat Kohli", "Suresh Raina", "Shikhar Dhawan", "Rahul Dravid", "AB de Villiers", "Glenn Maxwell", "Sachin Tendulkar"}
     elif re.search("wc-(runs|wickets)(-india)?$", i): return None
-    elif "-wc-" in i and y <= 2011: pool = set("Sachin Tendulkar;Yuvraj Singh;MS Dhoni;Virender Sehwag;Ricky Ponting;Gautam Gambhir;Kumar Sangakkara".split(";"))
-    elif "-wc-" in i and y == 2026: pool = set("Abhishek Sharma;Suryakumar Yadav;Hardik Pandya;Ishan Kishan;Jasprit Bumrah;Sanju Samson".split(";"))
-    elif "-wc-" in i: pool = set("Virat Kohli;Rohit Sharma;David Warner;Jos Buttler;Kane Williamson;Glenn Maxwell;Quinton de Kock;".split(";")[:-1] + ["Babar Azam" if y >= 2019 else "AB de Villiers"])
-    elif i.startswith("ipl-captain"):
-        on = {N[p] for p in star if (p, y) in T.season_teams}
-        pool = on & (family | {"Virat Kohli", "Virender Sehwag", "Sachin Tendulkar", "Rahul Dravid", "Yuvraj Singh", "KL Rahul", "Sanju Samson", "Shubman Gill", "Pat Cummins"})
     else: pool = family
     pool = {re.sub("Royal Challengers Bengaluru$", "Royal Challengers Bangalore", x) if 0 < y < 2024 and "winner" in i else x for x in pool} - set(right)
     if len(pool) < 3: pool |= family - set(right)
@@ -274,8 +299,8 @@ for q in old:
 out = []
 for (kind, level), some in made.items():
     for q in some:
-        key = [q["ask"], q["answers"], q.get("trail"), q.get("card"), q.get("scene"), q.get("options") if kind == "odd" else 0]
-        if any(key == [o["ask"], o["answers"], o.get("trail"), o.get("card"), o.get("scene"), o.get("options") if kind == "odd" else 0] for o in out): continue
+        key = [q["ask"], q["answers"], q.get("trail"), q.get("card"), q.get("options") if kind == "odd" else 0]
+        if any(key == [o["ask"], o["answers"], o.get("trail"), o.get("card"), o.get("options") if kind == "odd" else 0] for o in out): continue
         # The name of a question stays the same when others come and go, so that the game still knows who has seen it.
         import hashlib; out.append({"id": f"{kind}-{hashlib.md5(json.dumps(key, sort_keys=True).encode()).hexdigest()[:8]}", **q})
 assert len({q["id"] for q in out}) == len(out)

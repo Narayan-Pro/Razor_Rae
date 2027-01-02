@@ -23,7 +23,7 @@ class Totals:
         for name in "runs sixes fours played wickets given awards ducks catches duels".split(): setattr(self, name, Counter())
         self.season_runs, self.season_wickets, self.team_runs, self.team_wickets = Counter(), Counter(), Counter(), Counter()
         self.stints, self.season_teams = lists(list), lists(set)
-        self.innings, self.spells, self.cards, self.chases = [], [], [], []
+        self.innings, self.spells, self.cards = [], [], []
         for m in self.matches: self.add(m)
 
     def add(self, m):
@@ -37,7 +37,7 @@ class Totals:
         main = [x for x in m["innings"] if not x.get("super_over")]
         for number, x in enumerate(main):
             team = x["team"]; other = next(t for t in info["teams"] if t != team)
-            bat, order, bowl, total, down, balls = {}, [], {}, 0, 0, []
+            bat, order, bowl, total, down = {}, [], {}, 0, 0
             for o in x["overs"]:
                 for d in o["deliveries"]:
                     extra, hit, who, by = d.get("extras", {}), d["runs"]["batter"], d["batter"], d["bowler"]
@@ -46,7 +46,7 @@ class Totals:
                     b = bat[who]; b.runs += hit; b.balls += "wides" not in extra
                     if not d["runs"].get("non_boundary"): b.fours += hit == 4; b.sixes += hit == 6
                     s = bowl.setdefault(by, [0, 0, 0]); s[1] += hit + extra.get("wides", 0) + extra.get("noballs", 0); s[2] += "wides" not in extra and "noballs" not in extra
-                    before = total; total += d["runs"]["total"]
+                    total += d["runs"]["total"]
                     for w in d.get("wickets", []):
                         kind = w["kind"]
                         if kind not in NOT_OUT: bat.setdefault(w["player_out"], Batting()).out = True; down += 1
@@ -55,7 +55,6 @@ class Totals:
                             for f in w.get("fielders", []):
                                 if not f.get("substitute"): self.catches[f["name"]] += 1
                         if kind == "caught and bowled": self.catches[by] += 1
-                    balls.append((o["over"], d, before))
             for p, b in bat.items():
                 self.runs[p] += b.runs; self.sixes[p] += b.sixes; self.fours[p] += b.fours
                 self.season_runs[p, year] += b.runs; self.team_runs[p, side(team)] += b.runs
@@ -65,6 +64,3 @@ class Totals:
                 self.wickets[p] += w; self.given[p] += r; self.season_wickets[p, year] += w; self.team_wickets[p, side(team and other)] += w
                 self.spells.append(dict(p=p, wickets=w, runs=r, balls=n, team=other, other=team, year=year, stage=stage, date=info["dates"][0]))
             self.cards.append(dict(team=team, other=other, year=year, stage=stage, total=total, down=down, rows=[(p, bat[p].runs, bat[p].balls, bat[p].out) for p in order], outcome=info["outcome"], date=info["dates"][0], first=number == 0))
-            if number == 1 and len(main) == 2 and "method" not in info["outcome"]:
-                target = x.get("target", {}).get("runs")
-                self.chases.append(dict(team=team, other=other, year=year, stage=stage, target=target, last=balls[-1], outcome=info["outcome"], overs=x.get("target", {}).get("overs"), date=info["dates"][0]))
