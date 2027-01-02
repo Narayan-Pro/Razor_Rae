@@ -1,4 +1,4 @@
-// The rules of the one-minute quiz, kept apart from the screen code so they can be tested.
+// The rules of a round of typed questions, as the story asks them, kept apart from the screen code so they can be tested.
 
 export interface Question {
   id: string;
@@ -13,7 +13,7 @@ export const RULES = {
   rightPoints: 1,
 };
 
-export type Outcome = "right" | "skipped" | "unanswered";
+export type Outcome = "right" | "skipped";
 
 export interface Turn {
   question: Question;
@@ -70,18 +70,8 @@ export function skip(round: Round, now: number): Round {
   return finishTurn(round, question, "skipped");
 }
 
-/** Adds the question that was on screen when time ran out, so its answer is shown too. */
-export function closeRound(round: Round): Round {
-  const question = currentQuestion(round);
-  return question ? finishTurn(round, question, "unanswered") : round;
-}
-
 export function count(round: Round, outcome: Outcome): number {
   return round.turns.filter((turn) => turn.outcome === outcome).length;
-}
-
-export function countMisses(round: Round): number {
-  return round.turns.reduce((sum, turn) => sum + turn.misses.length, 0);
 }
 
 export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {

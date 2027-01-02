@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { matchAny } from "../../shared/matchName";
 import {
-  answerRight, answerWrong, buildDeck, closeRound, count, countMisses, currentQuestion, isOver, RULES, skip,
+  answerRight, answerWrong, buildDeck, currentQuestion, isOver, RULES, skip,
   startRound, type Question,
 } from "./engine";
 import approved from "./questions.json";
@@ -23,7 +23,6 @@ describe("answering", () => {
     round = answerRight(round, 300);
     expect(round.turns.at(-1)).toMatchObject({ outcome: "right", misses: ["x"] });
     expect(round.misses).toEqual([]);
-    expect(countMisses(round)).toBe(1);
   });
 
   it("never goes below zero, however many tries are wrong", () => {
@@ -49,17 +48,10 @@ describe("ending", () => {
     expect(skip(round, RULES.roundMs)).toBe(round);
   });
 
-  it("keeps the question that was on screen when time ran out", () => {
-    const round = closeRound(answerWrong(startRound(deck, 0), "x", 100));
-    expect(round.turns).toEqual([{ question: deck[0], outcome: "unanswered", misses: ["x"] }]);
-    expect(count(round, "unanswered")).toBe(1);
-  });
-
   it("ends when the questions run out", () => {
     let round = startRound(deck, 0);
     for (const _ of deck) round = answerRight(round, 100);
     expect(isOver(round, 200)).toBe(true);
-    expect(closeRound(round)).toBe(round);
   });
 });
 

@@ -73,7 +73,7 @@ function movedPages(): Plugin {
     name: "moved-pages",
     generateBundle() {
       for (const old of ["quick", "arrange-in-order", "higher-or-lower", "one-minute-quiz", "name-them-all", "top-5"]) {
-        const to = old === "quick" ? QUICK : `${QUICK}#${old}`;
+        const to = old === "quick" ? QUICK : `${QUICK}#${old.replace("one-minute-quiz", "ten-balls")}`;
         this.emitFile({
           type: "asset",
           fileName: `${old}/index.html`,

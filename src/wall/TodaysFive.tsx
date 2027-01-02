@@ -56,7 +56,7 @@ function Next({ points, start }: { points: number[]; start: () => void }) {
       <Rounds points={points} />
       <h2>{points.length + 1}. {game.name}</h2>
       <p className="lead">{DAY_LEADS[game.id]}</p>
-      <button className="button go" autoFocus={!opening} onClick={start}>{game.id === "one-minute-quiz" ? "Start the clock" : "Play this one"}</button>
+      <button className="button go" autoFocus={!opening} onClick={start}>Play this one</button>
     </section>
   );
 }

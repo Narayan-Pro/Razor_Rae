@@ -4,25 +4,36 @@ import { pickFresh } from "../../shared/pick";
 import { load, save } from "../../shared/storage";
 import { throwBall } from "../../wall/ball";
 import { Tally, Wickets } from "../../wall/chalk";
-import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
+import { DAY_POINTS, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
+import { keepBest, levelName, seenKey, today as todays, type LevelId } from "../../wall/levels";
+import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
 import { effect } from "../../wall/sound";
 import { isComplete, RULES, score, startRound, tryName, type Condition, type Player, type Round } from "./engine";
+import { LISTS } from "./levels";
 
+const GAME = "name-them-all";
+
+/** Long enough for Today's five, where any five names will do. */
+const long = (lists: Condition[]) => lists.filter(({ players }) => players.length >= DAY_POINTS * 2);
+const DAY_LISTS = { easy: long(LISTS.easy), medium: long(LISTS.medium), insane: long(LISTS.insane) };
 /** In Today's five, three wrong names end the round. */
 const DAY_WICKETS = 3;
 const isDayOver = (round: Round) => round.found.length >= DAY_POINTS || round.misses.length >= DAY_WICKETS;
 
-export function NameThemAll({ conditions, today }: { conditions: Condition[]; today?: DayTurn }) {
-  const [round, setRound] = useState<Round | undefined>(() => today && startRound(takeTurns(conditions.filter(({ players }) => players.length >= DAY_POINTS * 2), today.day)));
+export function NameThemAll({ today }: { today?: DayTurn }) {
+  const [level, setLevel] = useState<LevelId>("easy");
+  const [round, setRound] = useState<Round | undefined>(() => today && startRound(todays(DAY_LISTS, today.day, 0).list));
   const [finished, setFinished] = useState(false);
 
-  function begin() {
+  function begin(level: LevelId) {
     effect("tap");
-    const seen = load<string[]>("names-seen", []);
-    const condition = pickFresh(conditions, seen);
-    save("names-seen", [...seen.filter((id) => id !== condition.id), condition.id]);
+    const key = seenKey(GAME, level);
+    const seen = load<string[]>(key, []);
+    const condition = pickFresh(LISTS[level], seen);
+    setLevel(level);
+    save(key, [...seen.filter((id) => id !== condition.id), condition.id]);
     setFinished(false);
     setRound(startRound(condition));
   }
@@ -34,12 +45,12 @@ export function NameThemAll({ conditions, today }: { conditions: Condition[]; to
 
   if (!round) {
     return (
-      <Intro game="name-them-all" rules={[[`+${RULES.namePoints}`, "for each player you name"], ["0", "for a wrong name, so keep guessing"], ["No clock", "so take all the time you need"]]}>
-        <button className="button go" onClick={begin}>Show me the list</button>
+      <Intro game={GAME} rules={[[`+${RULES.namePoints}`, "for each player you name"], ["0", "for a wrong name, so keep guessing"], ["No clock", "so take all the time you need"]]}>
+        <Levels game={GAME} pick={begin} />
       </Intro>
     );
   }
-  if (finished) return <Result round={round} onPlay={begin} today={today} />;
+  if (finished) return <Result round={round} level={level} onPlay={begin} today={today} />;
   return <Playing key={round.condition.id} start={round} onFinish={finish} today={today} />;
 }
 
@@ -114,7 +125,7 @@ function Playing({ start, onFinish, today }: { start: Round; onFinish: (round: R
   );
 }
 
-function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; today?: DayTurn }) {
+function Result({ round, level, onPlay, today }: { round: Round; level: LevelId; onPlay: (level: LevelId) => void; today?: DayTurn }) {
   const { condition, found, misses } = round;
   const key = `names-best-${condition.id}`;
   const [oldBest] = useState(() => load(key, 0));
@@ -123,10 +134,8 @@ function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; to
   const all = isComplete(round) || (!!today && found.length >= DAY_POINTS);
   useEffect(() => {
     effect(isBest || all ? "crowd" : "end");
-    if (isBest) {
-      save(key, found.length);
-      save("names-most", Math.max(load("names-most", 0), found.length));
-    }
+    if (isBest) save(key, found.length);
+    if (!today) keepBest(GAME, level, score(round));
   }, []);
   const rest = condition.players.filter((player) => !found.includes(player));
 
@@ -138,10 +147,11 @@ function Result({ round, onPlay, today }: { round: Round; onPlay: () => void; to
         {!today && (
           <p className="soft">
             {found.length} of {condition.players.length} named
-            {!isBest && oldBest > found.length && `, your best is ${oldBest}`}
+            {!isBest && oldBest > found.length && `, your best is ${oldBest}`}. {levelName(level)} level
           </p>
         )}
-        <Onward today={today} points={found.length} again={onPlay} label="Play another list" />
+        <Onward today={today} points={found.length} again={() => onPlay(level)} label="Play another list" />
+        {!today && <OtherLevels level={level} pick={onPlay} />}
       </div>
       <div>
         <h2>{condition.text}</h2>

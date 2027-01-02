@@ -3,11 +3,8 @@ import { useEffect, useRef, useSyncExternalStore, type ComponentType } from "rea
 import { createRoot } from "react-dom/client";
 import { ArrangeInOrder } from "../games/arrange-in-order/ArrangeInOrder";
 import { HigherOrLower } from "../games/higher-or-lower/HigherOrLower";
-import conditions from "../games/name-them-all/conditions.json";
 import { NameThemAll } from "../games/name-them-all/NameThemAll";
-import questions from "../games/quiz/questions.json";
-import { Quiz } from "../games/quiz/Quiz";
-import headings from "../games/top-5/headings.json";
+import { TenBalls } from "../games/ten-balls/TenBalls";
 import { Top5 } from "../games/top-5/Top5";
 import type { DayTurn } from "./day";
 import { Front } from "./Front";
@@ -25,16 +22,17 @@ import "./wall.css";
 const PLAY: Record<GameId, ComponentType<{ today?: DayTurn }>> = {
   "higher-or-lower": HigherOrLower,
   "arrange-in-order": ArrangeInOrder,
-  "one-minute-quiz": ({ today }) => <Quiz questions={questions} today={today} />,
-  "top-5": ({ today }) => <Top5 headings={headings} today={today} />,
-  "name-them-all": ({ today }) => <NameThemAll conditions={conditions} today={today} />,
+  "ten-balls": TenBalls,
+  "top-5": Top5,
+  "name-them-all": NameThemAll,
 };
 
+/** Ten Balls took the place of the one-minute quiz, and links to that still work. */
 function useAddress(): string {
   return useSyncExternalStore((changed) => {
     addEventListener("hashchange", changed);
     return () => removeEventListener("hashchange", changed);
-  }, () => location.hash.slice(1));
+  }, () => location.hash.slice(1).replace("one-minute-quiz", "ten-balls"));
 }
 
 function App() {

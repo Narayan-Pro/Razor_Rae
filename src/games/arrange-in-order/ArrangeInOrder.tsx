@@ -2,37 +2,48 @@ import { useEffect, useRef, useState } from "react";
 import { pickFresh } from "../../shared/pick";
 import { load, save } from "../../shared/storage";
 import { throwBall } from "../../wall/ball";
-import { takeTurns, type DayTurn } from "../../wall/day";
+import type { DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
+import { bestOf, keepBest, levelName, LEVELS, seenKey, today as todays, type LevelId } from "../../wall/levels";
+import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
 import { effect } from "../../wall/sound";
 import { CardList } from "../museum/CardList";
 import { total } from "../museum/higher";
-import { askTotal, check, inOrder, lockIn, ORDER_STATS, orderStat, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { askTotal, check, inOrder, lockIn, orderStat, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { LISTS } from "./lists";
 import { MOST_POINTS, SPOT_POINTS, spotsRight } from "./marks";
 
-const LISTS = ORDER_STATS.map((id) => ({ id }));
+const GAME = "arrange-in-order";
+const STATS = Object.fromEntries(LEVELS.map(({ id }) => [id, LISTS[id].stats])) as Record<LevelId, (typeof LISTS)[LevelId]["stats"]>;
 
 export function ArrangeInOrder({ today }: { today?: DayTurn }) {
   // Today's five gives only one try, so the second counts as taken.
-  const [shelf, setShelf] = useState<Shelf | undefined>(() => today && { ...shelfFor(takeTurns(ORDER_STATS, today.day), today.random), second: "taken" });
+  const [level, setLevel] = useState<LevelId>("easy");
+  const [shelf, setShelf] = useState<Shelf | undefined>(() => {
+    if (!today) return;
+    const { level, list } = todays(STATS, today.day, 1);
+    return { ...shelfFor(list, today.random, LISTS[level].spread), second: "taken" };
+  });
 
-  function begin() {
+  function begin(level: LevelId) {
     effect("tap");
-    const seen = load<string[]>("order-seen", []);
-    const { id } = pickFresh(LISTS, seen);
-    save("order-seen", [...seen.filter((one) => one !== id), id]);
-    setShelf(shelfFor(id));
+    const key = seenKey(GAME, level);
+    const seen = load<string[]>(key, []);
+    const { id } = pickFresh(STATS[level].map((id) => ({ id })), seen);
+    save(key, [...seen.filter((one) => one !== id), id]);
+    setLevel(level);
+    setShelf(shelfFor(id, undefined, LISTS[level].spread));
   }
 
   if (!shelf) {
     return (
-      <Intro game="arrange-in-order" rules={[[`+${SPOT_POINTS}`, `for every player in the right spot, so ${MOST_POINTS} for all five`], ["0", "for a wrong spot. Nothing is taken off"], ["2 tries", "at each list, and no clock"]]}>
-        <button className="button go" onClick={begin}>Write up the names</button>
+      <Intro game={GAME} rules={[[`+${SPOT_POINTS}`, `for every player in the right spot, so ${MOST_POINTS} for all five`], ["0", "for a wrong spot. Nothing is taken off"], ["2 tries", "at each list, and no clock"]]}>
+        <Levels game={GAME} pick={begin} unit=" perfect" />
       </Intro>
     );
   }
-  if (shelf.points !== null) return <Told shelf={shelf} next={begin} today={today} />;
+  if (shelf.points !== null) return <Told shelf={shelf} level={level} next={begin} today={today} />;
   return <Cards key={shelf.stat} shelf={shelf} change={setShelf} today={today} />;
 }
 
@@ -86,25 +97,26 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
   );
 }
 
-function Told({ shelf, next, today }: { shelf: Shelf; next: () => void; today?: DayTurn }) {
+function Told({ shelf, level, next, today }: { shelf: Shelf; level: LevelId; next: (level: LevelId) => void; today?: DayTurn }) {
   const { stat, names } = shelf;
   const right = inOrder(shelf);
   const spots = spotsRight(shelf);
   const points = spots * SPOT_POINTS;
   const perfect = points === MOST_POINTS;
-  const [before] = useState(() => load("order-perfect", 0));
+  const [before] = useState(() => bestOf(GAME, level) ?? 0);
   const count = before + Number(perfect && !today);
   useEffect(() => {
     effect(perfect ? "crowd" : "end");
-    if (count > before) save("order-perfect", count);
+    if (!today) keepBest(GAME, level, count);
   }, []);
   return (
     <section className="result">
       <div>
         <h1>{perfect ? "Every one in its place" : spots >= 3 ? "Nearly there" : "Here’s the right order"}</h1>
         <p className="final"><strong>{points}</strong> out of {MOST_POINTS}</p>
-        {!today && count > 0 && <p className="soft">You have put {count} {count === 1 ? "list" : "lists"} in perfect order.</p>}
-        <Onward today={today} points={spots} again={next} label="Next five" />
+        {!today && <p className="soft">{levelName(level)} level{count > 0 && `. You have put ${count} ${count === 1 ? "list" : "lists"} in perfect order`}</p>}
+        <Onward today={today} points={spots} again={() => next(level)} label="Next five" />
+        {!today && <OtherLevels level={level} pick={next} />}
       </div>
       <div>
         <h2>{orderStat(stat)}</h2>

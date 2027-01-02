@@ -71,7 +71,17 @@ export interface Game {
   used: string[];
   /** Wrong calls that will still be let off. */
   spare: number;
+  /** Which players the quick game uses. The story uses everybody. */
+  field?: Field;
 }
+/** Makes a game easier or harder. */
+export interface Field {
+  /** Only this many from the top of each list. */
+  top: number;
+  /** How far apart two totals are, as a share of the bigger one. */
+  gap: readonly [least: number, most: number];
+}
+const EVERYBODY: Field = { top: Infinity, gap: [HIGHER.gap, 1] };
 
 /** The players in a list whose total is one exact number. Only the first 40, so that they are names people know. */
 export function cards(stat: StatId): Card[] {
@@ -86,34 +96,35 @@ export function cards(stat: StatId): Card[] {
 
 const key = ({ stat, name }: Card) => `${stat}:${name}`;
 const pick = <T,>(list: readonly T[], random: () => number): T => list[Math.min(list.length - 1, Math.floor(random() * list.length))]!;
-const farApart = (a: Card, b: Card) => Math.abs(a.value - b.value) >= Math.max(a.value, b.value) * HIGHER.gap;
+const apart = (a: Card, b: Card) => Math.abs(a.value - b.value) / Math.max(a.value, b.value);
 
 /** Somebody new to compare: higher or lower with an even chance, so that neither call is always the safe one. */
-function rival(left: Card, used: readonly string[], random: () => number): Card | null {
-  const free = cards(left.stat).filter((card) => !used.includes(key(card)) && card.name !== left.name && farApart(card, left));
+function rival(left: Card, used: readonly string[], random: () => number, { top, gap }: Field): Card | null {
+  const free = cards(left.stat).slice(0, top).filter((card) => !used.includes(key(card)) && card.name !== left.name && apart(card, left) >= gap[0] && apart(card, left) <= gap[1]);
   const sides = [free.filter((card) => card.value > left.value), free.filter((card) => card.value < left.value)].filter((side) => side.length > 0);
   return sides.length > 0 ? pick(pick(sides, random), random) : null;
 }
 
 /** Two new players from the first list that still has them. */
-function freshPair(stats: StatId[], used: readonly string[], random: () => number): Pick<Game, "stats" | "left" | "next" | "wins"> {
+function freshPair(stats: StatId[], used: readonly string[], random: () => number, field: Field): Pick<Game, "stats" | "left" | "next" | "wins"> {
   for (let i = 0; i < stats.length; i++) {
     const order = [...stats.slice(i), ...stats.slice(0, i)];
-    const free = cards(order[0]!).filter((card) => !used.includes(key(card)));
+    const free = cards(order[0]!).slice(0, field.top).filter((card) => !used.includes(key(card)));
     // Not one of the biggest totals, who would only stay on until they retire.
     const starters = free.slice(Math.floor(free.length / 3));
     const left = starters.length > 0 ? pick(starters, random) : null;
-    const next = left && rival(left, used, random);
+    const next = left && rival(left, used, random, field);
     if (left && next) return { stats: order, left, next, wins: 0 };
   }
   throw new Error("Every player has been used");
 }
 
-/** "used" holds players who have been on lately, and who should wait. */
-export function newGame(topic: NumbersId, spare = 0, random: () => number = Math.random, lists: readonly StatId[] = NUMBERS[topic], used: readonly string[] = []): Game {
+/** A game from a topic of the story, or from any lists. "used" holds players who have been on lately, and who should wait. */
+export function newGame(from: NumbersId | readonly StatId[], spare = 0, random: () => number = Math.random, used: readonly string[] = [], field?: Field): Game {
+  const lists = typeof from === "string" ? NUMBERS[from] : from;
   const stats = lists.map((stat) => ({ stat, at: random() })).sort((a, b) => a.at - b.at).map(({ stat }) => stat);
-  const pair = freshPair(stats, used, random);
-  return { ...pair, called: null, turns: [], used: [...used, key(pair.left), key(pair.next)], spare };
+  const pair = freshPair(stats, used, random, field ?? EVERYBODY);
+  return { ...pair, called: null, turns: [], used: [...used, key(pair.left), key(pair.next)], spare, ...(field && { field }) };
 }
 
 export const rightCalls = (game: Game) => game.turns.filter((turn) => turn.right).length;
@@ -144,9 +155,10 @@ export function secondTry(game: Game, random: () => number = Math.random): Game 
 export function nextPlayer(game: Game, random: () => number = Math.random): Game {
   if (!game.called || isDone(game)) return game;
   const { card, wins, retires } = winner(game);
-  const next = retires ? null : rival(card, game.used, random);
+  const field = game.field ?? EVERYBODY;
+  const next = retires ? null : rival(card, game.used, random, field);
   if (next) return { ...game, left: card, wins, next, called: null, used: [...game.used, key(next)] };
-  const pair = freshPair([...game.stats.slice(1), game.stats[0]!], game.used, random);
+  const pair = freshPair([...game.stats.slice(1), game.stats[0]!], game.used, random, field);
   return { ...game, ...pair, called: null, used: [...game.used, key(pair.left), key(pair.next)] };
 }
 

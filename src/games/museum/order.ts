@@ -1,6 +1,6 @@
 // Arrange in Order: five players to put in order, fewest first. Every two players the right way round earn a point, so
 // five players make ten. Kept apart from the screen so it can be tested.
-import { cards, total } from "./higher";
+import { cards, statName, total, type StatId } from "./higher";
 import totals from "./totals.json";
 
 /** Change these numbers to change the balance. */
@@ -25,8 +25,9 @@ const STATS = {
   "test-catches": "Catches in Tests",
   "test-wickets-500": "Test wickets",
 };
-export type OrderStat = keyof typeof STATS;
-export const ORDER_STATS = Object.keys(STATS) as OrderStat[];
+type StoryStat = keyof typeof STATS;
+/** The quick game can use every list of Higher or Lower too. */
+export type OrderStat = StoryStat | StatId;
 export const ORDER_TOPICS = {
   "order-ipl": { name: "The IPL", about: "Runs for CSK, sixes or wickets", stats: ["ipl-runs-csk", "ipl-sixes-200", "ipl-wickets-150"] },
   "order-runs": { name: "Big scorers", about: "Runs in ODIs or Tests", stats: ["odi-runs-10000", "test-runs-10000"] },
@@ -34,7 +35,7 @@ export const ORDER_TOPICS = {
 } as const;
 export type OrderId = keyof typeof ORDER_TOPICS;
 export const ORDER_IDS = Object.keys(ORDER_TOPICS) as OrderId[];
-export const orderStat = (stat: OrderStat): string => STATS[stat];
+export const orderStat = (stat: OrderStat): string => STATS[stat as StoryStat] ?? statName(stat as StatId).replace(/^./, (first) => first.toUpperCase());
 export const orderTopic = (stat: OrderStat): OrderId => ORDER_IDS.find((id) => (ORDER_TOPICS[id].stats as readonly string[]).includes(stat))!;
 
 /** Still playing Tests, so their totals there can overtake somebody else's. */
@@ -46,7 +47,7 @@ interface Player {
 }
 export function pool(stat: OrderStat): Player[] {
   if (stat === "ipl-runs-csk" || stat === "test-catches") return (totals[stat].players as [string, number][]).map(([name, value]) => ({ name, value }));
-  return cards(stat).filter(({ name }) => !stat.startsWith("test") || !PLAYING.includes(name)).map(({ name, value }) => ({ name, value }));
+  return cards(stat as StatId).filter(({ name }) => !stat.startsWith("test") || !PLAYING.includes(name)).map(({ name, value }) => ({ name, value }));
 }
 export const valueOf = (stat: OrderStat, name: string): number => pool(stat).find((player) => player.name === name)!.value;
 
@@ -69,7 +70,13 @@ function shuffle<T>(list: readonly T[], random: () => number): T[] {
   return list.map((one) => ({ one, at: random() })).sort((a, b) => a.at - b.at).map(({ one }) => one);
 }
 
-const farApart = (a: Player, b: Player) => Math.abs(a.value - b.value) >= Math.max(a.value, b.value) * ORDER.gap;
+const farApart = (a: Player, b: Player, gap: number) => Math.abs(a.value - b.value) >= Math.max(a.value, b.value) * gap;
+/** Makes the five easier or harder: how far apart two totals are, and how many neighbours on the list the five come from. */
+export interface Spread {
+  gap: number;
+  top?: number;
+  near?: number;
+}
 
 /** How many of the ten pairs are the right way round. */
 export function pairsRight(stat: OrderStat, names: readonly string[]): number {
@@ -83,11 +90,16 @@ export function newShelf(topic: OrderId, random: () => number = Math.random): Sh
 }
 
 /** Five players from one list, in a mixed order that is never close to right. */
-export function shelfFor(stat: OrderStat, random: () => number = Math.random): Shelf {
+export function shelfFor(stat: OrderStat, random: () => number = Math.random, { gap, top, near }: Spread = { gap: ORDER.gap }): Shelf {
+  const all = pool(stat).slice(0, top);
   let five: Player[] = [];
-  while (five.length < ORDER.players) {
+  for (let tries = 0; five.length < ORDER.players; tries++) {
     five = [];
-    for (const player of shuffle(pool(stat), random)) if (five.length < ORDER.players && five.every((one) => farApart(one, player))) five.push(player);
+    // A short list may not have five players that far apart. Then they come a little closer.
+    const least = gap * 0.9 ** Math.floor(tries / 40);
+    // Only the quick game asks for neighbours, so the story draws the same five as ever.
+    const from = near ? Math.floor(random() * Math.max(1, all.length - near + 1)) : 0;
+    for (const player of shuffle(near ? all.slice(from, from + near) : all, random)) if (five.length < ORDER.players && five.every((one) => farApart(one, player, least))) five.push(player);
   }
   let names = five.map(({ name }) => name);
   // Turned round, a lucky start becomes an unlucky one.

@@ -1,18 +1,28 @@
 // The quick game of Higher or Lower: it goes on until three calls are wrong. The rules for two players come from the story's game.
-import { makeCall, newGame, nextPlayer, type Call, type Game, type NumbersId, type StatId } from "../museum/higher";
+import type { LevelId } from "../../wall/levels";
+import { makeCall, newGame, nextPlayer, type Call, type Field, type Game, type StatId } from "../museum/higher";
 
 /** Change these numbers to change the game's balance. */
 export const RULES = { lives: 3 };
 
-/** Lists that are long enough to play again and again. */
-export const LISTS: Record<NumbersId, StatId[]> = {
-  ipl: ["ipl-runs", "ipl-sixes", "ipl-fours", "ipl-matches", "ipl-best-score", "ipl-awards", "ipl-ducks", "ipl-catches"],
-  takers: ["ipl-wickets", "ipl-season-wickets", "ipl-runs-given", "odi-wickets-300", "test-wickets-500"],
-  legends: ["odi-runs-10000", "test-runs-10000", "tests-100", "odis-300"],
+/** The lists of each level, which players come from them, and how far apart two totals are. */
+export const LISTS: Record<LevelId, { stats: StatId[]; field: Field }> = {
+  easy: {
+    stats: ["ipl-runs", "ipl-sixes", "ipl-fours", "ipl-matches", "ipl-wickets", "ipl-awards", "odi-runs-10000", "odi-wickets-300", "test-wickets-500"],
+    field: { top: 30, gap: [0.2, 1] },
+  },
+  medium: {
+    stats: ["ipl-runs", "ipl-sixes", "ipl-fours", "ipl-matches", "ipl-wickets", "ipl-awards", "ipl-best-score", "ipl-catches", "test-runs-10000", "odi-runs-10000", "odi-wickets-300", "odis-300"],
+    field: { top: 50, gap: [0.07, 0.4] },
+  },
+  insane: {
+    stats: ["ipl-runs", "ipl-sixes", "ipl-fours", "ipl-matches", "ipl-wickets", "ipl-ducks", "ipl-catches", "ipl-best-score", "ipl-season-wickets", "ipl-runs-given", "tests-100", "odis-300"],
+    field: { top: 80, gap: [0.03, 0.14] },
+  },
 };
 
 export interface Run {
-  topic: NumbersId;
+  level: LevelId;
   game: Game;
   right: number;
   wrong: number;
@@ -20,9 +30,9 @@ export interface Run {
   calls?: number;
 }
 
-/** "seen" holds the players from earlier games. Nobody comes back until everybody in the topic has had a turn. */
-export function startRun(topic: NumbersId, random?: () => number, calls?: number, seen: readonly string[] = []): Run {
-  const begin = (used: readonly string[]): Run => ({ topic, game: newGame(topic, 0, random, LISTS[topic], used), right: 0, wrong: 0, calls });
+/** "seen" holds the players from earlier games. Nobody comes back until everybody in the level has had a turn. */
+export function startRun(level: LevelId, random?: () => number, calls?: number, seen: readonly string[] = []): Run {
+  const begin = (used: readonly string[]): Run => ({ level, game: newGame(LISTS[level].stats, 0, random, used, LISTS[level].field), right: 0, wrong: 0, calls });
   try {
     return begin(seen);
   } catch {

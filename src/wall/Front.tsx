@@ -1,20 +1,15 @@
-import { bestKey } from "../games/higher-or-lower/HigherOrLower";
-import { QUIZ_BEST } from "../games/quiz/Quiz";
-import { load } from "../shared/storage";
 import { Drawing } from "./chalk";
 import { dayNumber, isDone, MOST, readToday, sum } from "./day";
 import { GAMES, type GameId } from "./games";
+import { minus } from "./LevelButtons";
+import { bestOf, hardest } from "./levels";
 import { NAME } from "./name";
 
-/** What the player has managed so far, or nothing for a game that has not been played. */
-const BEST: Record<GameId, () => string | null> = {
-  "higher-or-lower": () => best(Math.max(...(["ipl", "takers", "legends"] as const).map((topic) => load(bestKey(topic), 0)))),
-  "arrange-in-order": () => (load("order-perfect", 0) > 0 ? `${load("order-perfect", 0)} perfect` : null),
-  "one-minute-quiz": () => best(load(QUIZ_BEST, 0)),
-  "top-5": () => best(load("top5-best", 0)),
-  "name-them-all": () => best(load("names-most", 0)),
-};
-const best = (score: number) => (score > 0 ? `best ${score}` : null);
+/** The best score on the hardest level played so far. */
+function best(game: GameId): string {
+  const level = hardest(game);
+  return level ? `${level.name}: ${minus(bestOf(game, level.id)!)}` : "new!";
+}
 
 export function Front() {
   const today = readToday(dayNumber(new Date()));
@@ -37,7 +32,7 @@ export function Front() {
               <Drawing of={id} />
               <strong>{name}</strong>
               <span>{pitch}</span>
-              <em>{BEST[id]() ?? "new!"}</em>
+              <em>{best(id)}</em>
             </a>
           </li>
         ))}

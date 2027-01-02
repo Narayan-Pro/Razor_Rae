@@ -492,26 +492,37 @@ h2 {
   font-size: 1.75rem;
 }
 
-.topics {
+.levels {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
-.topic {
+.level {
   display: grid;
   gap: 4px;
   font-size: 1.5rem;
 }
 
-.topic:nth-child(1) { color: var(--blue); }
-.topic:nth-child(2) { color: var(--orange); }
-.topic:nth-child(3) { color: var(--green); }
+.button.easy { color: var(--green); }
+.button.medium { color: var(--blue); }
+.button.insane { color: var(--orange); }
 
-.topic span {
+.level span {
   color: var(--white);
   font: 400 1.3125rem/1.1 "Patrick Hand", cursive;
   -webkit-text-stroke: 0.45px;
+}
+
+.level em {
+  color: var(--yellow);
+  font: 400 1.1875rem/1.1 "Patrick Hand", cursive;
+}
+
+.other-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 /* Keeping score */
@@ -534,10 +545,6 @@ h2 {
 
 .scores > :last-child {
   margin-left: auto;
-}
-
-.late [role="timer"] {
-  color: var(--red);
 }
 
 .tally {
@@ -587,32 +594,6 @@ h2 {
   transition: transform 0.4s cubic-bezier(0.5, 0, 0.9, 0.6);
 }
 
-/* A chalk line that is rubbed out as the time goes. */
-.fuse {
-  height: 6px;
-  margin-top: -6px;
-}
-
-.fuse i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--yellow);
-  transform-origin: left;
-}
-
-.late + .fuse i {
-  background: var(--red);
-}
-
-/* The quiz keeps its answer box in one place, whatever the question. */
-.question {
-  display: grid;
-  align-content: center;
-  min-height: 2.3em;
-}
-
-.question,
 .play h1 {
   text-wrap: pretty;
 }
@@ -933,6 +914,165 @@ h2 {
   gap: 10px 20px;
 }
 
+/* Ten Balls */
+
+.kind {
+  color: var(--yellow);
+  font: 400 1.625rem/1.1 "Permanent Marker", cursive;
+  -webkit-text-stroke: 0;
+}
+
+.over-marks {
+  display: flex;
+  gap: 8px;
+}
+
+.over-marks li {
+  display: grid;
+  flex: 0 1 2.125rem;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px solid rgb(255 253 246 / 0.5);
+  border-radius: 50% 46% 52% 48%;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.over-marks .now { border-color: var(--yellow); background: rgb(255 226 89 / 0.25); }
+.over-marks .right { color: var(--green); border-color: var(--green); }
+.over-marks .wrong { color: var(--red); border-color: var(--red); }
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 46px;
+}
+
+.trail li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 16px;
+  border: 3px solid var(--blue);
+  border-radius: var(--drawn);
+}
+
+.trail li:nth-child(3n + 2) { border-color: var(--pink); }
+.trail li:nth-child(3n) { border-color: var(--green); }
+
+.trail li + li::before {
+  content: "→";
+  position: absolute;
+  top: 50%;
+  left: -38px;
+  font-size: 2rem;
+  transform: translateY(-50%);
+}
+
+.scene {
+  display: grid;
+  gap: 4px;
+  padding: 12px 20px;
+  border: 4px solid var(--blue);
+  border-radius: var(--drawn);
+}
+
+.scene .big {
+  color: var(--yellow);
+  font: 400 1.75rem/1.15 "Permanent Marker", cursive;
+  -webkit-text-stroke: 0;
+}
+
+.clues {
+  display: grid;
+  gap: 8px;
+}
+
+.clues li {
+  padding-left: 1.4em;
+  font-size: 1.5rem;
+  text-indent: -1.4em;
+}
+
+.clues li::before {
+  content: "–";
+  display: inline-block;
+  width: 1.4em;
+  color: var(--yellow);
+  text-indent: 0;
+}
+
+.scorecard {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scorecard caption {
+  padding-bottom: 6px;
+  color: var(--blue);
+  text-align: left;
+}
+
+.scorecard th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.scorecard td {
+  padding: 5px 0;
+  border-top: 3px solid rgb(255 253 246 / 0.45);
+  font: 400 1.5rem/1.15 "Permanent Marker", cursive;
+  -webkit-text-stroke: 0;
+}
+
+.scorecard th + th,
+.scorecard td + td {
+  width: 5.5rem;
+  text-align: right;
+}
+
+.scorecard .gap td {
+  color: var(--yellow);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.options .button {
+  min-height: 62px;
+}
+
+.options .button:disabled { opacity: 0.5; }
+.options .yes:disabled { color: var(--green); opacity: 1; }
+.options .no:disabled { color: var(--red); opacity: 1; text-decoration: line-through 3px; }
+
+.outcome {
+  display: grid;
+  gap: 8px;
+}
+
+.outcome .word {
+  font: 400 1.75rem/1.1 "Permanent Marker", cursive;
+  -webkit-text-stroke: 0;
+}
+
+.outcome.right .word { color: var(--green); }
+.outcome.wrong .word { color: var(--red); }
+
+.points {
+  margin-left: 14px;
+  color: var(--yellow);
+}
+
+.outcome .go {
+  justify-self: start;
+  min-width: 15rem;
+  scroll-margin-bottom: 16px;
+}
+
 /* The end of a game: the score on one side, and the answers on the other. */
 
 .result {
@@ -947,12 +1087,12 @@ h2 {
   min-width: 0;
 }
 
-.result .topics {
-  grid-template-columns: minmax(0, 1fr);
+.result > :only-child {
+  grid-column: 1 / -1;
 }
 
-/* A long list gets a wall without the pavement, so that nothing is in its way. */
-.wall:has(.long) .bricks {
+/* A long list and a full question get a wall without the pavement, so that nothing is in their way. */
+.wall:has(.long, .ten) .bricks {
   height: 155lvh;
   object-position: 50% 0;
 }
@@ -1139,7 +1279,7 @@ h2 {
     object-fit: fill;
   }
 
-  .wall:has(.long) .bricks {
+  .wall:has(.long, .ten) .bricks {
     object-fit: cover;
   }
 
@@ -1292,7 +1432,7 @@ h2 {
     font-size: 1.375rem;
   }
 
-  .topics {
+  .levels {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
@@ -1302,7 +1442,7 @@ h2 {
     font-size: 1.375rem;
   }
 
-  .topic {
+  .level {
     gap: 0;
   }
 
@@ -1342,8 +1482,59 @@ h2 {
     height: 36px;
   }
 
-  .question {
-    min-height: 3.4em;
+  .other-levels .button {
+    flex: 1;
+  }
+
+  .over-marks {
+    gap: 5px;
+  }
+
+  .kind {
+    font-size: 1.375rem;
+  }
+
+  .trail {
+    display: grid;
+    gap: 26px;
+  }
+
+  .trail li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 5px 14px;
+  }
+
+  .trail li + li::before {
+    content: "↓";
+    top: -15px;
+    left: 20px;
+    font-size: 1.375rem;
+  }
+
+  .scene .big,
+  .outcome .word {
+    font-size: 1.5rem;
+  }
+
+  .scorecard td {
+    font-size: 1.25rem;
+  }
+
+  .scorecard th + th,
+  .scorecard td + td {
+    width: 4rem;
+  }
+
+  .options .button {
+    min-height: 58px;
+    padding: 6px 8px;
+    font-size: 1.25rem;
+  }
+
+  .outcome .go {
+    justify-self: stretch;
   }
 
   .answer {
@@ -1474,10 +1665,6 @@ h2 {
   .play h1 {
     font-size: 1.375rem;
   }
-
-  .question {
-    min-height: 0;
-  }
 }
 
 /* A phone on its side */
@@ -1584,10 +1771,6 @@ h2 {
     padding-bottom: 28px;
   }
 
-  .question {
-    min-height: 2.2em;
-  }
-
   .intro .drawing {
     width: 3rem;
   }
@@ -1601,7 +1784,7 @@ h2 {
   }
 
   .rules,
-  .topics {
+  .levels {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px 14px;
   }
@@ -1621,8 +1804,50 @@ h2 {
     font-size: 1.25rem;
   }
 
-  .topic span {
+  .level span {
     font-size: 1.0625rem;
+  }
+
+  .level em {
+    font-size: 1.0625rem;
+  }
+
+  .kind {
+    font-size: 1.25rem;
+  }
+
+  /* The balls sit in the same row as the score. */
+  .over-marks {
+    width: 17rem;
+    margin: -38px auto 0;
+    gap: 4px;
+  }
+
+  .over-marks li {
+    font-size: 0.9375rem;
+  }
+
+  .options .button {
+    min-height: 44px;
+  }
+
+  .trail li {
+    padding: 4px 12px;
+  }
+
+  .scene {
+    padding: 6px 16px;
+  }
+
+  .scene .big,
+  .outcome .word,
+  .clues li {
+    font-size: 1.25rem;
+  }
+
+  .scorecard td {
+    padding: 2px 0;
+    font-size: 1.125rem;
   }
 
   .scores {

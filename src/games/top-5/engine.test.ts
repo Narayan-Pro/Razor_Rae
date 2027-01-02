@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import facts from "./facts.json";
 import approved from "./headings.json";
+import { HEADINGS } from "./levels";
 import { askHint, isComplete, isOver, livesLeft, RULES, score, startRound, tryName, type Heading, type Round } from "./engine";
 import { plain } from "../../shared/matchName";
 
@@ -67,6 +68,10 @@ describe("headings", () => {
     expect(new Set(headings.map((h) => h.id)).size).toBe(headings.length);
     expect(new Set(headings.map((h) => h.stat + h.scope)).size).toBe(headings.length);
     for (const h of headings) expect([h.id, h.places.length]).toEqual([h.id, 5]);
+  });
+
+  it("are spread over the levels", () => {
+    for (const level of Object.values(HEADINGS)) expect(level.length).toBeGreaterThanOrEqual(18);
   });
 
   it("accept every player by full name", () => {

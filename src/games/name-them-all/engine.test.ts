@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import approved from "./conditions.json";
 import { isComplete, RULES, score, startRound, tryName, type Condition } from "./engine";
+import { LISTS } from "./levels";
 
 const condition: Condition = {
   id: "test",
@@ -42,7 +42,12 @@ describe("Name Them All", () => {
 });
 
 describe("approved conditions", () => {
-  const conditions: Condition[] = approved;
+  const conditions: Condition[] = Object.values(LISTS).flat();
+
+  it("are spread over the levels", () => {
+    expect(conditions.length).toBe(32);
+    for (const lists of Object.values(LISTS)) expect(lists.length).toBeGreaterThanOrEqual(9);
+  });
 
   it("have their own ids", () => {
     expect(new Set(conditions.map((c) => c.id)).size).toBe(conditions.length);

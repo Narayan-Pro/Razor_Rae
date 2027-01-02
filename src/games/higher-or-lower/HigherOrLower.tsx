@@ -2,61 +2,44 @@ import { useEffect, useRef, useState } from "react";
 import { load, save } from "../../shared/storage";
 import { throwBall } from "../../wall/ball";
 import { Tally, Wickets } from "../../wall/chalk";
-import { DAY_POINTS, takeTurns, type DayTurn } from "../../wall/day";
+import { DAY_POINTS, type DayTurn } from "../../wall/day";
 import { Intro } from "../../wall/Intro";
+import { bestOf, keepBest, levelName, LEVELS, seenKey, type LevelId } from "../../wall/levels";
+import { Levels, OtherLevels } from "../../wall/LevelButtons";
 import { Onward } from "../../wall/Onward";
 import { effect } from "../../wall/sound";
-import { HIGHER, NUMBERS, statName, total, winner, type Call, type NumbersId } from "../museum/higher";
+import { HIGHER, statName, total, winner, type Call } from "../museum/higher";
 import { Arrow, Player } from "../museum/Versus";
 import { call, goOn, isOver, livesLeft, RULES, startRun, type Run } from "./engine";
 
-const TOPICS: { id: NumbersId; name: string; about: string }[] = [
-  { id: "ipl", name: "The IPL", about: "Runs, sixes, catches, ducks and more" },
-  { id: "takers", name: "Wicket takers", about: "Bowlers in the IPL, ODIs and Tests" },
-  { id: "legends", name: "Legends", about: "Big totals in ODIs and Tests" },
-];
+const GAME = "higher-or-lower";
 const YES = ["That’s out of the park!", "Right you are.", "Lovely shot.", "Yes! Right off the middle."];
 const NO = ["No. That’s hit the stumps.", "Edged, and caught behind.", "That one went straight past the bat."];
-const seenKey = (topic: NumbersId) => `higher-seen-${topic}`;
-export const bestKey = (topic: NumbersId) => `higher-best-${topic}`;
 
 export function HigherOrLower({ today }: { today?: DayTurn }) {
-  const [run, setRun] = useState<Run | undefined>(() => today && startRun(takeTurns(Object.keys(NUMBERS) as NumbersId[], today.day), today.random, DAY_POINTS));
+  const [run, setRun] = useState<Run | undefined>(() => today && startRun(LEVELS[today.day % LEVELS.length]!.id, today.random, DAY_POINTS));
   const [finished, setFinished] = useState(false);
 
-  function begin(topic: NumbersId) {
+  function begin(level: LevelId) {
     effect("tap");
     setFinished(false);
-    setRun(startRun(topic, undefined, undefined, load<string[]>(seenKey(topic), [])));
+    setRun(startRun(level, undefined, undefined, load<string[]>(seenKey(GAME, level), [])));
   }
 
   // Remember who has been on, so that the next game brings on other players.
   useEffect(() => {
-    if (run && !today) save(seenKey(run.topic), run.game.used);
+    if (run && !today) save(seenKey(GAME, run.level), run.game.used);
   }, [run?.game.used]);
 
   if (!run) {
     return (
-      <Intro game="higher-or-lower" rules={[["+1", "for every right call"], [`${RULES.lives} wickets`, "and you lose one for a wrong call"], [`${HIGHER.retiresAfter} wins`, "in a row, and a player retires"]]}>
-        <Topics label="Which numbers do you know best?" pick={begin} />
+      <Intro game={GAME} rules={[["+1", "for every right call"], [`${RULES.lives} wickets`, "and you lose one for a wrong call"], [`${HIGHER.retiresAfter} wins`, "in a row, and a player retires"]]}>
+        <Levels game={GAME} pick={begin} />
       </Intro>
     );
   }
   if (finished) return <Result run={run} again={begin} today={today} />;
   return <Playing run={run} change={setRun} finish={() => setFinished(true)} random={today?.random} />;
-}
-
-function Topics({ label, pick }: { label: string; pick: (topic: NumbersId) => void }) {
-  return (
-    <>
-      <h2 id="topics">{label}</h2>
-      <div className="topics" role="group" aria-labelledby="topics">
-        {TOPICS.map(({ id, name, about }) => (
-          <button key={id} className="button topic" onClick={() => pick(id)}><strong>{name}</strong><span>{about}</span></button>
-        ))}
-      </div>
-    </>
-  );
 }
 
 function Playing({ run, change, finish, random }: { run: Run; change: (run: Run) => void; finish: () => void; random?: () => number }) {
@@ -113,13 +96,13 @@ function Playing({ run, change, finish, random }: { run: Run; change: (run: Run)
   );
 }
 
-function Result({ run, again, today }: { run: Run; again: (topic: NumbersId) => void; today?: DayTurn }) {
-  const [oldBest] = useState(() => load(bestKey(run.topic), 0));
-  const isBest = !today && run.right > oldBest;
+function Result({ run, again, today }: { run: Run; again: (level: LevelId) => void; today?: DayTurn }) {
+  const [before] = useState(() => bestOf(GAME, run.level) ?? 0);
+  const isBest = !today && run.right > before;
   const all = today && run.right === DAY_POINTS;
   useEffect(() => {
     effect(isBest || all ? "crowd" : "end");
-    if (isBest) save(bestKey(run.topic), run.right);
+    if (!today) keepBest(GAME, run.level, run.right);
   }, []);
   return (
     <section className="result">
@@ -127,10 +110,10 @@ function Result({ run, again, today }: { run: Run; again: (topic: NumbersId) => 
         <h1>{all ? "Every call right" : today ? "That’s five calls" : isBest ? "Your best run yet" : "That’s the last wicket"}</h1>
         <p className="final"><strong>{run.right}</strong> {run.right === 1 ? "right call" : "right calls"}</p>
         <Tally count={run.right} />
-        {!today && <p className="soft">{TOPICS.find(({ id }) => id === run.topic)!.name}{!isBest && oldBest > 0 && `. Your best is ${oldBest}.`}</p>}
-        <Onward today={today} points={run.right} again={() => again(run.topic)} label="Play again" />
+        {!today && <p className="soft">{levelName(run.level)} level{!isBest && before > 0 && `. Your best is ${before}`}</p>}
+        <Onward today={today} points={run.right} again={() => again(run.level)} label="Play again" />
+        {!today && <OtherLevels level={run.level} pick={again} />}
       </div>
-      {!today && <div><Topics label="Or choose your numbers" pick={again} /></div>}
     </section>
   );
 }
