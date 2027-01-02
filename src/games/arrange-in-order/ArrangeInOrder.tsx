@@ -8,7 +8,8 @@ import { Onward } from "../../wall/Onward";
 import { effect } from "../../wall/sound";
 import { CardList } from "../museum/CardList";
 import { total } from "../museum/higher";
-import { askTotal, check, inOrder, lockIn, ORDER, ORDER_STATS, orderStat, PAIRS, pairsRight, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { askTotal, check, inOrder, lockIn, ORDER_STATS, orderStat, shelfFor, tryAgain, valueOf, type Shelf } from "../museum/order";
+import { MOST_POINTS, SPOT_POINTS, spotsRight } from "./marks";
 
 const LISTS = ORDER_STATS.map((id) => ({ id }));
 
@@ -26,7 +27,7 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
 
   if (!shelf) {
     return (
-      <Intro game="arrange-in-order" rules={[[`+${ORDER.pairPoints}`, `for every two players the right way round, up to ${PAIRS * ORDER.pairPoints}`], [`−${ORDER.hintCost}`, "to see one player’s total"], ["2 tries", "at each list, and no clock"]]}>
+      <Intro game="arrange-in-order" rules={[[`+${SPOT_POINTS}`, `for every player in the right spot, so ${MOST_POINTS} for all five`], ["0", "for a wrong spot. Nothing is taken off"], ["2 tries", "at each list, and no clock"]]}>
         <button className="button go" onClick={begin}>Write up the names</button>
       </Intro>
     );
@@ -37,11 +38,12 @@ export function ArrangeInOrder({ today }: { today?: DayTurn }) {
 
 function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) => void; today?: DayTurn }) {
   const { stat, names, hinted, second } = shelf;
+  const points = spotsRight(shelf) * SPOT_POINTS;
   const title = useRef<HTMLHeadingElement>(null);
 
   function done() {
     const next = check(shelf);
-    const good = pairsRight(stat, names) === PAIRS;
+    const good = points === MOST_POINTS;
     effect(good ? "right" : "wrong");
     if (good) throwBall(title.current);
     change(next);
@@ -55,7 +57,7 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
           <ol className="cards told">
             {names.map((name, i) => <li key={name}><span className="place">{i + 1}</span><span className="told-name">{name}</span></li>)}
           </ol>
-          <p role="status" className="verdict"><strong>{pairsRight(stat, names)} out of {PAIRS}.</strong> Not quite. You have one more try.</p>
+          <p role="status" className="verdict"><strong>{points} out of {MOST_POINTS}.</strong> Not quite. You have one more try.</p>
           <div className="buttons pair">
             <button className="button go" autoFocus onClick={() => (effect("tap"), change(tryAgain(shelf)))}>Move them again</button>
             <button className="button stop" onClick={() => (effect("tap"), change(lockIn(shelf)))}>Show the answer</button>
@@ -74,7 +76,7 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
                   change(askTotal(shelf));
                 }}
               >
-                Show one total (−{ORDER.hintCost})
+                Show one total
               </button>
             )}
           </div>
@@ -85,10 +87,11 @@ function Cards({ shelf, change, today }: { shelf: Shelf; change: (shelf: Shelf) 
 }
 
 function Told({ shelf, next, today }: { shelf: Shelf; next: () => void; today?: DayTurn }) {
-  const { stat, names, points } = shelf;
+  const { stat, names } = shelf;
   const right = inOrder(shelf);
-  const pairs = pairsRight(stat, names);
-  const perfect = pairs === PAIRS;
+  const spots = spotsRight(shelf);
+  const points = spots * SPOT_POINTS;
+  const perfect = points === MOST_POINTS;
   const [before] = useState(() => load("order-perfect", 0));
   const count = before + Number(perfect && !today);
   useEffect(() => {
@@ -98,10 +101,10 @@ function Told({ shelf, next, today }: { shelf: Shelf; next: () => void; today?: 
   return (
     <section className="result">
       <div>
-        <h1>{perfect ? "Every one in its place" : pairs >= PAIRS * 0.7 ? "Nearly there" : "Here’s the right order"}</h1>
-        <p className="final"><strong>{today ? pairs : points}</strong> out of {PAIRS * ORDER.pairPoints}</p>
+        <h1>{perfect ? "Every one in its place" : spots >= 3 ? "Nearly there" : "Here’s the right order"}</h1>
+        <p className="final"><strong>{points}</strong> out of {MOST_POINTS}</p>
         {!today && count > 0 && <p className="soft">You have put {count} {count === 1 ? "list" : "lists"} in perfect order.</p>}
-        <Onward today={today} points={Math.floor(pairs / 2)} again={next} label="Next five" />
+        <Onward today={today} points={spots} again={next} label="Next five" />
       </div>
       <div>
         <h2>{orderStat(stat)}</h2>

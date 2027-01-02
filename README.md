@@ -30,6 +30,7 @@ Each time `main` changes, Cloudflare Pages builds both games again: The Stolen T
 - `src/wall/sound.ts`: the sounds of the quick games. The tune is `src/wall/music/over.mp3`, written by `art/music/wall.py`.
 - `src/wall/pictures/`: the wall and the ball, made by `art/wall/wall.py`
 - `src/games/arrange-in-order/` and `src/games/higher-or-lower/`: quick versions of two games from the story. The rules, lists and voices are shared with it, in `order.ts` and `higher.ts` of `src/games/museum/`.
+  The quick Higher or Lower has longer lists of its own in `lists.json`, and the quick Arrange in Order has marks of its own in `marks.ts`.
 - `src/games/quiz/engine.ts`: the quiz rules. Change the points and the round length in `RULES`.
 - `src/games/quiz/Quiz.tsx`: the quiz screens
 - `src/games/quiz/questions.json`: approved questions only

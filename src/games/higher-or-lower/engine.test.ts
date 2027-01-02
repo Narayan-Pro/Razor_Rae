@@ -47,6 +47,21 @@ describe("Higher or Lower", () => {
     }
   });
 
+  it("brings on nobody from earlier games until everybody has had a turn", () => {
+    for (const topic of ["ipl", "takers", "legends"] as const) {
+      let seen: string[] = [];
+      let games = 0;
+      for (let fresh = true; fresh && games < 500; games++) {
+        const run = startRun(topic, undefined, undefined, seen);
+        fresh = seen.every((one) => run.game.used.includes(one));
+        if (fresh) expect(run.game.used.length).toBe(new Set(run.game.used).size);
+        seen = run.game.used;
+      }
+      expect(games).toBeGreaterThan(30);
+      expect(games).toBeLessThan(500);
+    }
+  });
+
   it("never runs out of players", () => {
     for (const topic of ["ipl", "takers", "legends"] as const) {
       let run = startRun(topic);

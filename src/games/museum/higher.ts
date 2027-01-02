@@ -1,5 +1,6 @@
 // Higher or Lower: the winner stays on until they have won three in a row, and a wrong call only loses its point.
 // The numbers come from the approved Name Them All lists. Kept apart from the screen so it can be tested.
+import longer from "../higher-or-lower/lists.json";
 import approved from "../name-them-all/conditions.json";
 import type { TopicId } from "./interview";
 
@@ -23,6 +24,18 @@ const STATS = {
   "test-runs-10000": "Test runs",
   "tests-100": "Test matches",
   "odis-300": "ODI matches",
+  // The longer lists, which only the quick game uses. The story has recordings for its own lists.
+  "ipl-runs": "IPL runs",
+  "ipl-sixes": "IPL sixes",
+  "ipl-fours": "IPL fours",
+  "ipl-matches": "IPL matches",
+  "ipl-best-score": "runs in one IPL innings",
+  "ipl-awards": "Man of the Match awards in the IPL",
+  "ipl-ducks": "ducks in the IPL",
+  "ipl-catches": "IPL catches",
+  "ipl-wickets": "IPL wickets",
+  "ipl-season-wickets": "wickets in one IPL season",
+  "ipl-runs-given": "runs given away in the IPL",
 };
 export type StatId = keyof typeof STATS;
 export type NumbersId = Extract<TopicId, "ipl" | "takers" | "legends">;
@@ -62,6 +75,7 @@ export interface Game {
 
 /** The players in a list whose total is one exact number. Only the first 40, so that they are names people know. */
 export function cards(stat: StatId): Card[] {
+  if (stat in longer) return longer[stat as keyof typeof longer].map(([name, value]) => ({ stat, name: String(name), value: Number(value) }));
   const list = approved.find((one) => one.id === stat);
   if (!list) throw new Error(`No approved list called ${stat}`);
   return list.players.slice(0, 40).flatMap(({ name, stat: total }) => {
@@ -95,10 +109,11 @@ function freshPair(stats: StatId[], used: readonly string[], random: () => numbe
   throw new Error("Every player has been used");
 }
 
-export function newGame(topic: NumbersId, spare = 0, random: () => number = Math.random): Game {
-  const stats = NUMBERS[topic].map((stat) => ({ stat, at: random() })).sort((a, b) => a.at - b.at).map(({ stat }) => stat);
-  const pair = freshPair(stats, [], random);
-  return { ...pair, called: null, turns: [], used: [key(pair.left), key(pair.next)], spare };
+/** "used" holds players who have been on lately, and who should wait. */
+export function newGame(topic: NumbersId, spare = 0, random: () => number = Math.random, lists: readonly StatId[] = NUMBERS[topic], used: readonly string[] = []): Game {
+  const stats = lists.map((stat) => ({ stat, at: random() })).sort((a, b) => a.at - b.at).map(({ stat }) => stat);
+  const pair = freshPair(stats, used, random);
+  return { ...pair, called: null, turns: [], used: [...used, key(pair.left), key(pair.next)], spare };
 }
 
 export const rightCalls = (game: Game) => game.turns.filter((turn) => turn.right).length;

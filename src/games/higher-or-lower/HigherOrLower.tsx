@@ -11,12 +11,13 @@ import { Arrow, Player } from "../museum/Versus";
 import { call, goOn, isOver, livesLeft, RULES, startRun, type Run } from "./engine";
 
 const TOPICS: { id: NumbersId; name: string; about: string }[] = [
-  { id: "ipl", name: "The IPL", about: "Runs, sixes and matches" },
-  { id: "takers", name: "Wicket takers", about: "In the IPL, ODIs and Tests" },
+  { id: "ipl", name: "The IPL", about: "Runs, sixes, catches, ducks and more" },
+  { id: "takers", name: "Wicket takers", about: "Bowlers in the IPL, ODIs and Tests" },
   { id: "legends", name: "Legends", about: "Big totals in ODIs and Tests" },
 ];
 const YES = ["That’s out of the park!", "Right you are.", "Lovely shot.", "Yes! Right off the middle."];
 const NO = ["No. That’s hit the stumps.", "Edged, and caught behind.", "That one went straight past the bat."];
+const seenKey = (topic: NumbersId) => `higher-seen-${topic}`;
 export const bestKey = (topic: NumbersId) => `higher-best-${topic}`;
 
 export function HigherOrLower({ today }: { today?: DayTurn }) {
@@ -26,8 +27,13 @@ export function HigherOrLower({ today }: { today?: DayTurn }) {
   function begin(topic: NumbersId) {
     effect("tap");
     setFinished(false);
-    setRun(startRun(topic));
+    setRun(startRun(topic, undefined, undefined, load<string[]>(seenKey(topic), [])));
   }
+
+  // Remember who has been on, so that the next game brings on other players.
+  useEffect(() => {
+    if (run && !today) save(seenKey(run.topic), run.game.used);
+  }, [run?.game.used]);
 
   if (!run) {
     return (
